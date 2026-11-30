@@ -1,11 +1,13 @@
 # The files of the second evaluation
 
-What the second evaluation left behind before its first run: which papers it asks about,
-how they came back, the place that each was given, what became of the drafts of its
-questions, and the verdicts of the review. `eval_data/PREREGISTRATION_2.md` says how each
-step is made, and was committed before any of these papers was fetched. This file says
-what the files are and what is in them. No file here holds a title, an abstract or text
-of a paper. Nothing here is a result: no question has been put to the server yet.
+What the second evaluation left behind. From before its first run: which papers it asks
+about, how they came back, the place that each was given, what became of the drafts of
+its questions, and the verdicts of the review. From its runs: the sheets of the answers,
+the record of the judge, the grades by hand and the report.
+`eval_data/PREREGISTRATION_2.md` says how each step is made, and was committed before
+any of these papers was fetched. This file says what the files are and what is in them.
+The README of the repository gives the main numbers of the runs and says how strong each
+claim is.
 
 | here | what it is |
 |---|---|
@@ -16,15 +18,28 @@ of a paper. Nothing here is a result: no question has been put to the server yet
 | `candidates.jsonl` | what became of every one of the 237 places, written by `drafting.assemble` on 2026-11-28 beside the question file: what the generator returned, the checks that each draft failed, what the two filters said of it, the verdict, and the question it became; then the counts by kind and archive, and the cost |
 | `rehearsal-candidates.jsonl` | the same for the 27 places of the last round in which the texts of the generator and of the filters were tried, on 11 papers of the first evaluation: `drafting.assemble --rehearsal` wrote it on 2026-11-28 beside the seven questions of the rehearsal |
 | `rehearsal-candidates-first-try.jsonl` | what the same command had written 80 minutes before, when arXiv answered none of its look-ups. It is kept to show what asking again changed, and the question file it names is not kept |
+| `answers.csv` | the sheet of the 84 answers, as `eval.sheet` wrote it on 2026-11-28 from the records in `../runs/archives/`: under each question, with its reference answer and what is accepted, the answers of its two runs in an order drawn at random. It is the sheet the judge was given, and nobody wrote on it |
+| `answers-key.csv` | which run each row of that sheet stands for |
+| `judge.jsonl` | the record of the judge `j2` on that sheet, begun at 12:41 that day: three requests for every answer, 252 in all, each with its verdict and one sentence on why |
+| `hand-key.csv` | the key of the sheet of the 40 answers that were graded by hand, as `eval.hand` wrote it: which run a row stands for, why it is on the sheet, and what the rule and the judge said of it |
+| `hand.csv` | that sheet with its grades and without the notes of the grading, which stay outside the repository ("The verdicts" below) |
+| `report.md` | the report that `eval.second` wrote from all of these on 2026-11-28: every table, question by question |
+| `rehearsal/` | the same six files for the fourteen runs of the rehearsal, whose records are in `../runs/archives-rehearsal/` |
 
 The questions are in `eval_data/questions_archives.jsonl`, 42 of them, and those of the
 rehearsal in `eval_data/questions_rehearsal.jsonl`. The drafts and the replies of the
 filters hold paper text as well and stay outside the repository; `review.jsonl` and the
 summaries name those records by their SHA-256.
 
-`tests/test_archives_results.py` holds every file by its SHA-256, the sample against the
-plan and the list of the survey, each file against the one it was made of, and what is
-said here against them all. All times are UTC.
+The sheets show the questions as the question files have them, some of which name their
+paper by its title, and the answers as the public records of the runs have them. No
+other file here holds a title, and no file holds an abstract or text of a paper.
+
+`tests/test_archives_results.py` holds every file that was made before the runs by its
+SHA-256, the sample against the plan and the list of the survey, each file against the
+one it was made of, and what is said here against them all.
+`tests/test_archives_runs.py` does the same for the records of the runs and the files
+that were made of them. All times are UTC.
 
 ## The papers, and how they came back
 
@@ -128,8 +143,9 @@ read from the Console.
 ## The review
 
 The 82 drafts that were kept were put on a sheet, each beside its passage (Section 7 of
-the pre-registration). A first reader, a Claude session that had helped the maintainer
-with reviews before, was given the sheet, without the papers and without the file that
+the pre-registration). A first reader, Claude Opus 5.5 in a session of a project that
+the maintainer uses for research, where it had helped with reviews before, was given
+the sheet, without the papers and without the file that
 says of which kind a place is, and wrote a verdict and a note for every row as a draft.
 It knew the text that tells the generator what to ask. The maintainer then held each of the 82 rows against its passage
 and settled the verdict; how many verdicts of the draft were changed in that was not
@@ -257,3 +273,79 @@ questions. Nobody chose a question either time: the same rule made them from wha
 answered. Nothing is read from the rehearsal but whether the commands work.
 
 The requests of that round come to $3.76 at list prices.
+
+## The rehearsal
+
+The commands were tried from end to end on the seven questions above before the runs of
+the evaluation (Section 10 of the pre-registration): fourteen runs from 09:49 to 09:52
+on 2026-11-28, by `6fd377d` with no file of the repository changed, then their sheet,
+the judge with 42 requests, the grading by hand and the report. No command failed, so
+nothing was mended and nothing is listed under Deviations for it. All fourteen answers
+came out right by the rule, by the judge and by hand; with fourteen answers, every one
+of them is graded by hand. The runs and the judge come to $1.25 at list prices. Nothing
+is read from the rehearsal but that the commands work: its questions are about papers
+of the first evaluation, and they are drafts that were kept because the model answered
+them. Its files are in `rehearsal/`, and its records in `../runs/archives-rehearsal/`.
+
+## The runs
+
+The 84 runs of the evaluation were made on the maintainer's computer on 2026-11-28, from
+12:23 to 12:37, by `6fd377d`, the commit that brought the questions of the rehearsal,
+with no file of the repository changed: two for each of the 42 questions, one with each
+layout, one after the other in the order of the runner. The first line of every record
+names the conditions `more-sections` (Section 10 of the pre-registration), and no record
+differs from them. arXiv and the API spoilt no run, so every cell was run once and none
+was given up. Every run handed in an answer; in none did the loop have to ask for the
+call that hands it in, and no tool call ended in an error.
+
+The staged runs made 44 calls of `get_outline`, 81 of `read_section` and 10 of
+`search_papers`, and the flat runs 42 calls of `read_paper` and 7 of `search_papers`.
+The runs come to $5.39 at the list prices of `eval/report.py`, $1.33 staged and $4.06
+flat, and the judge to $0.76: $6.15 together, worked out from the usage and not read
+from the Console.
+
+## The verdicts
+
+An answer of this evaluation can have three grades (Section 12 of the pre-registration).
+
+- The rule of `eval/grade.py` calls all 84 answers right.
+- The judge calls all 84 right, in every one of its 252 replies.
+- So no answer went to the grading by hand because the two differ (a) or because the
+  judge doubts it (b). Forty were drawn from the 84 for (c), those with the smallest
+  SHA-256 of `20261124:<question>:<layout>`: 22 staged and 18 flat answers, to 30 of the
+  questions. All forty were graded right. No grade by hand differs from the verdict of
+  the judge, which is fewer than three, so the other 44 answers keep the verdict of the
+  judge and no further sheet was written.
+
+The grades by hand were not made as Section 12 has them. A first reader, Claude Opus 5.5
+in a session of a project that the maintainer uses for research, was given the rows of
+the sheet, looked up the paper of each question itself, and wrote a note for every row
+as a draft: where the paper states the fact, what the answer says beside it, and which
+answers the note of the question accepts. The maintainer reviewed each note and wrote
+the grade. The fourteen rows of the rehearsal were graded in the same way. This is
+listed under Deviations, with what it changes.
+
+`hand.csv` is the sheet as it was graded with the cells of `note` left empty, and
+`rehearsal/hand.csv` likewise. A note says where in its paper a statement stands and
+names sections by their titles, so the notes stay outside the repository, with the
+sheets as they were graded: those have the SHA-256
+`b9efef528e1cbc7f5ac0c92285fdc102d98bb57d4352baf3ac85fc61b2d5bd2c` and, for the
+rehearsal, `1e2fff4c33b34752dda5806a20962eb1616c4a215707639616590ac54ddccdc2`. Every
+other cell is as it was: a test writes each sheet again from the records and finds it
+the same but for the grades.
+
+That all 84 verdicts are right is the word of three graders that have much in common. A
+draft became a question only if `claude-sonnet-5-5` answered it right from its passage
+(Section 6), the same model answered and judged, and each grade by hand had a model's
+note before it. No wrong answer was among the 84, so nothing here shows that one would
+have been caught.
+
+## The report
+
+`report.md` is what `eval.second` wrote on the maintainer's computer on 2026-11-28, from
+the records, the two sheets with their keys and the record of the judge. The README of
+the repository gives its main numbers. It says of every run whether the anchor of its
+question was given to the model, and in which response: that is worked out from the text
+of the papers, which is not kept here. `tests/test_archives_runs.py` writes the report
+again without the papers and holds every line that needs none; one test, marked
+`network`, writes all of it again from arXiv or from what the cache has of it.

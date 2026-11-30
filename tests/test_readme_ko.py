@@ -79,6 +79,19 @@ def test_the_table_of_results_gives_the_numbers_of_the_english_table_row_by_row(
     assert [cells(row) for row in korean] == [cells(row) for row in english]
 
 
+def test_the_table_of_the_second_evaluation_gives_the_numbers_of_the_english_table():
+    english = table_under(ENGLISH, "## A second evaluation: papers that nobody picked")
+    korean = table_under(KOREAN, "## 둘째 평가: 아무도 고르지 않은 논문")
+    assert len(english) == len(korean) == 10
+
+    def cells(row: str) -> list[list[str]]:
+        return [numbers(cell) for cell in row.strip("|").split("|")[1:]]
+
+    assert [cells(row) for row in korean] == [cells(row) for row in english]
+    # The summary no longer says that the results of it are still to come.
+    assert "아직 저장소에 없다" not in KOREAN.read_text(encoding="utf-8")
+
+
 def test_a_row_of_the_table_of_claims_gives_no_number_the_english_row_does_not():
     english = table_under(ENGLISH, "### How strong each claim is")
     korean = table_under(KOREAN, "### 주장의 세기")

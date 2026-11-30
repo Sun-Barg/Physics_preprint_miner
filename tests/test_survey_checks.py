@@ -302,11 +302,11 @@ def test_what_the_readme_says_of_the_check_is_what_the_files_say():
     readme = flat(ROOT / "README.md")
     count = len(papers)
 
-    # Where the survey stands. One line under Status is not ticked, and it is not the
-    # survey's: the second evaluation, whose results are not in the repository yet.
+    # Where the survey stands. Every line under Status is ticked: the last that was not,
+    # the second evaluation, has its results in the repository since 2026-11-30.
     assert "Everything ticked under Status is done" in readme
-    assert readme.count("- [ ]") == 1
-    assert "- [ ] A second evaluation: " in readme
+    assert readme.count("- [ ]") == 0
+    assert "- [x] A second evaluation: " in readme
     assert (
         f"- [x] A survey of which papers the server can read, in thirteen archives: "
         f"{len(came_back)} papers fetched and counted, and {count} of their outlines held "

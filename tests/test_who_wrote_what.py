@@ -117,7 +117,7 @@ def test_the_section_counts_the_questions_of_the_second_evaluation_as_the_files_
     assert f"For the {len(verdicts)} of the evaluation" in said
     assert f"he held each of the {len(verdicts)} against its passage" in said
     # The line under Status counts the same questions, and the plan names the archives.
-    assert f"- [ ] A second evaluation: {len(asked)} questions that a model drafted" in readme
+    assert f"- [x] A second evaluation: {len(asked)} questions that a model drafted" in readme
     assert "taken from four archives by the rule of the survey" in readme
     assert "places 41 to 100 of four archives" in plan["about"]
 

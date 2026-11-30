@@ -139,7 +139,9 @@ works here follows the rules below.
   `survey.run`, from the sample that `drafting.papers` writes.
 - The drafts, the replies of the filters and the sheet of the review hold paper text. They
   are written into `runs_private/` and never committed. `results/archives/` holds
-  identifiers, kinds, counts and verdicts, and no text of a paper.
+  identifiers, kinds, counts and verdicts, and since the runs the sheets of the answers,
+  which show the questions as the question files have them, some with the title of
+  their paper. No file there holds other text of a paper.
 - The papers were fetched and the places given out on 2026-11-27 UTC, by the commit that
   holds the plan. `results/archives/sample.jsonl`, `outcomes.jsonl` and `places.jsonl`
   are fixed: `tests/test_archives_results.py` holds each by its SHA-256. A command would
@@ -147,7 +149,7 @@ works here follows the rules below.
   run over them again unless the owner asks for exactly that, and the places are given
   out once.
 - The 82 drafts that were left were reviewed on a sheet in `runs_private/`: a first
-  reader, a Claude session, drafted the verdicts and notes, and the owner checked each
+  reader, Claude Opus 5.5, drafted the verdicts and notes, and the owner checked each
   against its passage.
   `results/archives/review.jsonl` holds the verdicts as they were read off the sheet on
   2026-11-28 UTC, and is fixed as well. An agent does not change a verdict in it. Where an
@@ -167,6 +169,22 @@ works here follows the rules below.
   and so is the summary of the first try beside them: the test holds the three by their
   SHA-256. Nothing is changed for what the rehearsal shows. A command that fails in it is
   mended, and the change is listed under Deviations.
+- The runs were made on 2026-11-28 UTC by `6fd377d`: the fourteen of the rehearsal, then
+  the 84 of the evaluation. Their public records (`results/runs/archives-rehearsal/` and
+  `results/runs/archives/`) are fixed, and so is what was made of them, in
+  `results/archives/rehearsal/` and `results/archives/`: the sheet of all answers and
+  its key, the record of the judge, the key of the sheet that was graded by hand, that
+  sheet with its grades, and the report. `tests/test_archives_runs.py` holds each by its
+  SHA-256, and the records of a folder by one digest. `eval.run`, `eval.sheet`,
+  `eval.judge`, `eval.hand` and `eval.second` are not run over them again unless the
+  owner asks for exactly that: a run gives other answers, a sheet draws another order,
+  and the judge writes another record. An agent does not change a grade.
+- For the grades by hand a first reader, Claude Opus 5.5, drafted a note for every row
+  from the paper, and the owner reviewed the note and wrote the grade (Deviations,
+  Section 16). A note says where in a paper a statement stands and names sections by
+  their titles, which are paper text: the notes stay in `runs_private/` with the sheets
+  as they were graded, and the sheets under `results/archives/` are those without their
+  notes. A note of a graded sheet is never committed.
 
 ## Style
 

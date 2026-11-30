@@ -5,6 +5,8 @@ loop that drives it, and a small evaluation set that compares two tool layouts: 
 a whole paper at once, or reading an outline first and then single sections.
 
 Everything ticked under Status is done, and the results of the evaluation are below.
+Those of the second evaluation are under
+[A second evaluation: papers that nobody picked](#a-second-evaluation-papers-that-nobody-picked).
 
 This repository is written with AI assistance and reviewed by its maintainer.
 [Who wrote what](#who-wrote-what) says who did which part. A summary in Korean is in
@@ -23,7 +25,7 @@ This repository is written with AI assistance and reviewed by its maintainer.
 - [x] A survey of which papers the server can read, in thirteen archives: 520 papers fetched and counted, and 65 of their outlines held against the papers, from a draft by a model that the maintainer checked paper by paper
 - [x] The parser begins a section in three more places, for what that check noted, and no longer loses a letter in front of a second `\maketitle` (parser `5`)
 - [x] Parser `5` held beside parser `4`, as written down before the runs: six questions about papers that the two split differently, the development questions again, and the sample of the survey split again
-- [ ] A second evaluation: 42 questions that a model drafted about papers that nobody picked, taken from four archives by the rule of the survey. Its plan and its pre-registration (`eval_data/PREREGISTRATION_2.md`) were committed before any of its papers was fetched, and its questions before any run. The runs were made on 2026-11-28; their records are not in this repository yet, and nothing here is a result of it
+- [x] A second evaluation: 42 questions that a model drafted about papers that nobody picked, taken from four archives by the rule of the survey. Its plan and its pre-registration (`eval_data/PREREGISTRATION_2.md`) were committed before any of its papers was fetched, and its questions before any run. The 84 runs were made on 2026-11-28: the staged run was given less tool result text in 39 of the 42 questions, and both layouts have all 42 right, so the questions did not tell the two apart
 
 ## The two tool layouts
 
@@ -1159,6 +1161,98 @@ months of 2026. And 40 papers of an archive leave a share uncertain by about 15
 percentage points either way where it is widest (the 95% interval of a share near one
 half).
 
+## A second evaluation: papers that nobody picked
+
+The evaluation above asked about thirteen papers that the maintainer had read, and the
+survey asked no question. This one asks about papers that nobody picked and nobody had
+read: 42 questions, each about a paper of its own, from four archives (hep-ph 6, hep-th
+5, hep-ex 15, astro-ph 16). The papers are places 41 to 100 of those archives in the
+order of the survey, 240 in all, of which 237 came back split into sections. A model
+drafted questions for a part of each, every one bound to a passage; a program and two
+requests to the same model sifted the drafts; and the 82 that were left were reviewed
+against their passages, which left 48, of which the rule of the pre-registration made
+42 questions. Every question is the look-up of a fact that its paper states in one
+place of its running text. The plan and the pre-registration
+(`eval_data/PREREGISTRATION_2.md`) were committed before any of the papers was fetched,
+and the question file before any run. `results/archives/README.md` says how the papers
+came back, how the questions were made and what the files are.
+
+Each question was asked once with each layout: 84 runs, made on 2026-11-28 with
+`claude-sonnet-5-5` by `6fd377d`, under the conditions that the code has had since
+2026-11-25 (`more-sections`: tool texts `staged-6` and `flat-5`, prompt `p3-tool`,
+parser `5`). arXiv and the API spoilt no run. The records are in
+`results/runs/archives/`, and the sheets of the answers, the record of the judge and the
+whole report (`report.md`) in `results/archives/`.
+
+| | staged | flat |
+|---|---|---|
+| Runs that handed in an answer | 42 / 42 | 42 / 42 |
+| A search listed the paper, as its first result (the seven questions that name it by its title) | 7 / 7 | 7 / 7 |
+| The anchor of the question was given to the model | 42 / 42 | 42 / 42 |
+| Right, by the verdict | 42 / 42 | 42 / 42 |
+| Tool result characters in a run, median (range) | 10,964.5 (3,381 to 84,849) | 59,219.5 (14,669 to 357,762) |
+| Tool result characters, the 42 runs together | 707,092 | 3,205,450 |
+| Input tokens in a run, median (range) | 14,339 (9,552 to 166,308) | 30,272.5 (12,662 to 187,073) |
+| Responses in a run, median (range) | 3.5 (3 to 8) | 2 (2 to 3) |
+| Runs with a tool call that ended in an error | 0 | 0 |
+| Cost of the 42 runs, worked out from the usage at list prices | $1.33 | $4.06 |
+
+- **H1, staged gives the model less tool result text: in 39 questions of 42.** One-sided
+  exact sign test over the questions: p = 2.8e-09, reported as it comes (no threshold
+  was fixed in advance). In the three others the staged run was given a little more
+  (28,589 characters against 28,046, 25,511 against 25,137, and 23,938 against 23,748).
+  All three are papers of hep-ex that a flat run read whole in fewer than 30,000
+  characters, and there the staged run cost more as well. Input tokens are lower in 33
+  questions and higher in 9 (p = 0.00014): a staged run takes more responses, and each
+  is asked for with the whole conversation so far.
+- **H2, staged does not answer worse than flat by more than 10 points: the reading that
+  was fixed beforehand comes out, and it shows little.** Both layouts have all 42
+  questions right. The difference of the two rates is 0.0 points, and its 95% interval
+  is -4.5 to +4.5 points (adjusted Wald), which is as narrow as 42 pairs can make it.
+  The pre-registration reads that as "not worse by more than 10 points, on these
+  questions". The questions did not tell the layouts apart, so this is no measurement
+  of how well either of them answers.
+- **Exploratory: every run was given its anchor.** The pre-registration expected the
+  staged runs that miss the anchor to gather in two kinds of question: one about the
+  text that a section has before its first subsection (4 questions), and one about text
+  behind the first 20,000 characters of a section (9). No staged run missed it. For the
+  seven questions that name their paper by its title, every search listed the paper
+  first.
+
+### How its answers were graded
+
+An answer here can have three grades: the rule of `eval/grade.py`, a model as judge
+(`j2`, three requests for an answer) and a grade by hand. The rule calls all 84 answers
+right, and so does the judge in each of its 252 replies. The pre-registration sends to
+a person every answer on which the two differ or that the judge doubts, and forty of
+the others, drawn by a hash of the question and the layout. There were none of the
+first two sorts, so forty answers were graded by hand: all right, as the judge had
+said.
+
+Those grades were not made by the maintainer alone, as the pre-registration has it. A
+Claude Opus 5.5 session of his research project was given the rows, looked up the paper
+of each question itself and wrote a note for every row as a draft; he reviewed the note
+and wrote the grade. This is listed in the pre-registration under Deviations (Section
+16). The notes say where in a paper a statement stands, so they are not in this
+repository: `results/archives/hand.csv` is the graded sheet without them.
+
+### What the second evaluation says, and what it does not
+
+| Claim | Strength | What it does not cover |
+|---|---|---|
+| Staged gives the model less tool result text, also on papers that nobody picked | measured in 39 of the 42 questions, each about a paper of its own, from four archives | one run for a cell, one model and one prompt; look-ups of one fact; in three short papers the staged run was given more, and cost more |
+| Staged takes fewer input tokens | measured in 33 of the 42 questions | the nine others, five of them questions about text behind the first 20,000 characters of a section |
+| Staged answers these questions as well as flat | both layouts have all 42 right, and the reading fixed beforehand is "not worse by more than 10 points, on these questions" | the questions did not tell the layouts apart. A draft became a question only if the same model answered it right from its passage, and every run was given its anchor. Nothing here says how the layouts compare on questions that are harder to find or to answer |
+| The 84 verdicts are right | the rule, the judge and forty grades by hand agree on every answer | the judge is the model that answered, and each grade by hand had a model's note before it. No wrong answer was among the 84, so nothing shows that one would have been caught |
+| Staged is cheaper | only for these 84 runs: $1.33 against $4.06 | worked out from the usage at list prices with the API's cache on, and not read from the Console |
+| The server reads and answers beyond the papers of one field | split into sections: 494 of the 520 papers of the survey, from thirteen archives, and 237 of the 240 papers of this evaluation; answered: these 42 questions, from four archives | papers of the other groups of arXiv, and of other years; a question about a table, a caption or an equation, or one that asks for more than one fact. What the tools make of such papers and questions has not been measured |
+
+This is not "staged answers as well as flat": all 84 answers are right, and an
+evaluation in which nothing goes wrong cannot rank two layouts. It is also not a second
+run of the evaluation above. The tool texts, the prompt and the parser were changed in
+between, the questions were made in another way, and a cell has one run here where it
+has three there, so the two tables are not to be read as one.
+
 ## Who wrote what
 
 This repository is written with AI assistance and reviewed by its maintainer. That
@@ -1185,11 +1279,14 @@ commit but the first names the model that worked on it in its last line.
   says where the loop differs from it.
 - **Ran.** Every run in `results/` was made by him on his own computer, where the API
   key is: the runs on the development questions, the 120 runs of the evaluation, the
-  judge, the runs after each change, the survey, and the commands that fetched the
-  papers of the second evaluation and drafted its questions.
+  judge, the runs after each change, the survey, the commands that fetched the papers
+  of the second evaluation and drafted its questions, and its 84 runs with their judge.
 - **Graded.** He graded by hand the 118 answers of the evaluation, the twenty answers
   that were handed in when asked, and the six answers about the letter that parser `4`
-  left out, and he held the outlines of 65 papers against the papers.
+  left out, and he held the outlines of 65 papers against the papers. Of the second
+  evaluation he graded forty answers, and the fourteen of its rehearsal, after a Claude
+  session of his research project had written a note for each row from the paper (last
+  row of the table below).
 
 **Most of the questions, and the controls, were drafted by models and checked by him.**
 Each is said where the thing is described. In one place:
@@ -1202,6 +1299,7 @@ Each is said where the thing is described. In one place:
 | The 91 controls of the judge, answers made to be wrong | a Claude session of his research project | a Claude session that works on this repository held them against the rows they were made from, and he reviewed each one (pre-registration, Section 10) |
 | The verdicts on the outlines of 65 papers | a Claude session of his research project (Claude Opus 5.5), from the PDF or HTML pages of the papers | he opened each paper and held the draft against it |
 | The 42 questions of the second evaluation, and the seven of its rehearsal | `claude-sonnet-5-5`, asked by the commands under `src/hepph_paper_miner/drafting/` for questions about a given part of a paper; a program and two filters of the same model sifted the drafts | he reviewed the drafts that were left. Those of the rehearsal he read himself. For the 82 of the evaluation a Claude session of his research project (Claude Opus 5.5) drafted the verdicts first, and he held each of the 82 against its passage (second pre-registration, Sections 8 and 16) |
+| The notes on the answers of the second evaluation that were graded by hand: 40 rows, and the fourteen of its rehearsal | a Claude session of his research project (Claude Opus 5.5), which was given the rows and looked up the papers itself | he reviewed each note and wrote the grade of the row himself (second pre-registration, Section 16). The notes are not in this repository |
 
 So this repository is not a sample of code that its maintainer wrote. It shows what he
 had built and in which order, how he reviewed it and had it tested and measured, and
@@ -1216,7 +1314,9 @@ is never committed, and neither is a run record that contains it. The one except
 repository, used to test the section parser. The files of the survey under
 `results/survey/` hold identifiers, categories, dates, counts, the sentences of the
 parser and the notes of the check of the outlines, and no title, abstract or text of a
-paper.
+paper. The sheets of the second evaluation under `results/archives/` show its questions
+and the answers of its runs; the notes of their grading, which name sections of the
+papers by their titles, are kept out.
 
 The folder has no expiry. An answer of arXiv that could be used is kept for good, and
 the same request is not sent again. That holds for a search too: a search that listed

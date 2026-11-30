@@ -9,3 +9,5 @@
 results/runs/regress/*.csv -text
 results/runs/asking-again/*.csv -text
 results/runs/more-sections/*.csv -text
+results/archives/*.csv -text
+results/archives/rehearsal/*.csv -text

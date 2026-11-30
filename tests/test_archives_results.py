@@ -969,7 +969,7 @@ def test_what_is_listed_under_deviations_is_what_the_files_say():
     split = [line for line in outcomes()[1] if line["outcome"] == OK]
     twice = 2 * SECTION_CHAR_LIMIT
 
-    assert listed.count("**2026-11-28, Section") == 2 and "None so far" not in listed
+    assert listed.count("**2026-11-28, Section") == 3 and "None so far" not in listed
     # The day is the one on which the sheet was read back and the questions were made.
     assert moment(review()[0][0]["read"]).date().isoformat() == "2026-11-28"
     # Each entry names the section it is about, and the sections it leans on.
@@ -982,6 +982,12 @@ def test_what_is_listed_under_deviations_is_what_the_files_say():
             "Known limits, stated before the runs"
         ),
         "**2026-11-28, Section 3: a rule that it does not state.**": "Places and kinds",
+        "**2026-11-28, Section 12: who graded by hand.**": "Verdicts",
+        "Section 12 has the maintainer grade on the sheet, which shows no paper": "Verdicts",
+        "he is no specialist of all four archives (Section 15)": (
+            "Known limits, stated before the runs"
+        ),
+        "which are held against the judge (Section 13)": "Hypotheses, and how each is read",
         "Section 3 says where a `later_piece` passage stands": "Places and kinds",
     }
     for mention, heading in mentions.items():
@@ -1288,8 +1294,11 @@ def test_the_readme_of_the_folder_says_what_the_files_are():
     assert "worked them out from `../survey/population.jsonl` on 2026-11-27" in head
     assert "read them off the sheet on 2026-11-28" in head
     assert "written by `drafting.assemble` on 2026-11-28 beside the question file" in head
-    assert "No file here holds a title, an abstract or text of a paper." in head
-    assert "Nothing here is a result: no question has been put to the server yet." in head
+    # The sheets of the answers show the questions, and some questions name a paper by
+    # its title: test_the_files_of_the_folder_hold_no_text_of_a_paper goes through the
+    # files that were made before the runs.
+    assert "No other file here holds a title, and no file holds an abstract or text" in head
+    assert "no question has been put to the server yet" not in head
     assert "All times are UTC." in head
 
 
@@ -1688,6 +1697,15 @@ def test_the_sections_that_the_readme_names_are_the_ones_it_means():
         "Section 15 says that a reviewer who has the passage alone": (
             "Known limits, stated before the runs"
         ),
+        "before the runs of the evaluation (Section 10 of the pre-registration)": (
+            "Conditions and runs"
+        ),
+        "names the conditions `more-sections` (Section 10 of the pre-registration)": (
+            "Conditions and runs"
+        ),
+        "can have three grades (Section 12 of the pre-registration)": "Verdicts",
+        "The grades by hand were not made as Section 12 has them": "Verdicts",
+        "answered it right from its passage (Section 6)": "Checks by a model",
     }
     for mention, heading in mentions.items():
         assert mention in said, mention
@@ -1697,7 +1715,7 @@ def test_the_sections_that_the_readme_names_are_the_ones_it_means():
     assert (headings()["9"], headings()["10"]) == ("The question file", "Conditions and runs")
     # No other section is named than these.
     named = set(re.findall(r"Sections? (\d+)", said))
-    assert named == {"3", "4", "5", "7", "8", "9", "10", "13", "15"}
+    assert named == {"3", "4", "5", "6", "7", "8", "9", "10", "12", "13", "15"}
 
 
 def test_the_readme_of_all_results_points_here():
@@ -1705,18 +1723,19 @@ def test_the_readme_of_all_results_points_here():
     found = tally(outcomes()[1])
 
     assert (
-        f"what the second evaluation left behind before its first run: its {found.papers} "
-        "papers of four archives and how they came back on 2026-11-27, the place that each of "
-        f"the {found.count(OK)} that were split was given" in said
+        "what the second evaluation left behind, with a README of their own. From before its "
+        f"first run: its {found.papers} papers of four archives and how they came back on "
+        f"2026-11-27, the place that each of the {found.count(OK)} that were split was given"
+        in said
     )
     assert (
         f"Its {len(load_questions(QUESTIONS))} questions are in `eval_data/{QUESTIONS.name}`, "
         f"and the {WORDS[len(load_questions(REHEARSAL))]} of its rehearsal in "
         f"`eval_data/{REHEARSAL.name}`." in said
     )
-    assert "No run of it has been made, and nothing there is a result" in said
+    assert "No run of it has been made" not in said
     day = moment(review()[0][0]["read"]).date().isoformat()
-    assert f"and the verdicts of the review of {day}, with a README of their own" in said
+    assert f"and the verdicts of the review of {day}. From its runs of {day}:" in said
 
 
 def test_the_rules_for_agents_say_what_is_fixed_and_who_reviewed():
@@ -1731,7 +1750,7 @@ def test_the_rules_for_agents_say_what_is_fixed_and_who_reviewed():
     assert "and the places are given out once" in rules
     assert (
         f"The {kept} drafts that were left were reviewed on a sheet in `runs_private/`: a first "
-        "reader, a Claude session, drafted the verdicts and notes, and the owner checked each against its "
+        "reader, Claude Opus 5.5, drafted the verdicts and notes, and the owner checked each against its "
         "passage. `results/archives/review.jsonl` holds the verdicts as they were read off the "
         "sheet on 2026-11-28 UTC, and is fixed as well. An agent does not change a verdict in "
         "it." in rules

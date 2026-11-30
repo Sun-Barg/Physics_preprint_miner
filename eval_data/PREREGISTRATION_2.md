@@ -413,20 +413,23 @@ cell of it was given up (Section 13).
 
 ## 16. Deviations
 
-- **2026-11-28, Section 7: who read the drafts.** A first reader, a Claude session that
-  had helped the maintainer with reviews before, read the 82 rows of the sheet and wrote
-  a verdict and a note for each as a draft, and the maintainer then held every row
-  against its passage and settled its verdict. Section 7 has the maintainer alone read
-  the drafts. The reason: the rows are passages of four archives, the maintainer is no
-  specialist of all of them (Section 15), and 82 rows are many. The first reader was
-  given the sheet as Section 7 describes it, and neither the papers nor the kinds of the
-  places; it knew the text that tells the generator what to ask (Section 4), and its
-  notes name lines of it. What it changes: a rejection may rest on what is known outside
-  the passage, where Section 15 says that a reviewer who has the passage alone may
-  accept a draft that asks for a usual choice or for a value of another study; and the
-  drafts of a model were first read by a model. How many verdicts of that draft the
-  maintainer changed was not counted. No word of a draft was changed, and every
-  rejection names one of the five kinds.
+- **2026-11-28, Section 7: who read the drafts.** A first reader, Claude Opus 5.5 in a
+  session of a project that the maintainer uses for research, where it had helped with
+  reviews before, read the 82 rows of the sheet and wrote a verdict and a note for each
+  as a draft, and the maintainer then held every row against its passage and settled its
+  verdict. Section 7 has the maintainer alone read the drafts. The reason: the rows are
+  passages of four archives, the maintainer is no specialist of all of them (Section 15),
+  and 82 rows are many. The first reader was given the sheet as Section 7 describes it,
+  and neither the papers nor the kinds of the places; it knew the text that tells the
+  generator what to ask (Section 4), and its notes name lines of it. What it changes: a
+  rejection may rest on what is known outside the passage, where Section 15 says that a
+  reviewer who has the passage alone may accept a draft that asks for a usual choice or
+  for a value of another study; and the drafts of one model were first read by another.
+  How many verdicts of that draft the maintainer changed was not counted. No word of a
+  draft was changed, and every rejection names one of the five kinds. Until 2026-11-30
+  this entry called the first reader "a Claude session that had helped the maintainer
+  with reviews before"; the maintainer had named the model on 2026-11-28, before the
+  runs of the evaluation.
 - **2026-11-28, Section 3: a rule that it does not state.** Nothing was done otherwise.
   A place of `later_piece` is the second piece of a section or a subsection: what a
   second call of `read_section` returns of it. What stands behind that second piece,
@@ -436,3 +439,26 @@ cell of it was given up (Section 13).
   passage stands and leaves this out. Of the 237 papers that were split, 19 have a piece
   of more than 40,000 characters, and so text of that sort
   (`results/archives/outcomes.jsonl`).
+- **2026-11-28, Section 12: who graded by hand.** The maintainer wrote the grade of every
+  row of the sheet: 40 answers, all of (c). Before he did, a first reader had been at
+  each row: Claude Opus 5.5, in a session of the project of the first entry. It was given
+  the rows as the sheet shows them, the answer with the question, its reference answer
+  and its note, and neither the key of the sheet nor the record of the judge. It looked
+  up the paper of each question at arXiv itself, and wrote a note for the row as a
+  draft: where the paper states the fact, what the answer says beside it, and which
+  answers the note of the question accepts. The maintainer reviewed each note and then
+  wrote the grade. Section 12 has the maintainer grade on the sheet, which shows no
+  paper; he is no specialist of all four archives (Section 15), and the first reader
+  read the paper for every row. What it changes: the grades by hand, which are held
+  against the judge (Section 13), are not free of a model. Before a grade was written, a
+  model had said of its row what the paper states and what the answer states beside it,
+  and that model had read the paper. It is not the model that answered and judged
+  (`claude-sonnet-5-5`). No grade by hand differs from the verdict of the judge, and the
+  rule calls every answer right as well, so no count of the report moves with this. The
+  fourteen rows of the rehearsal were graded in the same way; the notes there name as
+  their sources the PDF files of the papers that the project holds, and for the
+  maintainer's own paper the source kept in this repository. A note says what a paper
+  states and where, with titles of its sections, so the notes stay outside the
+  repository with the sheets as they were graded, and the sheets under
+  `results/archives/` are those without their notes. This entry was written on
+  2026-11-30, with the results.
