@@ -1,8 +1,17 @@
-# HEP-Ph_Paper_miner
+# Physics_preprint_miner
 
 An MCP server that lets a model search arXiv and read papers, a minimal tool-calling
 loop that drives it, and a small evaluation set that compares two tool layouts: reading
 a whole paper at once, or reading an outline first and then single sections.
+
+The repository was named HEP-Ph_Paper_miner until 2026-11-30, after high-energy physics
+phenomenology (hep-ph), the field of its maintainer: the papers of its first evaluation
+are ones he had read. It has been tried further since, and its name now says on what:
+preprints of physics. The reading tools were surveyed on 520 papers from the thirteen
+archives of arXiv's physics group, and a second evaluation asked questions about
+papers from four of them. Nothing has been measured on papers of other fields. The
+Python package and its command keep the first name (`hepph_paper_miner`,
+`hepph-paper-miner`): the pre-registrations and the records name them.
 
 Everything ticked under Status is done, and the results of the evaluation are below.
 Those of the second evaluation are under
@@ -1326,8 +1335,10 @@ the day on which arXiv gave the answer (`as of`). Two answers are not kept: a se
 that listed nothing, and the lookup of an identifier without a version, whose latest
 version can change. To ask arXiv again, delete the folder or name another one.
 
-This project uses arXiv's API and source downloads. It is not affiliated with or
-endorsed by arXiv.
+This project uses arXiv's API and source downloads. Thank you to arXiv for use of its
+open access interoperability. This project was not reviewed or approved by, nor does it
+necessarily express or reflect the policies or opinions of, arXiv. It is not affiliated
+with or endorsed by arXiv.
 
 ## License
 

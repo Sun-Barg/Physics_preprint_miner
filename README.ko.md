@@ -1,8 +1,13 @@
-# HEP-Ph_Paper_miner — 한국어 요약
+# Physics_preprint_miner — 한국어 요약
 
 이 문서는 [README.md](README.md)(영어)를 줄인 것이다. **정본은 영어판이다.** 두 글이 다르면
 영어판이 맞고, 여기에 없는 것(명령을 쓰는 법, 평가의 조건, 한계의 자세한 서술)은 영어판에
 있다. 이 문서의 수는 모두 영어판의 수이고, `tests/test_readme_ko.py` 가 두 문서의 수를 댄다.
+
+저장소의 이름은 2026-11-30 까지 HEP-Ph_Paper_miner 였다. 관리자의 분야인 고에너지 물리
+현상론(hep-ph)의 논문에서 시작했고, 그 뒤 물리의 열세 아카이브(읽기의 조사)와 네
+아카이브(둘째 평가의 질문)까지 시험했다. 다른 분야의 논문에서는 잰 것이 없다. 패키지와
+명령의 이름(`hepph_paper_miner`, `hepph-paper-miner`)은 그대로다.
 
 ## 무엇인가
 
@@ -164,4 +169,5 @@ uv run hepph-paper-miner --toolset flat
 ## 라이선스
 
 MIT. `LICENSE` 를 본다. 이 프로젝트는 arXiv 의 API 와 원본 내려받기를 쓰며, arXiv 와 제휴하거나
-arXiv 의 보증을 받은 것이 아니다.
+arXiv 의 보증을 받은 것이 아니다. arXiv 가 API 를 쓰는 프로젝트에 청하는 감사의 문구는 영어판
+끝에 있다.
