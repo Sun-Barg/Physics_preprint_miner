@@ -7,7 +7,8 @@ a whole paper at once, or reading an outline first and then single sections.
 Everything ticked under Status is done, and the results of the evaluation are below.
 
 This repository is written with AI assistance and reviewed by its maintainer.
-[Who wrote what](#who-wrote-what) says who did which part.
+[Who wrote what](#who-wrote-what) says who did which part. A summary in Korean is in
+[README.ko.md](README.ko.md).
 
 ## Status
 
