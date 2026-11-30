@@ -6,6 +6,9 @@ a whole paper at once, or reading an outline first and then single sections.
 
 Everything ticked under Status is done, and the results of the evaluation are below.
 
+This repository is written with AI assistance and reviewed by its maintainer.
+[Who wrote what](#who-wrote-what) says who did which part.
+
 ## Status
 
 - [x] Project skeleton; tests run without network
@@ -19,6 +22,7 @@ Everything ticked under Status is done, and the results of the evaluation are be
 - [x] A survey of which papers the server can read, in thirteen archives: 520 papers fetched and counted, and 65 of their outlines held against the papers, from a draft by a model that the maintainer checked paper by paper
 - [x] The parser begins a section in three more places, for what that check noted, and no longer loses a letter in front of a second `\maketitle` (parser `5`)
 - [x] Parser `5` held beside parser `4`, as written down before the runs: six questions about papers that the two split differently, the development questions again, and the sample of the survey split again
+- [ ] A second evaluation: 42 questions that a model drafted about papers that nobody picked, taken from four archives by the rule of the survey. Its plan and its pre-registration (`eval_data/PREREGISTRATION_2.md`) were committed before any of its papers was fetched, and its questions before any run. The runs were made on 2026-11-28; their records are not in this repository yet, and nothing here is a result of it
 
 ## The two tool layouts
 
@@ -300,6 +304,45 @@ parser, as the results of the run named it (`parser_versions`).
 
 The questions are in `eval_data/questions_dev.jsonl`. These five are for development:
 tool texts and the prompt were tuned on them, so they are not part of the evaluation.
+
+### Why the loop is written by hand
+
+The `anthropic` SDK has a tool runner for the Messages API that does what this loop
+does: it asks the model, runs the tools that the model asks for, and goes on until the
+model stops. The maintainer read that runner before this loop was written, and the loop
+is written by hand for four things that a run of an evaluation needs and the runner
+leaves to whoever calls it:
+
+- **Why a run ended.** The runner sorts every stop reason into one of three steps (run
+  the tools, send the turn back, stop) and returns the last message. It gives no reason
+  of its own for stopping. A run cut off by its limit of iterations ends like any other:
+  nothing is raised or marked, the tools of the last response are run although nobody
+  reads their results, and all that shows it is a last message that still asks for
+  tools. The loop ends every run with one of eleven named reasons, and it does not run
+  the tools of the response that reaches the limit.
+- **What counts as the answer.** The runner returns the last message, whatever it is,
+  and the caller picks the text out of it. Here only what comes in the way chosen for
+  the run, and has the expected form, is an answer. Anything else is `no_answer`.
+- **One recovery.** A turn that ends without the call that hands in the answer is asked
+  for that call, once in a run (above, and "An answer that was written and not handed
+  in"). This came from the runs, not from reading the runner.
+- **A record.** The runner keeps the conversation. What else it tells of a run it tells
+  as OpenTelemetry spans: one for the run, one for each request with its token counts
+  and its stop reason, one for each tool call. They reach only a program that has set
+  up a place for them, and nothing in this repository does. The loop writes a record of
+  its own as it goes, a file of lines that the grader and the report read: every turn
+  with its tokens and its time, each tool call and how it ended. The conversation itself
+  goes to a file outside this repository, because it holds paper text.
+
+The loop leaves the retries of a request to the SDK, as the runner does. The limits of
+time are its own: that runner has none for a tool call or for a whole run, and the loop
+has one for each, beside the limit of a request.
+
+This is the runner of version 2.8.0, the version that `uv.lock` names
+(`anthropic/lib/tools/_beta_runner.py`). The SDK has a second runner, for Sessions,
+which this note is not about. For this note Claude read the code of the runner again,
+on 2026-11-27 and on 2026-11-30, and `tests/test_loop_note.py` tries what is said here of
+its limit against an API that the test makes up.
 
 ## The conditions of the evaluation
 
@@ -1114,6 +1157,54 @@ sources of the 1990s are written differently (plain TeX), and none of them is in
 months of 2026. And 40 papers of an archive leave a share uncertain by about 15
 percentage points either way where it is widest (the 95% interval of a share near one
 half).
+
+## Who wrote what
+
+This repository is written with AI assistance and reviewed by its maintainer. That
+sentence covers a lot, so here is what it stands for.
+
+**Claude sessions wrote the code and the texts.** All the code under `src/`, `tests/`
+and `scripts/` is theirs. So are this README, the READMEs under `results/`, the two
+pre-registrations and the commit messages, with what they say the records show. Every
+commit but the first names the model that worked on it in its last line.
+
+**The maintainer decided, reviewed, ran and graded.**
+
+- **Decided.** What was built, and in which order, was his to say, and he settled the
+  open points of each piece of work before it was built. Most of them went as Claude
+  had proposed, and each piece of work was then reviewed on its own (next).
+- **Reviewed.** He reviewed the code while it grew, and fixes came of it. On 2026-11-19
+  and 20 he read the whole code as it stood then; `e13cb0d` holds the fixes of that
+  review. The commits since then have more than doubled the code. They were pushed on
+  his approval, each of them after he had reviewed a draft of the change with its code.
+  He has not read that code through in one piece, as he read the code before, and means
+  to read all of it again when the work that is under way is done.
+- **Read first.** Before the loop was written he read the tool runner of the
+  `anthropic` SDK. [Why the loop is written by hand](#why-the-loop-is-written-by-hand)
+  says where the loop differs from it.
+- **Ran.** Every run in `results/` was made by him on his own computer, where the API
+  key is: the runs on the development questions, the 120 runs of the evaluation, the
+  judge, the runs after each change, the survey, and the commands that fetched the
+  papers of the second evaluation and drafted its questions.
+- **Graded.** He graded by hand the 118 answers of the evaluation, the twenty answers
+  that were handed in when asked, and the six answers about the letter that parser `4`
+  left out, and he held the outlines of 65 papers against the papers.
+
+**Most of the questions, and the controls, were drafted by models and checked by him.**
+Each is said where the thing is described. In one place:
+
+| What | Drafted by | Then |
+|---|---|---|
+| The five development questions | the maintainer, with their notes for grading | the Claude session that wrote the loop drafted their answer keys |
+| The twenty questions of the evaluation | a Claude session of his research project | he revised and committed them (pre-registration, Section 3) |
+| The three questions about a section's own text, and the six about papers that the two parsers split differently | the Claude session that wrote the change | he reviewed the three, and held each of the six against its paper |
+| The 91 controls of the judge, answers made to be wrong | a Claude session of his research project | a Claude session that works on this repository held them against the rows they were made from, and he reviewed each one (pre-registration, Section 10) |
+| The verdicts on the outlines of 65 papers | a Claude session of his research project (Claude Opus 5.5), from the PDF or HTML pages of the papers | he opened each paper and held the draft against it |
+| The 42 questions of the second evaluation, and the seven of its rehearsal | `claude-sonnet-5-5`, asked by the commands under `src/hepph_paper_miner/drafting/` for questions about a given part of a paper; a program and two filters of the same model sifted the drafts | he reviewed the drafts that were left. Those of the rehearsal he read himself. For the 82 of the evaluation a Claude session of his research project (Claude Opus 5.5) drafted the verdicts first, and he held each of the 82 against its passage (second pre-registration, Sections 8 and 16) |
+
+So this repository is not a sample of code that its maintainer wrote. It shows what he
+had built and in which order, how he reviewed it and had it tested and measured, and
+what he let the results say.
 
 ## Paper text and the cache
 
