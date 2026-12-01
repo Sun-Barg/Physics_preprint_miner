@@ -1153,12 +1153,15 @@ def test_what_the_readme_of_the_repository_says_of_the_six_questions_is_what_the
 
 def test_the_pre_registration_lists_the_change_of_the_parser_and_what_was_run_with_it():
     # Section 10 of the pre-registration lists what was done after the evaluation that its
-    # sections had not foreseen. Its last entry is the change of the parser. Every number
-    # that entry gives is counted here again from the files.
+    # sections had not foreseen. One entry is the change of the parser. Every number that
+    # entry gives is counted here again from the files.
     text = (ROOT / "eval_data" / "PREREGISTRATION.md").read_text(encoding="utf-8")
     opening = "\n- **2026-11-25, the parser was changed after the runs, under a new name.**"
-    _, found, entry = text.partition(opening)
-    assert found and "\n- **20" not in entry  # no dated entry follows it
+    _, found, rest = text.partition(opening)
+    entry, _, later = rest.partition("\n- **20")  # as far as the next dated entry
+    # One entry follows it, of what a review found, and tests/test_preregistration.py holds it.
+    assert found and later.startswith("26-12-02, found in the maintainer's review")
+    assert "\n- **20" not in later
     entry = flat(entry)
 
     # What stays: the evaluation was run under parser 4, and its conditions say so.

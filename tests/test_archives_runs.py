@@ -857,9 +857,14 @@ def test_the_readme_ticks_the_second_evaluation_and_says_who_ran_and_who_graded(
     }
     assert f"and its {RECORDS['archives'][0]} runs with their judge" in who
     assert (
-        f"Of the second evaluation he graded {WORDS[grades['archives']]} answers, and the "
-        f"{WORDS[grades['rehearsal']]} of its rehearsal, after a Claude session of his research "
-        "project had written a note for each row from the paper" in who
+        "He wrote every grade himself: of the 118 answers of the evaluation, of the twenty "
+        "answers that were handed in when asked, of the six answers about the letter that "
+        f"parser `4` left out, of {WORDS[grades['archives']]} answers of the second evaluation "
+        f"and of the {WORDS[grades['rehearsal']]} of its rehearsal." in who
+    )
+    assert (
+        "Of the second evaluation and its rehearsal every row was given, and every row had a "
+        "note (the last two rows of the table below)." in who
     )
     assert (
         "| The notes on the answers of the second evaluation that were graded by hand: "

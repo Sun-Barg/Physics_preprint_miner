@@ -1318,8 +1318,19 @@ commit but the first names the model that worked on it in its last line.
   and 20 he read the whole code as it stood then; `e13cb0d` holds the fixes of that
   review. The commits since then have more than doubled the code. They were pushed on
   his approval, each of them after he had reviewed a draft of the change with its code.
-  He has not read that code through in one piece, as he read the code before, and means
-  to read all of it again when the work that is under way is done.
+  On 2026-12-01 he read the whole repository again line by line, as it stood at
+  `220f143`: the code under `src/` and `scripts/`, the tests, the two READMEs, the two
+  pre-registrations, `CLAUDE.md` and the texts under `results/`. He then had a Claude
+  Code session go over what he had found, to see whether each point holds and what
+  exactly it is, and write the points down as a list. A Claude session that works on
+  this repository held that list against the code once more, and what could be mended
+  without changing a text that a model reads or the way a paper is split was mended in
+  the commits that follow `220f143` (`45a58d6` is the first); their messages say what
+  was found. Nothing that was found changes a recorded result. Where a grade rests on a
+  criterion that the first pre-registration does not state, its Section 10 now says so.
+  What was left as it is, four cases in which the parser loses text or gives a wrong
+  outline and a search by the bare name of an archive that has subcategories, is
+  written down as a known limit where the code is.
 - **Read first.** Before the loop was written he read the tool runner of the
   `anthropic` SDK. [Why the loop is written by hand](#why-the-loop-is-written-by-hand)
   says where the loop differs from it.
@@ -1327,12 +1338,16 @@ commit but the first names the model that worked on it in its last line.
   key is: the runs on the development questions, the 120 runs of the evaluation, the
   judge, the runs after each change, the survey, the commands that fetched the papers
   of the second evaluation and drafted its questions, and its 84 runs with their judge.
-- **Graded.** He graded by hand the 118 answers of the evaluation, the twenty answers
-  that were handed in when asked, and the six answers about the letter that parser `4`
-  left out, and he held the outlines of 65 papers against the papers. Of the second
-  evaluation he graded forty answers, and the fourteen of its rehearsal, after a Claude
-  session of his research project had written a note for each row from the paper (last
-  row of the table below).
+- **Graded.** He wrote every grade himself: of the 118 answers of the evaluation, of the
+  twenty answers that were handed in when asked, of the six answers about the letter
+  that parser `4` left out, of forty answers of the second evaluation and of the fourteen
+  of its rehearsal. The notes beside the grades are another matter. Where a question
+  needed judgement, he gave its rows, in whole or in part, to a Claude session of his
+  research project (Claude Opus 5.5), which drafted the note, and he reviewed the note
+  before he wrote the grade: 10 of the 118 rows have such a note, 5 of the twenty, and
+  each of the six. Of the second evaluation and its rehearsal every row was given, and
+  every row had a note (the last two rows of the table below). With a draft of the same
+  model before him he held the outlines of 65 papers against the papers.
 
 **Most of the questions, and the controls, were drafted by models and checked by him.**
 Each is said where the thing is described. In one place:
@@ -1345,6 +1360,7 @@ Each is said where the thing is described. In one place:
 | The 91 controls of the judge, answers made to be wrong | a Claude session of his research project | a Claude session that works on this repository held them against the rows they were made from, and he reviewed each one (pre-registration, Section 10) |
 | The verdicts on the outlines of 65 papers | a Claude session of his research project (Claude Opus 5.5), from the PDF or HTML pages of the papers | he opened each paper and held the draft against it |
 | The 42 questions of the second evaluation, and the seven of its rehearsal | `claude-sonnet-5-5`, asked by the commands under `src/hepph_paper_miner/drafting/` for questions about a given part of a paper; a program and two filters of the same model sifted the drafts | he reviewed the drafts that were left. Those of the rehearsal he read himself. For the 82 of the evaluation a Claude session of his research project (Claude Opus 5.5) drafted the verdicts first, and he held each of the 82 against its passage (second pre-registration, Sections 8 and 16) |
+| The notes beside grades of the evaluation and of the runs made since: 10 rows of 118, 5 of twenty, and the six about the letter | a Claude session of his research project (Claude Opus 5.5), which was given the rows of the questions that needed judgement, in whole or in part | he reviewed each note and wrote the grade of every row himself (pre-registration, Section 10). The notes are in the sheets |
 | The notes on the answers of the second evaluation that were graded by hand: 40 rows, and the fourteen of its rehearsal | a Claude session of his research project (Claude Opus 5.5), which was given the rows and looked up the papers itself | he reviewed each note and wrote the grade of the row himself (second pre-registration, Section 16). The notes are not in this repository |
 
 So this repository is not a sample of code that its maintainer wrote. It shows what he

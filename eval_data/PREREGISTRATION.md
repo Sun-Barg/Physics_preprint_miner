@@ -331,3 +331,39 @@ reads the records, the sheet and the key.
   its 520 papers were split, and 108 of them have a piece of more than 20,000
   characters, where 125 had one. The records, and what can and cannot be said of them,
   are in `results/runs/more-sections/`.
+- **2026-12-02, found in the maintainer's review of the whole repository.** Four things
+  that this text does not say, or says otherwise than it was done. No grade and no count
+  of the report was changed for any of them.
+  - Section 8, who graded. The maintainer wrote the grade of every row. Where a question
+    needed judgement, he gave its rows, in whole or in part, to a Claude session of his
+    research project (Claude Opus 5.5), which drafted the note that stands beside a row,
+    and he reviewed the note before he wrote the grade: 10 of the 118 rows of
+    `results/grading.csv` have a note. Section 8 names the maintainer as the grader and
+    nobody beside him. The answers of the runs made since were graded in the same way: 5
+    of the twenty rows of `results/runs/asking-again/replay-dev-02-sheet.csv` have such a
+    note, and each of the six graded rows of
+    `results/runs/more-sections/sections-before-sheet.csv`.
+  - Section 8, criteria beside the `accept_note`. Seven notes state a criterion and say
+    that it was applied to every row of its question. eval-13 (rows 73 to 77): the
+    `accept_note` asks that the gNFW template of 1704.03910v2 be fitted together with the
+    dark-matter spectrum, and an answer that says a dark-matter(-like) signal was fitted
+    with that template was taken to meet it, without the spectrum being named. eval-16
+    (row 90) and eval-17 (row 99): an answer with `found` = false that says what the
+    `accept_note` asks for is not marked down for adding that the sections it did not
+    read might hold the statement. All seven rows are right. Those of eval-16 and eval-17
+    decide nothing, because the two other staged runs of each question are right without
+    a criterion. Those of eval-13 are all the answers of that question, five, because one
+    of its three staged runs handed in none (the second entry of this section). Were the
+    criterion not allowed, at most eval-13 would move: with all five wrong the paired
+    table of H2 (both right, staged only, flat only, neither) would read 18, 0, 1, 1
+    where it reads 19, 0, 1, 0. Which of the five needed the criterion was not noted. The
+    criterion of eval-15 (row 86) is the first entry of this section.
+  - Section 5 says that the rank at which a search listed the paper is measured, and the
+    turn in which the passage was given. `eval.grade` works out both. `results/report.md`
+    shows in how many runs a search listed the paper and in how many the passage was
+    given, and the responses from the passage to the answer: neither the rank nor the
+    turn. The report of the second evaluation shows the rank.
+  - Section 3 says "thirteen papers (`eval_data/target_papers.txt`)". That file lists 23,
+    the papers that the questions were drawn from, and the twenty questions are about
+    thirteen of them. The second pre-registration calls the 23 of that file "the papers
+    of the first evaluation" (its Section 8).
