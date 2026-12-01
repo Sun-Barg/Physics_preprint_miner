@@ -1,6 +1,7 @@
 """The HTTP layer against a scripted transport and a clock that only moves when told. No network."""
 
 import json
+import threading
 
 import httpx2
 import pytest
@@ -260,3 +261,57 @@ def test_an_answer_comes_back_when_the_cache_cannot_be_written(tmp_path):
 
     assert (first.body, first.from_cache) == (second.body, second.from_cache) == (b"hello", False)
     assert len(script.requests) == 2
+
+
+def test_a_kept_answer_does_not_wait_for_a_request_that_is_under_way(tmp_path):
+    # Two callers at once, as a host that calls two tools in one turn: one waits for the
+    # network, and the other asks for what the cache holds already.
+    under_way, let_go = threading.Event(), threading.Event()
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        if request.url.path == "/slow":
+            under_way.set()
+            let_go.wait(30)
+        return httpx2.Response(200, content=b"body")
+
+    fetcher = Fetcher(tmp_path, min_interval=0.0, transport=httpx2.MockTransport(handler))
+    fetcher.get("https://example.org/kept")  # on the disk from here on
+    slow = threading.Thread(target=fetcher.get, args=("https://example.org/slow",))
+    slow.start()
+    got: list = []
+    try:
+        assert under_way.wait(30)
+        kept = threading.Thread(target=lambda: got.append(fetcher.get("https://example.org/kept")))
+        kept.start()
+        kept.join(5)
+        assert got and (got[0].body, got[0].from_cache) == (b"body", True)
+    finally:
+        let_go.set()
+        slow.join(30)
+
+
+def test_a_caller_that_waited_is_given_what_the_one_before_it_fetched(tmp_path):
+    # Two callers ask for the same thing at once. The second waits for its turn, and when
+    # the turn comes the answer is in the cache: it is not asked for a second time.
+    under_way, let_go = threading.Event(), threading.Event()
+    asked: list[str] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        asked.append(str(request.url))
+        under_way.set()
+        let_go.wait(30)
+        return httpx2.Response(200, content=b"body")
+
+    fetcher = Fetcher(tmp_path, min_interval=0.0, transport=httpx2.MockTransport(handler))
+    got: list = []
+    callers = [threading.Thread(target=lambda: got.append(fetcher.get(URL))) for _ in range(2)]
+    callers[0].start()
+    assert under_way.wait(30)
+    callers[1].start()
+    assert not let_go.wait(0.3)  # time for the second caller to arrive at the lock
+    let_go.set()
+    for caller in callers:
+        caller.join(30)
+
+    assert len(asked) == 1
+    assert sorted(fetched.from_cache for fetched in got) == [False, True]

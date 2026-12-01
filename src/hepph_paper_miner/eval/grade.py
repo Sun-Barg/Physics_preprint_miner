@@ -162,6 +162,21 @@ class Places:
         for index, (level, at, section_id) in enumerate(marked):
             later = [place for other, place, _ in marked[index + 1 :] if other <= level]
             self._in_whole[section_id] = (at, later[0] if later else len(self._whole))
+        # The whole text is the text of every top-level section with marker lines put in:
+        # nothing else is added, and nothing is left out (server.full_text). So a place on
+        # the scale of such a section is carried over by where the text of the section
+        # begins in the whole text, and by the marker lines that stand in front of the place.
+        self._begins: dict[str, int] = {}
+        self._put_in: dict[str, list[tuple[int, int]]] = {}  # in front of which character, how long
+        top = None
+        for level, at, section_id in marked:
+            length = len(section_marker(self._sections[section_id])) + 1
+            if level == 1:
+                top = section_id
+                self._begins[top], self._put_in[top] = at + length, []
+            elif top is not None:
+                before = sum(size for _, size in self._put_in[top])
+                self._put_in[top].append((at - self._begins[top] - before, length))
 
     def read(self, section_id: str, start: int, stop: int) -> tuple[str, int, int]:
         """A stretch of a section, on the scale of its top-level section."""
@@ -184,15 +199,36 @@ class Places:
         return top, [(offset + at, offset + at + len(anchor)) for at in _all(section.text, anchor)]
 
     def in_whole(self, section_id: str, anchor: str | None) -> list[tuple[int, int]]:
-        """Every place of a passage in the whole text of the paper."""
-        if section_id not in self._in_whole:
-            return []
-        start, stop = self._in_whole[section_id]
-        if anchor is None:
-            return [(start, stop)]
-        return [
-            (start + at, start + at + len(anchor)) for at in _all(self._whole[start:stop], anchor)
-        ]
+        """Every place of a passage in the whole text of the paper.
+
+        It is looked for between the marker of its section and the next marker, and it is
+        carried over from the scale of its section as well. As a rule the two are one
+        place. They are not where a heading is typed behind other text on its line: a
+        marker is a line of its own and stands in front of that line, so the text in front
+        of the heading lies behind the marker of the section that follows it. And a
+        subsection made by hand can be without a marker. A run that was given the whole
+        text was given such a passage, and until 2026-12-01 it was graded as not given.
+        """
+        between: list[tuple[int, int]] = []
+        if section_id in self._in_whole:
+            start, stop = self._in_whole[section_id]
+            if anchor is None:
+                return [(start, stop)]
+            between = [
+                (start + at, start + at + len(anchor))
+                for at in _all(self._whole[start:stop], anchor)
+            ]
+        top, places = self.in_sections(section_id, anchor)
+        carried = [self._carried_over(top, *place) for place in places if top in self._begins]
+        return sorted({*between, *carried})
+
+    def _carried_over(self, top: str, start: int, stop: int) -> tuple[int, int]:
+        """A stretch of the text of a top-level section, as it stands in the whole text."""
+        begins, put_in = self._begins[top], self._put_in[top]
+        return (
+            begins + start + sum(size for at, size in put_in if at <= start),
+            begins + stop + sum(size for at, size in put_in if at < stop),
+        )
 
 
 @dataclass(frozen=True)

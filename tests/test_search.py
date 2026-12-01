@@ -172,3 +172,10 @@ def test_an_underscore_parts_words_and_other_signs_at_an_edge_stay(typed, sent):
 
 def test_an_author_filter_loses_its_underscores_too():
     assert 'au:"de Boer"' in search_params(SearchQuery("halo", author="de_Boer"))["search_query"]
+
+
+def test_a_category_is_sent_as_it_is_written_even_when_it_is_the_name_of_an_archive():
+    # A known limit: arXiv finds nothing under the name of an archive that has
+    # subcategories (the plan of the survey in the README; second pre-registration, Section 15).
+    sent = search_params(SearchQuery("dark matter", category="astro-ph"))
+    assert sent["search_query"] == "all:dark AND all:matter AND cat:astro-ph"

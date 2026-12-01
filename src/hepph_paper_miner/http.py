@@ -66,7 +66,8 @@ class Fetcher:
     """GET with pacing, a time limit, retries and a disk cache.
 
     One instance holds one lock and one connection, so requests made through it
-    never overlap. That holds inside one process only.
+    never overlap. That holds inside one process only. An answer that is kept on disk
+    is returned without the lock.
     """
 
     def __init__(
@@ -108,8 +109,18 @@ class Fetcher:
         Raises FetchError for everything else.
         """
         params = dict(params or {})
+        if not refresh:
+            # Looked up before the lock is taken: an answer that is kept needs no turn at
+            # the network, and does not wait behind a request that another caller is
+            # making. A file of the cache is written whole or not at all, and a body is
+            # trusted only when it matches its record, so a read beside a write is a hit or
+            # a miss and never a mixture.
+            cached = self._read_cache(url, params, quiet=True)
+            if cached is not None:
+                return cached
         with self._lock:
             if not refresh:
+                # Once more: a caller that waited here may find what the one before it fetched.
                 cached = self._read_cache(url, params)
                 if cached is not None:
                     return cached
@@ -203,7 +214,9 @@ class Fetcher:
         folder = self._cache_dir / key[:2]
         return folder / f"{key}.body", folder / f"{key}.json"
 
-    def _read_cache(self, url: str, params: dict[str, str]) -> Fetched | None:
+    def _read_cache(
+        self, url: str, params: dict[str, str], *, quiet: bool = False
+    ) -> Fetched | None:
         paths = self._paths(url, params)
         if paths is None:
             return None
@@ -216,7 +229,8 @@ class Fetcher:
         # A body that does not match its record (a crash between the two writes, a
         # damaged file) is not trusted: fetch again.
         if hashlib.sha256(body).hexdigest() != meta.get("sha256"):
-            logger.warning("cache entry does not match its record, fetching again: %s", url)
+            if not quiet:  # the read under the lock says it, once
+                logger.warning("cache entry does not match its record, fetching again: %s", url)
             return None
         return Fetched(body, from_cache=True, fetched_at=meta.get("fetched_at", ""))
 

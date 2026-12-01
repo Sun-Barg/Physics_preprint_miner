@@ -41,6 +41,9 @@ Known limits. tests/test_against_tex.py shows each of them by running TeX itself
       - a few words that stand under no heading (in front of the first place where
         a section begins, or between \\appendix and the next such place) are taken
         for commands and left out.
+      - a percent sign in \\verb or in a verbatim environment is taken for the start of
+        a comment, and the rest of its line is left out. (In \\url and \\href it is read
+        as what it is.)
 
 Where a section begins without a \\section, the parser goes by what is typed, and TeX
 is not asked. tests/test_latex.py shows these:
@@ -52,6 +55,19 @@ is not asked. tests/test_latex.py shows these:
         off by a dash, a colon or a full stop, three or more of them, in text that
         stands under no heading. A paper that sets them in bold, numbers them by hand
         or sets them off in another way stays one section, like a paper that has none.
+
+An outline can also be wrong where no text is lost. tests/test_latex.py shows these too:
+
+      - a heading inside a definition that stands in the body of a paper
+        (\\newcommand{\\mysec}[1]{\\section{#1}}) is taken for a heading, and the paper
+        becomes one section with the title "#1". With the definition in the preamble the
+        paper comes back as one without section headings.
+      - in front of the first \\section of a paper, three or more paragraphs that begin
+        in italics with a colon or a full stop (Keywords:, PACS numbers:) are taken for
+        titles run into paragraphs, and \\paragraph{...} there always is one: each
+        becomes a section of its own.
+      - a heading typed by hand over the list of references (\\section*{References})
+        stays as a section of no characters when the list is removed.
 """
 
 from __future__ import annotations

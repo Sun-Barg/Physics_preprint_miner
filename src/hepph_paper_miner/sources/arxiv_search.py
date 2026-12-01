@@ -88,6 +88,11 @@ def search_params(query: SearchQuery) -> dict[str, str] | None:
         if author:
             clauses.append(f'au:"{author}"')
     if query.category:
+        # As it is written. arXiv takes the name of an archive that has subcategories
+        # (astro-ph, cond-mat, physics) for a category that holds no paper, so a search
+        # for it finds nothing; "astro-ph.HE" and "hep-ph" are categories. Sending other
+        # words would change what a search returns, and with it the name of the tool
+        # texts (server.TOOLSET_VERSION).
         clauses.append(f"cat:{query.category}")
     if not clauses:
         return None

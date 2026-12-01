@@ -393,6 +393,17 @@ CASES = [
         WRONG,
         WRONG,
     ),
+    case(
+        "a percent sign inside verb",
+        {
+            "main.tex": PRE
+            + BEGIN
+            + f"\\section{{One}}\n<A> {FILL}\nIt is \\verb|50%| of them. <B> And so on.\n"
+            + END,
+        },
+        WRONG,
+        WRONG,
+    ),
 ]
 
 

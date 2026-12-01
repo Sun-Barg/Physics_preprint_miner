@@ -1052,3 +1052,71 @@ def test_parse_source_runs_the_whole_path_on_an_archive():
         "A",
         "A.1",
     ]
+
+
+# --- known limits: what is read wrongly, and outlines that are wrong with no text lost ------
+
+TWO_SECTIONS = "\\section{Introduction}\n" + filler(30) + "\n\\section{Results}\n" + filler(30)
+
+
+def outline(latex: str) -> list[tuple[str, str]]:
+    return [(section.section_id, section.title) for section in sections_of(latex)]
+
+
+def test_known_limit_a_percent_sign_in_verb_is_taken_for_a_comment():
+    # TeX prints "50%" and reads on (tests/test_against_tex.py holds this against TeX).
+    # Here the rest of the line is gone, and nothing shows it. In \url it is read rightly.
+    assert (
+        strip_comments("It is \\verb|50%| of them, and so on.\nNext.") == "It is \\verb|50\nNext."
+    )
+    address = "See \\url{http://example.org/a%20b} and so on."
+    assert strip_comments(address) == address
+
+
+def test_known_limit_a_heading_inside_a_definition_in_the_body_is_taken_for_a_heading():
+    # The parser does not follow the macros of an author, and it does not see either that
+    # this \section is the body of one. No text is lost: the paper is one section.
+    definition = "\\newcommand{\\mysec}[1]{\\section{#1}}\n"
+    body = "\\mysec{Introduction}\n" + filler(30) + "\n\\mysec{Results}\n" + filler(30)
+    (section,) = sections_of(document(definition + body))
+    assert (section.title, section.text.count(filler(30))) == ("#1", 2)
+    # In the preamble the definition is not read at all, and the paper has no heading.
+    in_preamble = "\\documentclass{article}\n" + definition + "\\begin{document}\n" + body
+    (section,) = sections_of(in_preamble + "\n\\end{document}\n")
+    assert (section.title, section.text.count(filler(30))) == (
+        "(the paper has no section headings)",
+        2,
+    )
+
+
+def test_known_limit_lines_in_italics_in_front_of_the_first_section_become_sections():
+    # Three paragraphs that begin in italics with a colon are read as titles run into
+    # paragraphs, as in a letter without headings. Two are left alone (their few words are
+    # then taken for commands, which the list of limits in arxiv_latex.py names as well).
+    two = "\\textit{Keywords:} a, b\n\n\\textit{PACS numbers:} 95.35.+d\n\n"
+    three = two + "\\textit{Preprint:} X-1\n\n"
+    assert outline(document(three + TWO_SECTIONS)) == [
+        ("u1", "Keywords"),
+        ("u2", "PACS numbers"),
+        ("u3", "Preprint"),
+        ("1", "Introduction"),
+        ("2", "Results"),
+    ]
+    assert outline(document(two + TWO_SECTIONS)) == [("1", "Introduction"), ("2", "Results")]
+    # \paragraph is LaTeX's own command for such a title, so one of them is enough.
+    note = "\\paragraph{Note added.} A short note.\n\n"
+    assert outline(document(note + TWO_SECTIONS)) == [
+        ("u1", "Note added."),
+        ("1", "Introduction"),
+        ("2", "Results"),
+    ]
+
+
+def test_known_limit_a_heading_typed_over_the_list_of_references_stays_without_text():
+    typed = "\n\\section*{References}\n" + REFERENCES
+    sections = sections_of(document(TWO_SECTIONS + typed))
+    assert [(s.section_id, s.title, s.chars) for s in sections] == [
+        ("1", "Introduction", len(filler(30))),
+        ("2", "Results", len(filler(30))),
+        ("u1", "References", 0),
+    ]

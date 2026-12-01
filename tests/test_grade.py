@@ -744,3 +744,63 @@ def test_the_command_says_what_it_cannot_read_and_grades_what_it_can(tmp_path, c
     assert grading.main([records, "--questions", target], source=source) == 0
     shown = capsys.readouterr()
     assert shown.err.count(": its question is not in the file") == 8 and shown.out == ""
+
+
+def test_a_passage_in_front_of_a_heading_typed_on_its_line_is_found_in_the_whole_text():
+    # "... its last sentence. \subsection{Second}": the marker of 2.2 is a line of its own
+    # and stands in front of that line, so in the whole text the last sentence of 2.1 lies
+    # behind the marker of 2.2. A run that was given the whole text was given the sentence.
+    fill = "Text of this part, long enough to count as text and not as commands. " * 12
+    latex = (
+        "\\documentclass{article}\n\\begin{document}\n"
+        f"\\section{{Intro}}\n{fill}\n\\section{{Methods}}\nIts own text. {fill}\n"
+        f"\\subsection{{First}}\n{fill}\nThe last sentence of First holds ANCHOR. "
+        f"\\subsection{{Second}}\n{fill}\n\\section{{End}}\n{fill}\n\\end{{document}}\n"
+    )
+    key = "2504.00005v1"
+    meta = PaperMeta(key, "A heading in the middle of a line", ("A",), 2025, "hep-ph", "Abstract.")
+    paper = Paper(meta, parse_source(latex.encode()), PARSER_VERSION)
+    text = full_text(paper)
+    assert text.index("=== 2.2 | Second") < text.index("ANCHOR")
+
+    places = Places(paper)
+    ((start, stop),) = places.in_whole("2.1", "ANCHOR")
+    assert text[start:stop] == "ANCHOR"
+    top, ((low, high),) = places.in_sections("2.1", "ANCHOR")
+    assert top == paper.sections[1].section_id == "2"
+    assert paper.sections[1].text[low:high] == "ANCHOR"
+    # At the edges too: words that begin right behind the marker, and words that end right
+    # in front of it.
+    line = paper.sections[1].text.index("The last sentence")
+    for words in ("The last sentence", paper.sections[1].text[line - 15 : line]):
+        ((start, stop),) = places.in_whole("2.1", words)
+        assert text[start:stop] == words
+    ((start, stop),) = places.in_whole("2.1", "ANCHOR")
+
+    read = {"status": "ok", "first_line": {"arxiv_id": key, "start": 0, "stop": len(text)}}
+    record = Record(
+        {"run_id": "r", "question_id": "q1"}, ({"turn": 1, "tools": [read]},), {"turns": 2}
+    )
+    access, problems = grade_access(record, question((key, "2.1", "ANCHOR")), {key: paper})
+    assert (access.met, access.turn, problems) == (True, 1, [])
+    # A read that stops in front of the sentence did not give it.
+    read["first_line"]["stop"] = start
+    access, _ = grade_access(record, question((key, "2.1", "ANCHOR")), {key: paper})
+    assert access.met is False
+
+
+def test_a_passage_has_one_place_in_the_whole_text_by_its_marker_and_through_its_section():
+    # In the kept paper every heading stands on a line of its own. A passage is looked for
+    # in both ways there, and the two ways name the same characters.
+    (paper,) = own_paper().values()
+    text, places = full_text(paper), Places(paper)
+    looked_at = 0
+    for section in paper.sections:
+        middle = len(section.text) // 2
+        anchor = section.text[middle : middle + 40]
+        if len(anchor) < 40 or text.count(anchor) != 1:
+            continue  # a short section, words that stand twice, or a marker inside them
+        ((start, stop),) = places.in_whole(section.section_id, anchor)
+        assert text[start:stop] == anchor, section.section_id
+        looked_at += 1
+    assert looked_at >= 20
