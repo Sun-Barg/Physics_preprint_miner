@@ -104,10 +104,11 @@ class Limits:
     thirty runs of results/runs/dev/diag-3-tool/ ended after two to six responses.
 
     tool_seconds is a backstop, not a budget. The arXiv source gives up by itself
-    and says so ("[timeout]", "[upstream_busy]"); in the worst case, three requests
-    with five tries of 30 s each and 69 s of pauses, that takes about eleven
-    minutes. The limit here is longer, so that it only ends a call that would never
-    have come back.
+    and says so ("[timeout]", "[upstream_busy]"). Three requests with five tries of
+    30 s each and 69 s of pauses take about eleven minutes. That is a reckoning and
+    no bound: the 30 s limit each step of a request (connecting, one read), not the
+    request. The limit here is longer, so that it only ends a call that the source
+    itself would not have ended in time.
 
     run_seconds is looked at between turns only, so a run can exceed it by one
     turn: one API request with its retries, and the tool calls that follow.
@@ -317,7 +318,10 @@ async def run(
             try:
                 records.append(await _call_tool(client, call, declared, limits.tool_seconds, clock))
             except _ToolFailure as failure:
+                # The run ends here, and the calls behind this one are not made. The record
+                # has a line for each of them, as where a turn limit or an answer ends a run.
                 records.append(ToolRecord(call, FAILED))
+                records += [ToolRecord(each, NOT_RUN) for each in reply.tool_calls[len(records) :]]
                 trace.turn(turn, reply, seconds, records)
                 return end(failure.reason, failure.detail)
         trace.turn(turn, reply, seconds, records)

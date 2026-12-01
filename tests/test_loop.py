@@ -350,6 +350,23 @@ async def test_a_tool_call_without_any_result_ends_the_run(trace, error, reason)
 
 
 @pytest.mark.anyio
+async def test_the_calls_behind_one_that_got_no_result_are_recorded_as_not_run(trace):
+    # One response asks for three calls, and the first gets no result. The run ends there,
+    # and the record still has a line for every call of the response.
+    stand_in = StandInClient(error=ConnectionError("pipe broke"))
+    model = ScriptedModel(asks(("echo", {}), ("echo", {"n": 2}), ("echo", {"n": 3})))
+
+    outcome = await run("Q?", client=stand_in, model=model, trace=trace, channel=FORMAT)
+
+    assert outcome.reason is EndReason.TOOL_TRANSPORT_ERROR
+    assert len(stand_in.calls) == 1  # the two behind it were not made
+    _, turn, end = records(trace.public_path)
+    assert [tool["status"] for tool in turn["tools"]] == ["failed", "not_run", "not_run"]
+    assert turn["blocks"].count("tool_use") == len(turn["tools"])
+    assert end["tool_calls"] == 0  # no call returned anything
+
+
+@pytest.mark.anyio
 async def test_a_tool_of_the_real_server_that_hangs_is_ended_by_the_time_limit(trace):
     # Nothing here raises the timeout by hand: the real client waits for the real
     # server, whose tool waits for a source that does not answer.

@@ -36,7 +36,9 @@ ERROR = "error"  # the tool ran and returned an error result
 # The loop answered the call itself, with an error text: the model was given no tool of
 # that name, or the call was for the loop's own tool and its arguments were no answer.
 NOT_SENT = "not_sent"
-NOT_RUN = "not_run"  # the run ended before the call was made (the turn limit, or an answer)
+# The run ended before the call was made: at the turn limit, with an answer in the same
+# response, or because a call in front of it got no result.
+NOT_RUN = "not_run"
 FAILED = "failed"  # the call got no result at all, and the run ended with it
 # The call handed in the answer of the run (the loop's own tool: prompt.py). Nothing was
 # returned for it, so it adds nothing to the count of results the model read.
