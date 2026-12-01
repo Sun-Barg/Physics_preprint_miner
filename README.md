@@ -178,7 +178,8 @@ uv sync
 uv run pytest
 ```
 
-The default test run sends no requests. Eight further tests and one script talk to arXiv,
+The default test run sends no requests. GitHub runs it on every push, on Linux and on
+Windows (`.github/workflows/tests.yml`). Eight further tests and one script talk to arXiv,
 three seconds apart:
 
 ```

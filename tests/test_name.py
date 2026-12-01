@@ -115,3 +115,16 @@ def test_the_readme_counts_the_words_of_other_papers_as_the_question_files_hold_
         "4,284 characters in all, none longer than 108). Nine questions of the second evaluation "
         "and of its rehearsal name their paper by its title." in readme
     )
+
+
+def test_the_workflow_runs_the_default_tests_as_the_readme_says():
+    workflow = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+    assert "os: [ubuntu-latest, windows-latest]" in workflow
+    assert "run: uv sync --locked" in workflow and "run: uv run pytest\n" in workflow
+    # The default run is the one without the marked tests (pyproject.toml).
+    options = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["pytest"]
+    assert options["ini_options"]["addopts"] == "-m 'not network and not tex'"
+    assert (
+        "GitHub runs it on every push, on Linux and on Windows (`.github/workflows/tests.yml`)."
+        in flat(ENGLISH)
+    )
