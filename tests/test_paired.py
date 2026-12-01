@@ -84,3 +84,20 @@ def test_the_ends_of_the_margin():
     assert reading(-0.10, 0.05, 0.10) == NOT_SHOWN
     assert reading(-0.20, -0.0001, 0.10) == WORSE
     assert reading(-0.20, 0.0, 0.10) == NOT_SHOWN
+
+
+def test_the_formula_with_1_96_reads_one_table_of_eighty_questions_or_fewer_differently():
+    # Section 13 of the second pre-registration writes 1.96 where the code has Z95
+    # (its Deviations, 2026-12-02). One table is read differently for it, and not the one
+    # that came out: 42 questions, right in both layouts.
+    differ = [
+        (n, b, c)
+        for n in range(1, 81)
+        for b in range(n + 1)
+        for c in range(n + 1 - b)
+        if reading(*adjusted_wald(b, c, n)[1:], 0.10)
+        != reading(*adjusted_wald(b, c, n, 1.96)[1:], 0.10)
+    ]
+    assert differ == [(80, 43, 34)]
+    for z in (Z95, 1.96):
+        assert [round(100 * value, 1) for value in adjusted_wald(0, 0, 42, z)] == [0.0, -4.5, 4.5]

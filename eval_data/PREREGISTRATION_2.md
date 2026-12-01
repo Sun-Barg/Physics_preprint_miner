@@ -462,3 +462,27 @@ cell of it was given up (Section 13).
   repository with the sheets as they were graded, and the sheets under
   `results/archives/` are those without their notes. This entry was written on
   2026-11-30, with the results.
+- **2026-12-02, found in the maintainer's review of the whole repository.** Nothing was
+  done otherwise, and no number of the report moves. In four places this text and what
+  was done differ by the letter:
+  - Section 13 writes the interval with 1.96. `eval/paired.py` takes the 97.5% point of
+    the normal distribution to all its digits, 1.959963984540054. The interval of the
+    report, -4.5 to +4.5 points, comes out the same with either, and so does its reading.
+    Among all tables of 80 questions or fewer there is one that the two read differently:
+    80 questions, 43 of them right in staged only and 34 in flat only.
+  - Section 3 gives a part of an appendix that lies behind the first 20,000 characters of
+    its section to two kinds, `appendix` and `later_piece`. The code that gave out the
+    places takes it for `later_piece`, the rarer kind, as `drafting/places.py` said when
+    the plan was committed. Two of the 237 places are such parts, numbers 19 and 23 of
+    `results/archives/places.jsonl`, both of hep-ex, and neither became a question.
+  - Section 5 says that the report counts a draft under each check it fails. The report
+    of the runs (`results/archives/report.md`) is written from the runs and has no such
+    count. The counts are a table in the README of `results/archives/`, and
+    `results/archives/candidates.jsonl` has the checks that each place failed.
+  - Section 10 has `drafting.assemble --rehearsal` make the questions of the rehearsal,
+    and does not say how often. It was run twice on 2026-11-28. The first time arXiv
+    answered none of its look-ups, so that no question would have named its paper by a
+    title, and it was run again with no file of the repository changed. The question file
+    of the first run was not kept; what is left of that run is
+    `results/archives/rehearsal-candidates-first-try.jsonl`. Nobody chose a question
+    either time.

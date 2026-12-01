@@ -26,6 +26,7 @@ sheet, and what its notes say, cannot be held against a file either.
 No network and no LLM.
 """
 
+import json
 import re
 from collections import Counter
 from datetime import datetime, timedelta
@@ -970,6 +971,7 @@ def test_what_is_listed_under_deviations_is_what_the_files_say():
     twice = 2 * SECTION_CHAR_LIMIT
 
     assert listed.count("**2026-11-28, Section") == 3 and "None so far" not in listed
+    assert "**2026-12-02, found in the maintainer's review of the whole repository.**" in listed
     # The day is the one on which the sheet was read back and the questions were made.
     assert moment(review()[0][0]["read"]).date().isoformat() == "2026-11-28"
     # Each entry names the section it is about, and the sections it leans on.
@@ -1791,3 +1793,29 @@ def test_the_rules_for_agents_say_what_is_fixed_and_who_reviewed():
     assert "No question is left out after the question file has its digest" in " ".join(
         section(14).split()
     )
+
+
+def test_what_the_review_of_the_whole_repository_found_is_as_the_deviations_say():
+    # The entry of 2026-12-02 under Deviations of the pre-registration, fact by fact.
+    said = flat(PRE_REGISTRATION).partition("## 16. Deviations")[2]
+    lines = (HERE / "places.jsonl").read_text(encoding="utf-8").splitlines()
+    places = [line for line in map(json.loads, lines) if "section" in line]
+    # A second piece that lies in an appendix: Section 3 gives it two kinds, the code one.
+    both = [
+        place
+        for place in places
+        if place["start"] > 0 and place["section"][0].isalpha() and place["section"][0] != "u"
+    ]
+    assert [(place["number"], place["archive"], place["kind"]) for place in both] == [
+        (19, "hep-ex", LATER_PIECE),
+        (23, "hep-ex", LATER_PIECE),
+    ]
+    assert len(places) == 237 and "Two of the 237 places are such parts, numbers 19 and 23" in said
+    asked = {item.arxiv_id for question in load_questions(QUESTIONS) for item in question.evidence}
+    assert not asked & {place["paper"] for place in both}
+    # The report of the runs has no count of the checks; the README of the folder has.
+    assert "check" not in (HERE / "report.md").read_text(encoding="utf-8").lower()
+    assert "a draft being counted under each check it failed" in flat(README)
+    # The first try of the rehearsal's questions is still there, and the entry names it.
+    assert (HERE / "rehearsal-candidates-first-try.jsonl").is_file()
+    assert "`results/archives/rehearsal-candidates-first-try.jsonl`" in said
