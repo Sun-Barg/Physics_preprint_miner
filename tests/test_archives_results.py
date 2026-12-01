@@ -1299,7 +1299,8 @@ def test_the_readme_of_the_folder_says_what_the_files_are():
     # The sheets of the answers show the questions, and some questions name a paper by
     # its title: test_the_files_of_the_folder_hold_no_text_of_a_paper goes through the
     # files that were made before the runs.
-    assert "No other file here holds a title, and no file holds an abstract or text" in head
+    assert "with what an answer quotes of its paper. No other file here holds a title, and" in head
+    assert "no file holds an abstract or other text of a paper." in head
     assert "no question has been put to the server yet" not in head
     assert "All times are UTC." in head
 

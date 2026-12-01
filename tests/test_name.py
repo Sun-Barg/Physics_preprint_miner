@@ -12,6 +12,8 @@ import json
 import tomllib
 from pathlib import Path
 
+from hepph_paper_miner.eval.questions import load_questions
+
 ROOT = Path(__file__).parent.parent
 ENGLISH = ROOT / "README.md"
 KOREAN = ROOT / "README.ko.md"
@@ -77,3 +79,39 @@ def test_the_readme_thanks_arxiv_and_says_that_it_is_not_arxivs():
     assert "was not reviewed or approved by, nor does it necessarily express or reflect" in said
     assert "It is not affiliated with or endorsed by arXiv." in said
     assert "arxiv" not in NAME.lower()
+
+
+def test_the_readme_gives_a_host_the_command_that_the_package_installs():
+    said = ENGLISH.read_text(encoding="utf-8").partition("### Registering the server with a host")[
+        2
+    ]
+    block = said.partition("```json\n")[2].partition("```")[0]
+    arguments = ["--directory", "<path of this folder>", "run", COMMAND]
+    assert json.loads(block) == {"mcpServers": {COMMAND: {"command": "uv", "args": arguments}}}
+    assert f"claude mcp add {COMMAND} -- uv {' '.join(arguments)}\n" in said
+    # The comment beside the command in pyproject.toml gives the same form.
+    assert f"# uv --directory <this folder> run {COMMAND}" in (ROOT / "pyproject.toml").read_text(
+        encoding="utf-8"
+    )
+
+
+def test_the_readme_counts_the_words_of_other_papers_as_the_question_files_hold_them():
+    own = "2610.26648v1"
+    files = sorted((ROOT / "eval_data").glob("questions_*.jsonl"))
+    asked = [(file.name, question) for file in files for question in load_questions(file)]
+    anchors = [
+        item.anchor
+        for _, question in asked
+        for item in question.evidence
+        if item.anchor and item.arxiv_id != own
+    ]
+    titled = [name for name, question in asked if 'the paper titled "' in question.question.lower()]
+    assert (len(files), len(anchors), len(set(anchors))) == (7, 91, 80)
+    assert (sum(map(len, anchors)), max(map(len, anchors)), len(titled)) == (4284, 108, 9)
+    assert set(titled) == {"questions_archives.jsonl", "questions_rehearsal.jsonl"}
+    readme = flat(ENGLISH)
+    assert (
+        "the seven question files under `eval_data/` hold 91 such anchors (80 different ones, "
+        "4,284 characters in all, none longer than 108). Nine questions of the second evaluation "
+        "and of its rehearsal name their paper by its title." in readme
+    )

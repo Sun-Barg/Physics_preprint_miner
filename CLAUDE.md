@@ -30,7 +30,10 @@ works here follows the rules below.
 ## Never commit
 
 - Paper text, the HTTP cache, or run records that contain paper text. The one exception is
-  `tests/fixtures/arxiv-2610.26648v1/`: the owner's own paper, under CC0.
+  `tests/fixtures/arxiv-2610.26648v1/`: the owner's own paper, under CC0. The anchor of a
+  piece of evidence in a question file and a title in a question are a few words of a
+  paper, copied so that a grader finds a passage and a search a paper
+  (`eval/questions.py`): they are meant to be there, and nothing longer of a paper is.
 - API keys, or a `.env` file.
 
 ## Version markers
@@ -104,8 +107,9 @@ works here follows the rules below.
   outlines names it by that. `survey.run` writes the file anew whenever it runs, with other
   times and another commit in its first line, so it is not run over that file again unless the
   owner asks for exactly that.
-- The outlines of 65 papers were held against the papers on 2026-11-25: a Claude session
-  drafted the verdicts and notes, and the owner checked each against its paper.
+- The outlines of 65 papers were held against the papers on 2026-11-25: a first reader,
+  Claude Opus 5.5, drafted the verdicts and notes, and the owner checked each against its
+  paper.
   `results/survey/outline-check.jsonl` is fixed as well: `tests/test_survey_checks.py`
   holds it by its SHA-256. An agent does not change a verdict or a note in it. Where an
   agent fills in such a sheet, it fills in a draft for the owner to check, and the README

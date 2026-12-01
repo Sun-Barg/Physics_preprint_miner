@@ -82,6 +82,12 @@ def test_what_the_readme_says_of_the_plan_is_what_the_plan_says():
     assert f"({archives} archives: {', '.join(plan.archives)};" in readme
     assert f"| Sample | {plan.per_archive} papers of every archive, {drawn} in all |" in readme
     assert f"The seed is {plan.seed}, the day the plan was written" in readme
+    # That day is a day in Korea, and the README says so beside the time in UTC.
+    day = f"{str(plan.seed)[:4]}-{str(plan.seed)[4:6]}-{str(plan.seed)[6:]}"
+    assert (
+        f"The two days in the table, {day}, are days in Korea, as the plan file has them." in readme
+    )
+    assert "which is 16:52 UTC on 2026-11-23" in readme and "(made at 16:52 UTC that day)" in readme
     assert f"the first {plan.outline_per_archive} of the same order: " in readme
     assert f"{archives * plan.outline_per_archive} outlines held against the papers" in readme
     assert f"({pieces} requests at the least, three seconds apart)" in readme

@@ -13,7 +13,7 @@ evaluation.
 | `outcomes.jsonl` | what came back for each of the 520 papers: the file that the third run of `survey.run` wrote on 2026-11-25 |
 | `outcomes-first-run.jsonl`, `outcomes-second-run.jsonl` | the files that the two runs before it wrote, with 67 papers and with 3 papers unanswered. They are kept to show what asking again changed, and they are not the result |
 | `outcomes-parser5.jsonl` | what came back for the same 520 papers when parser `5` split them again: the file that one run of `survey.run` wrote on 2026-11-25, by `44bca1f`. It is not the result of the survey either, which stays `outcomes.jsonl`, and the check of the outlines is of that file |
-| `outline-check.jsonl` | what was found when 65 outlines were held against the papers: for each paper two verdicts and a note. `survey.sheet` wrote it on 2026-11-25 from the sheet, which a Claude session had filled in as a draft and the maintainer had checked against each paper. The sheet is not here, because it holds section titles |
+| `outline-check.jsonl` | what was found when 65 outlines were held against the papers: for each paper two verdicts and a note. `survey.sheet` wrote it on 2026-11-25 from the sheet, which a first reader, Claude Opus 5.5, had filled in as a draft and the maintainer had checked against each paper. The sheet is not here, because it holds section titles |
 | `outline-check-first.jsonl` | what the same command wrote when it first read the sheet, earlier that day. It is kept to show what was changed after it, and it is not the result |
 
 `tests/test_survey_results.py` holds the list and the sample against each other and
@@ -76,12 +76,13 @@ split:
 ## The check of the outlines
 
 Of the papers of each archive that were split, the first 5 in the order of the sample
-were on the sheet: 65 papers, each with its outline as the server gives it. A Claude
-session filled in a draft of the sheet from the PDF or HTML pages of the papers, and the
-maintainer opened each paper and held the draft against it. The first line of
-`outline-check.jsonl` names the outcomes, the sample and the plan it belongs to, and
-`2293bd3`, the commit whose code read the sheet. It was written at 04:52 UTC on
-2026-11-25, after the last run of the survey had ended (02:00 UTC).
+were on the sheet: 65 papers, each with its outline as the server gives it. A first
+reader, Claude Opus 5.5 in a session of the maintainer's research project, filled in a
+draft of the sheet from the PDF or HTML pages of the papers, and the maintainer opened
+each paper and held the draft against it. The first line of `outline-check.jsonl` names
+the outcomes, the sample and the plan it belongs to, and `2293bd3`, the commit whose
+code read the sheet. It was written at 04:52 UTC on 2026-11-25, after the last run of
+the survey had ended (02:00 UTC).
 
 A line has the two verdicts and a note. For 42 papers both verdicts are `same`, and 36
 of them have no note. The notes of the other 29 papers are put together from six
@@ -109,7 +110,7 @@ physics.
 in both. For 4 papers `sections` went from `same` to `differ`, with the third sentence
 as their note. For 7 papers only the note changed: the third sentence was added to the
 note of 1 paper, and the second sentence became the note of 6. Those 6 notes were put
-on the sheet by a Claude session, in the words above, after the maintainer had settled
+on the sheet by the first reader, in the words above, after the maintainer had settled
 how such a title is read; the maintainer then had the command read the sheet again.
 
 The draft was a model's, and the check of it one person's. Nobody has looked a second

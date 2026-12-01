@@ -204,6 +204,37 @@ uv run hepph-paper-miner --toolset flat
 
 `uv run python -m hepph_paper_miner.server` does the same.
 
+### Registering the server with a host
+
+A host (Claude Desktop, Claude Code, another MCP client) starts the server itself, from
+a folder of its own. So what it is given names this folder, with `uv --directory`.
+Claude Desktop reads its servers from `claude_desktop_config.json` (Settings, Developer,
+Edit Config) and starts them when it is started again:
+
+```json
+{
+  "mcpServers": {
+    "hepph-paper-miner": {
+      "command": "uv",
+      "args": ["--directory", "<path of this folder>", "run", "hepph-paper-miner"]
+    }
+  }
+}
+```
+
+In that file a backslash of a Windows path is written twice (`C:\\Users\\...`). Claude
+Code takes the same command behind `--`:
+
+```
+claude mcp add hepph-paper-miner -- uv --directory <path of this folder> run hepph-paper-miner
+```
+
+With `"--toolset", "flat"` at the end of the arguments the host gets the other layout.
+The server needs no key. The two forms are those of the documentation of the hosts as
+read on 2026-12-02 (modelcontextprotocol.io/docs/develop/connect-local-servers and
+code.claude.com/docs/en/mcp). No test here starts a host: `tests/test_stdio.py` starts
+the server as a process of its own and talks to it over stdio, as a host does.
+
 ## Asking one question
 
 The loop in `src/hepph_paper_miner/agent/` gives one question to a Claude model, runs
@@ -882,6 +913,11 @@ population once.
 A plan is fixed once a sample has been drawn under it. Another window, seed or number
 of papers is another plan, in a file of its own.
 
+The two days in the table, 2026-11-24, are days in Korea, as the plan file has them. The
+plan was committed at 01:52 there, which is 16:52 UTC on 2026-11-23, the time that "What
+was drawn" gives below: the taxonomy was read and the plan written before the list of
+papers was fetched, and not on the day after.
+
 ### Drawing the sample
 
 ```
@@ -1067,12 +1103,13 @@ identifier, the two verdicts and the note of the person who checked.
 ### What the check found
 
 The check was made on 2026-11-25, and it was not made by hand alone, as the plan has it.
-The maintainer of this repository had the command write the sheet. A Claude session
-filled in a draft of it from the PDF or HTML pages of the papers. The maintainer then
-opened each of the 65 papers and held the draft against it.
-`results/survey/outline-check.jsonl` is what the command wrote from the sheet in the end,
-by `2293bd3`, the commit that brought the outcomes, and it names the file of the outcomes
-by its SHA-256. All 65 papers have both verdicts.
+The maintainer of this repository had the command write the sheet. A first reader,
+Claude Opus 5.5 in a session of the maintainer's research project, filled in a draft of
+it from the PDF or HTML pages of the papers. The maintainer then opened each of the 65
+papers and held the draft against it. `results/survey/outline-check.jsonl` is what the
+command wrote from the sheet in the end, by `2293bd3`, the commit that brought the
+outcomes, and it names the file of the outcomes by its SHA-256. All 65 papers have both
+verdicts.
 
 | Archive | Outlines | Sections the same | Subsections the same | Both |
 |---|---|---|---|---|
@@ -1317,15 +1354,23 @@ what he let the results say.
 ## Paper text and the cache
 
 Downloads from arXiv are kept in `~/.cache/hepph-paper-miner` (set
-`HEPPH_PAPER_MINER_CACHE` to use another folder), outside this repository. Paper text
-is never committed, and neither is a run record that contains it. The one exception is
-`tests/fixtures/arxiv-2610.26648v1/`: a paper under CC0 by the maintainer of this
-repository, used to test the section parser. The files of the survey under
-`results/survey/` hold identifiers, categories, dates, counts, the sentences of the
-parser and the notes of the check of the outlines, and no title, abstract or text of a
-paper. The sheets of the second evaluation under `results/archives/` show its questions
-and the answers of its runs; the notes of their grading, which name sections of the
-papers by their titles, are kept out.
+`HEPPH_PAPER_MINER_CACHE` to use another folder), outside this repository. The text of
+a paper is never committed, and neither is a run record that contains it: a public
+record says which characters of a paper a call returned, and not what they are. One
+paper is here whole, in `tests/fixtures/arxiv-2610.26648v1/`: a paper under CC0 by the
+maintainer of this repository, used to test the section parser.
+
+Of the papers of other authors the repository holds a few words each, in three places.
+A question file gives a piece of evidence its anchor, some words copied from the paper
+by which the grader finds the passage: the seven question files under `eval_data/` hold
+91 such anchors (80 different ones, 4,284 characters in all, none longer than 108).
+Nine questions of the second evaluation and of its rehearsal name their paper by its
+title. And the sheets under `results/` show the answers as the runs gave them, so an
+answer that quotes its paper stands there with what it quotes. The files of the survey
+under `results/survey/` hold identifiers, categories, dates, counts, the sentences of
+the parser and the notes of the check of the outlines, and no title, abstract or text
+of a paper. The notes that were written when answers of the second evaluation were
+graded name sections of the papers by their titles, and are kept out.
 
 The folder has no expiry. An answer of arXiv that could be used is kept for good, and
 the same request is not sent again. That holds for a search too: a search that listed

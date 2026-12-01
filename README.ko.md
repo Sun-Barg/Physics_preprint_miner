@@ -21,7 +21,9 @@
 | `flat` | `search_papers`, `read_paper` | 검색 결과의 제목과 초록, 그다음 절마다 표시가 붙은 논문 전체 |
 
 논문은 arXiv 의 LaTeX 원본을 받아 절로 나눈다. 논문의 글과 내려받은 캐시는 저장소에 싣지
-않는다. 예외는 분해기를 시험하는 데 쓰는 관리자 본인의 논문 하나다(CC0).
+않는다. 통째로 실린 논문은 분해기를 시험하는 데 쓰는 관리자 본인의 논문 하나다(CC0). 다른
+저자의 논문에서는 채점기가 구절을 찾는 데 쓰는 짧은 조각(질문 파일의 anchor)과 질문에 적힌
+제목, 실행의 답이 인용한 문장만 들어 있다.
 
 ## 누가 무엇을 했나
 
@@ -161,7 +163,8 @@ uv run hepph-paper-miner --toolset flat
 ```
 
 기본 테스트는 네트워크도 모델도 쓰지 않는다. 서버는 stdio 로 MCP 를 말하고, 손으로 띄우면
-아무것도 찍지 않고 클라이언트를 기다린다. 질문 하나를 묻는 루프
+아무것도 찍지 않고 클라이언트를 기다린다. 호스트(Claude Desktop, Claude Code)에 등록하는
+설정은 영어판의 "Registering the server with a host" 에 있다. 질문 하나를 묻는 루프
 (`uv run python -m hepph_paper_miner.agent --question-id dev-01`)는 환경 변수
 `ANTHROPIC_API_KEY` 가 필요하고, 실행마다 비용이 들며 arXiv 에 요청을 보낸다. 평가를 돌리고
 채점하고 보고서를 만드는 명령은 영어판에 있다.

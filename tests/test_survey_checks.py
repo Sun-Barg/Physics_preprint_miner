@@ -1,8 +1,9 @@
 """What was found when outlines were held against the papers, and what the READMEs say of it.
 
 results/survey/outline-check.jsonl is the file that survey.sheet wrote on 2026-11-25 (UTC)
-from the sheet: for each of 65 papers two verdicts and a note. A Claude session had filled
-in a draft of the sheet, and the maintainer had held the draft against each paper.
+from the sheet: for each of 65 papers two verdicts and a note. A first reader, Claude Opus
+5.5, had filled in a draft of the sheet, and the maintainer had held the draft against
+each paper.
 outline-check-first.jsonl is what the same command had written from the sheet earlier
 that day. These tests hold the two files against the outcomes, the sample and the plan
 they name and against each other, and hold up what the README of the repository and the
@@ -327,7 +328,8 @@ def test_what_the_readme_says_of_the_check_is_what_the_files_say():
         in readme
     )
     assert (
-        "A Claude session filled in a draft of it from the PDF or HTML pages of the papers. The "
+        "A first reader, Claude Opus 5.5 in a session of the maintainer's research project, "
+        "filled in a draft of it from the PDF or HTML pages of the papers. The "
         f"maintainer then opened each of the {count} papers and held the draft against it."
         in readme
     )
@@ -484,8 +486,8 @@ def test_what_the_readme_of_the_folder_says_of_the_check_is_what_the_files_say()
     assert (
         f"| `outline-check.jsonl` | what was found when {count} outlines were held against the "
         "papers: for each paper two verdicts and a note. `survey.sheet` wrote it on "
-        f"{DAY} from the sheet, which a Claude session had filled in as a draft and the "
-        "maintainer had checked against each paper." in readme
+        f"{DAY} from the sheet, which a first reader, Claude Opus 5.5, had filled in as a draft "
+        "and the maintainer had checked against each paper." in readme
     )
     assert (
         "| `outline-check-first.jsonl` | what the same command wrote when it first read the "
@@ -501,7 +503,8 @@ def test_what_the_readme_of_the_folder_says_of_the_check_is_what_the_files_say()
         f"{count} papers" in readme
     )
     assert (
-        "A Claude session filled in a draft of the sheet from the PDF or HTML pages of the "
+        "A first reader, Claude Opus 5.5 in a session of the maintainer's research project, "
+        "filled in a draft of the sheet from the PDF or HTML pages of the "
         "papers, and the maintainer opened each paper and held the draft against it." in readme
     )
     written = datetime.fromisoformat(head["written"])
@@ -577,7 +580,7 @@ def test_what_the_readme_of_the_folder_says_of_the_check_is_what_the_files_say()
         "went from `same` to `differ`, with the third sentence as their note. For "
         f"{len(noted)} papers only the note changed: the third sentence was added to the note of "
         f"{len(noted) - len(run_in)} paper, and the second sentence became the note of "
-        f"{len(run_in)}. Those {len(run_in)} notes were put on the sheet by a Claude session"
+        f"{len(run_in)}. Those {len(run_in)} notes were put on the sheet by the first reader"
         in readme
     )
     assert list(EXPLAINS)[1:3] == [THANKS_RUN_IN, TITLES_RUN_IN]
@@ -595,8 +598,9 @@ def test_the_rules_for_agents_say_how_the_check_was_made_and_that_it_is_fixed():
     _, papers = checks()
 
     assert (
-        f"The outlines of {len(papers)} papers were held against the papers on {DAY}: a Claude "
-        "session drafted the verdicts and notes, and the owner checked each against its paper. "
+        f"The outlines of {len(papers)} papers were held against the papers on {DAY}: a first "
+        "reader, Claude Opus 5.5, drafted the verdicts and notes, and the owner checked each "
+        "against its paper. "
         "`results/survey/outline-check.jsonl` is fixed as well: `tests/test_survey_checks.py` "
         "holds it by its SHA-256." in rules
     )

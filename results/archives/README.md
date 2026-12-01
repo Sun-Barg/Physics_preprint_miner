@@ -32,8 +32,9 @@ filters hold paper text as well and stay outside the repository; `review.jsonl` 
 summaries name those records by their SHA-256.
 
 The sheets show the questions as the question files have them, some of which name their
-paper by its title, and the answers as the public records of the runs have them. No
-other file here holds a title, and no file holds an abstract or text of a paper.
+paper by its title, and the answers as the public records of the runs have them, with
+what an answer quotes of its paper. No other file here holds a title, and no file holds
+an abstract or other text of a paper.
 
 `tests/test_archives_results.py` holds every file that was made before the runs by its
 SHA-256, the sample against the plan and the list of the survey, each file against the
