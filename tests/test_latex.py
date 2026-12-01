@@ -448,6 +448,42 @@ def test_a_long_passage_in_italics_is_no_title():
     assert section.title == "(the paper has no section headings)"
 
 
+@pytest.mark.parametrize(("length", "is_a_title"), [(80, True), (81, False)])
+def test_a_title_run_into_a_paragraph_is_at_most_eighty_characters_long(length, is_a_title):
+    letter = (
+        "\\maketitle\n"
+        f"\\textit{{{'T' * length}}}---" + filler(40) + "\n\n"
+        "\\textit{Method.}---How it was done.\n\n"
+        "\\textit{Results.}---What came out.\n"
+    )
+    titles = [section.title for section in sections_of(document(letter))]
+    # One title too long leaves two, and two are not taken for the division of a text.
+    assert titles == (
+        ["T" * length, "Method", "Results"]
+        if is_a_title
+        else ["(the paper has no section headings)"]
+    )
+
+
+def test_a_full_stop_sets_a_title_off_on_the_line_where_the_text_begins():
+    # Only \maketitle stands in front of it on its line. A paragraph begins there as it
+    # does behind a blank line, so a full stop is enough to set the title off.
+    letter = (
+        "\\maketitle \\textit{Introduction.} " + filler(40) + "\n\n"
+        "\\textit{Method.} How it was done.\n\n"
+        "\\textit{Results.} What came out.\n"
+    )
+    titles = [section.title for section in sections_of(document(letter))]
+    assert titles == ["Introduction", "Method", "Results"]
+
+
+def test_a_file_that_begins_with_its_document_is_read_from_behind_that_command():
+    # No preamble at all: \begin{document} is the first thing in the file.
+    latex = "\\begin{document}\n\\section{Only}\n" + filler(30) + "\n\\end{document}\n"
+    (section,) = sections_of(latex)
+    assert (section.title, section.text) == ("Only", filler(30))
+
+
 def test_inside_a_paragraph_only_a_dash_sets_a_title_off():
     # A line of the source can begin in italics in the middle of a sentence. A title at
     # the head of such a line, behind a figure for one, is told by its dash.

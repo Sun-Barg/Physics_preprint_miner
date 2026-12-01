@@ -553,12 +553,15 @@ def test_the_target_questions_rest_on_text_that_no_subsection_holds():
 
 
 def test_no_development_question_rests_on_such_text():
-    # Why the five development questions cannot show what a changed outline does.
-    paper, ends = own_paper(), own_text_ends()
-    sections = {section.section_id: section for section in paper.sections}
-    for question in load_questions(DEV):
-        for evidence in question.evidence:
-            if evidence.arxiv_id != OWN or evidence.section_id not in ends:
-                continue  # a subsection, or a section without subsections: all of it is its own
-            at = sections[evidence.section_id].text.index(evidence.anchor)
-            assert at >= ends[evidence.section_id], question.id
+    # Why the five development questions cannot show what a changed outline does: all their
+    # evidence in the kept paper stands in a subsection, or in a section without subsections.
+    ends = own_text_ends()
+    cited = [
+        evidence.section_id
+        for question in load_questions(DEV)
+        for evidence in question.evidence
+        if evidence.arxiv_id == OWN
+    ]
+    assert cited == ["7.2", "7.2", "4.2", "5", "6.3", "3.5"]
+    assert sorted(ends) == ["2", "3", "4", "6", "7"]  # the sections that have subsections
+    assert not set(cited) & set(ends)

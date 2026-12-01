@@ -73,6 +73,17 @@ works here follows the rules below.
   a question, an answer, a passage or a note in the two files, or a sentence of the plan.
   What is found later is written below the plan.
 
+## What runs and gradings left behind
+
+- The files under `results/` and `eval_data/` that a run, a judge, a grading or a command
+  left behind are fixed: the records, the sheets and their keys, the reports, the question
+  files and the plans. `tests/test_kept_files.py` holds each by its SHA-256 and a folder of
+  records by one digest, and fails when a file under the two folders is in none of its
+  lists. Do not mend such a file or run a command over it again, and editing a digest until
+  the test passes is not a fix. The texts that are still written on are named there: the
+  READMEs, the Deviations of the two pre-registrations (Section 10 of the first and Section
+  16 of the second; what stands above them is held) and `eval_data/QUESTION_NOTES.md`.
+
 ## The survey
 
 - `eval_data/survey_plan.json` says which papers the survey is about and how its sample is

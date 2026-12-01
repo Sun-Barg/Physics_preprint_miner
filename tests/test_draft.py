@@ -598,7 +598,13 @@ def test_a_record_is_refused_where_git_would_not_ignore_it(places, capsys):
         pytest.skip("not run from a clone of the repository")
     assert ask.private_path_problem(ROOT / "results" / "drafts.jsonl") is not None
     assert ask.private_path_problem(ROOT / "runs_private" / "drafting" / "drafts.jsonl") is None
-    argv = ["--places", str(places), "--out", str(ROOT / "results" / "drafts.jsonl")]
-    assert drafting.main(argv, asker=Scripted(answers), source=source()) == 2
-    assert "is not a path that git ignores" in capsys.readouterr().err
-    assert not (ROOT / "results" / "drafts.jsonl").exists()
+    refused = ROOT / "results" / "drafts.jsonl"
+    argv = ["--places", str(places), "--out", str(refused)]
+    try:
+        assert drafting.main(argv, asker=Scripted(answers), source=source()) == 2
+        assert "is not a path that git ignores" in capsys.readouterr().err
+        assert not refused.exists()
+    finally:
+        # Were the refusal to break, the command would write a record where git does not
+        # ignore it. The test fails then, and leaves nothing in the repository.
+        refused.unlink(missing_ok=True)

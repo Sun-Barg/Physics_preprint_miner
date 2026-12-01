@@ -9,17 +9,38 @@ import pytest
 from mcp.types import TextContent
 
 from hepph_paper_miner.agent.model import Reply, ToolCall
+from hepph_paper_miner.agent.trace import RUNS_ENV
 from hepph_paper_miner.sources.base import ErrorKind, PaperMeta
 from hepph_paper_miner.sources.fixture import FixtureSource, paper_from_latex
 
 FIXTURES = Path(__file__).parent / "fixtures"
 OWN_PAPER = FIXTURES / "arxiv-2610.26648v1"
+ROOT = Path(__file__).parent.parent
 
 
 @pytest.fixture
 def anyio_backend() -> str:
     """Run async tests on asyncio. Tests opt in with @pytest.mark.anyio."""
     return "asyncio"
+
+
+@pytest.fixture(scope="session")
+def _records_of_this_session(tmp_path_factory) -> Path:
+    return tmp_path_factory.mktemp("private-records")
+
+
+@pytest.fixture(autouse=True)
+def _apart_from_this_computer(monkeypatch, _records_of_this_session) -> None:
+    """Every test runs from the root of the repository and keeps its private records apart.
+
+    The commands name their default files from the root (eval_data/questions_dev.jsonl), so
+    a test that leaves one at its default failed when pytest was started in another folder.
+    A command that is given no folder for its private records writes them under the home
+    directory, beside the records of real runs: a test that left that at its default put
+    its made-up records there, fifteen of them with every run of the tests.
+    """
+    monkeypatch.chdir(ROOT)
+    monkeypatch.setenv(RUNS_ENV, str(_records_of_this_session))
 
 
 def only_text(result) -> str:

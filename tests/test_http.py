@@ -247,3 +247,16 @@ def test_cache_folder_is_under_home_unless_the_environment_names_one(monkeypatch
 
     monkeypatch.setenv(CACHE_ENV, str(tmp_path))
     assert default_cache_dir() == tmp_path
+
+
+def test_an_answer_comes_back_when_the_cache_cannot_be_written(tmp_path):
+    # Where the folder of the cache should be there is a file, so nothing can be kept.
+    # The cache saves time and requests; an answer does not depend on it.
+    (tmp_path / "cache").write_text("not a folder", encoding="utf-8")
+    script = Script((200, b"hello"), (200, b"hello"))
+    fetcher = script.fetcher(tmp_path / "cache")
+
+    first, second = fetcher.get(URL), fetcher.get(URL)
+
+    assert (first.body, first.from_cache) == (second.body, second.from_cache) == (b"hello", False)
+    assert len(script.requests) == 2

@@ -6,6 +6,7 @@ import pytest
 from conftest import (
     FAILING,
     OWN_PAPER,
+    SAMPLE_LATEX,
     SAMPLE_META,
     call,
     failure,
@@ -314,3 +315,21 @@ async def test_read_paper_takes_an_end_and_no_argument_it_does_not_have(client, 
         "read_paper", {"arxiv_id": "2501.00001v2", "start": 9, "end": 9}
     )
     assert result.is_error is True and "end (9) is not after start (9)" in result.content[0].text
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("kind", [ErrorKind.UPSTREAM_BUSY, ErrorKind.TIMEOUT])
+async def test_read_paper_is_an_error_when_the_paper_is_listed_but_its_text_does_not_arrive(kind):
+    # As get_outline does in the other layout: the listing answers and the download does
+    # not, and the abstract must not be passed off as all there is to read.
+    class DownloadFails(FixtureSource):
+        def paper(self, arxiv_id):
+            raise SourceError(kind, str(arxiv_id))
+
+    source = DownloadFails([paper_from_latex(SAMPLE_META, SAMPLE_LATEX)])
+    async with Client(build_server(source, "flat"), raise_exceptions=True) as connected:
+        text = await failure(connected, "read_paper", arxiv_id="2501.00001v2")
+
+    assert text.startswith(f"[{kind.value}] '2501.00001v2': ")
+    assert "Abstract" not in text and SAMPLE_META.abstract not in text
+    assert source.calls == [("listing", "2501.00001v2")]  # the listing was asked, and it answered

@@ -151,6 +151,7 @@ async def test_the_record_says_what_was_run_and_what_each_result_was(client, tra
 
     start, *turns, end = records(trace.public_path)
     assert start["record"] == "run" and start["run_id"] == "run-1" and start["question_id"] == "q1"
+    assert start["server"] == "hepph-paper-miner"  # the name the server gave over MCP
     assert start["toolset_version"] == "staged-6"  # as the server reported it over MCP
     assert start["tools"] == ["search_papers", "get_outline", "read_section"]
     # The name of the loop's own texts, and the way the answer was to be handed in.
@@ -479,6 +480,32 @@ async def test_the_time_limit_is_looked_at_between_turns_only(client, source, tr
     assert source.calls[-1] == ("paper", "2501.00001v2") and len(source.calls) == 3
     end = records(trace.public_path)[-1]
     assert end["reason"] == "time_limit" and end["seconds"] == 120.0
+
+
+@pytest.mark.anyio
+async def test_a_run_that_has_used_exactly_its_time_is_asked_again(client, trace):
+    # The limit ends a run that is over its time, not one that has just reached it.
+    now = [0.0]
+
+    def fifty_seconds_pass() -> None:
+        now[0] += 50.0
+
+    model = ScriptedModel(
+        asks(OUTLINE), asks(SECTION), says(json.dumps(ANSWER)), on_reply=fifty_seconds_pass
+    )
+
+    outcome = await run(
+        "Q?",
+        client=client,
+        model=model,
+        trace=trace,
+        limits=Limits(run_seconds=100.0),
+        clock=lambda: now[0],
+        channel=FORMAT,
+    )
+
+    # The third response is asked for at 100 s, and it is the answer.
+    assert (outcome.reason, outcome.turns) == (EndReason.ANSWERED, 3)
 
 
 # --- responses that are not an answer --------------------------------------------------

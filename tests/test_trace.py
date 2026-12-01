@@ -43,6 +43,12 @@ def test_private_records_go_outside_the_repository_unless_told_otherwise(monkeyp
     assert default_private_dir() == tmp_path
 
 
+def test_a_test_does_not_write_beside_the_records_of_real_runs():
+    # tests/conftest.py names another folder for every test. A command that a test leaves at
+    # its defaults would otherwise put its made-up records into the folder of the real ones.
+    assert default_private_dir() != Path.home() / "hepph-paper-miner-runs"
+
+
 def test_no_run_writes_into_the_file_of_another(tmp_path):
     first = Trace("run-1", tmp_path / "public", tmp_path / "private")
     with pytest.raises(FileExistsError):

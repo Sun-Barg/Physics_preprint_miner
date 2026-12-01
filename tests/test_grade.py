@@ -20,6 +20,7 @@ from hepph_paper_miner.eval.grade import (
     BY_HAND,
     RIGHT,
     WRONG,
+    Places,
     Record,
     RecordError,
     agrees,
@@ -36,6 +37,7 @@ from hepph_paper_miner.result_text import read_first_line
 from hepph_paper_miner.server import SECTION_CHAR_LIMIT, build_server, full_text
 from hepph_paper_miner.sources.arxiv_latex import PARSER_VERSION, parse_source
 from hepph_paper_miner.sources.base import Paper, PaperMeta
+from hepph_paper_miner.sources.fixture import FixtureSource
 
 SAMPLE = "2501.00001v2"  # sections 1, 2 (2.1, 2.u1, 2.2), u1, A (A.1)
 LONG = "2502.00002v1"  # section 1 has 52,925 characters and comes in pieces; 1.1 ends it
@@ -699,3 +701,46 @@ def test_a_question_about_a_paper_that_is_not_at_hand_is_graded_as_far_as_it_goe
         True,
         1,
     )
+
+
+def test_a_subsection_is_placed_at_its_own_heading_when_its_words_stand_earlier_as_well():
+    # Two subsections of one section that hold the same words. A read of the second covers
+    # the characters behind its own heading, not those of the first.
+    words = "The same sentence in both of them. " * 30
+    latex = (
+        "\\documentclass{article}\n\\begin{document}\n\\section{One}\nIts own text.\n"
+        f"\\subsection{{First}}\n{words}\n\\subsection{{Second}}\n{words}\n\\end{{document}}\n"
+    )
+    meta = PaperMeta("2504.00004v1", "Twice", ("A",), 2025, "hep-ph", "Abstract.")
+    paper = Paper(meta, parse_source(latex.encode()), PARSER_VERSION)
+    first, second = (section for section in paper.sections if section.level == 2)
+    assert first.text == second.text
+    places = Places(paper)
+    (top, at_first, _), (_, at_second, _) = places.read("1.1", 0, 10), places.read("1.2", 0, 10)
+    assert top == "1" and at_second >= at_first + len(first.text)
+    assert paper.sections[0].text[at_second:].startswith(second.text)
+
+
+def test_the_command_says_what_it_cannot_read_and_grades_what_it_can(tmp_path, capsys):
+    records = str(DEV_RUNS / "pilot-1" / "*.jsonl")
+    dev = str(ROOT / "eval_data" / "questions_dev.jsonl")
+    # Without a question file nothing is graded.
+    assert grading.main([records, "--questions", str(tmp_path / "none.jsonl")]) == 2
+    assert "cannot read the questions" in capsys.readouterr().err
+
+    # A paper that cannot be read is asked for once and named. Its runs are graded as far
+    # as that goes, each with a line that says what cannot be told.
+    source = FixtureSource(list(own_paper().values()))
+    out = tmp_path / "grades.jsonl"
+    assert grading.main([records, "--questions", dev, "--out", str(out)], source=source) == 0
+    shown = capsys.readouterr()
+    assert shown.err.count("cannot read 1601.05089v3: ") == 1
+    assert shown.out.count("   ! 1601.05089v3 was not given: access cannot be told") == 2
+    assert shown.out.splitlines()[-1] == f"8 grade(s) written to {out}"
+    assert len(out.read_text(encoding="utf-8").splitlines()) == 8
+
+    # A record whose question the file does not hold is left out, and the command says so.
+    target = str(ROOT / "eval_data" / "questions_target.jsonl")
+    assert grading.main([records, "--questions", target], source=source) == 0
+    shown = capsys.readouterr()
+    assert shown.err.count(": its question is not in the file") == 8 and shown.out == ""

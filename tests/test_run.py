@@ -15,6 +15,7 @@ from conftest import asks, sample_source, says
 from hepph_paper_miner.agent import __main__ as command
 from hepph_paper_miner.agent import loop, origin
 from hepph_paper_miner.agent.model import ClaudeModel, ModelError, Reply
+from hepph_paper_miner.agent.trace import RUNS_ENV
 from hepph_paper_miner.eval import run
 from hepph_paper_miner.eval.run import Attempt, Cell, Runner, Stop, plan, read_attempt, refusal
 
@@ -382,6 +383,17 @@ def test_the_command_ends_with_counts_and_a_code(world, capsys):
     assert capsys.readouterr().out.splitlines()[-1].startswith("2 cell(s): 2 done")
     assert run.main(out, launch=launch) == 1  # a cell was given up
     assert "2 given up" in capsys.readouterr().out.splitlines()[-1]
+
+
+def test_the_command_keeps_the_private_records_where_the_environment_says(world, monkeypatch):
+    # Without --private the runs write their private records into the folder that the
+    # environment names. tests/conftest.py names one for every test, so that none lands
+    # under the home directory, beside the records of real runs.
+    folder, launch, _ = world
+    monkeypatch.setenv(RUNS_ENV, str(folder / "private"))
+    out = ["--questions", str(file_of(folder, "ok")), "--out", str(folder / "public")]
+    assert run.main([*out, "--repeats", "1"], launch=launch) == 0
+    assert len(list((folder / "private").glob("*_ok_*.jsonl"))) == 2
 
 
 def test_the_command_stops_and_says_why(world, capsys):

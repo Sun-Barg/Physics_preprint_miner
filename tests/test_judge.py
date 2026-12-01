@@ -520,7 +520,7 @@ def test_the_record_says_what_the_judge_was_and_what_it_was_given(given):
         ("sheet-1", 2),
     ]
     seconds = lines[3].pop("seconds")
-    assert seconds >= 0
+    assert isinstance(seconds, float) and seconds >= 0  # a time that was measured
     assert lines[3] == {
         "record": "verdict",
         "item": "syn-1",
