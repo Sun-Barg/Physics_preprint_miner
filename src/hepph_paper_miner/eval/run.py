@@ -48,7 +48,7 @@ from hepph_paper_miner.eval.conditions import CONDITIONS, differences, of_the_co
 
 LAYOUTS = ("staged", "flat")
 REPEATS = 3
-TRIES = 3  # the first run of a cell and at most two more (decision 10 of the plan)
+TRIES = 3  # the first run of a cell and at most two more (Section 4 of the pre-registration)
 
 # Why a run says nothing about the layouts: arXiv or the API failed under it.
 SPOILING_ENDS = frozenset({"api_error", "tool_transport_error", "tool_timeout", "time_limit"})

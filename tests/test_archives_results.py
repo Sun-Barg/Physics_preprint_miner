@@ -1377,13 +1377,20 @@ def test_the_readme_says_which_places_were_given_out():
     assert table[0] == row("Archive", *(f"`{kind}`" for kind in KINDS), "All")
     assert len(table) == 2 + len(ARCHIVES) + 1
     later = KINDS.index(LATER_PIECE)
+    short = {archive: PER_KIND - counts[archive][later] for archive in ("hep-ph", "astro-ph")}
+    more = {archive: counts[archive][-1] - PER_KIND for archive in short}
     assert (
         f"The papers of hep-ph hold {counts['hep-ph'][later]} places of `later_piece` and those "
-        f"of astro-ph {counts['astro-ph'][later]}, so {PER_KIND - counts['hep-ph'][later]} and "
-        f"{PER_KIND - counts['astro-ph'][later]} more went to `named_first` there; in hep-ex, "
+        f"of astro-ph {counts['astro-ph'][later]}, so {more['hep-ph']} more went to `named_first` "
+        f"in each (astro-ph was {short['astro-ph']} short, but {sum(counts['astro-ph'])} of its "
+        "papers were split, so the sixth had no paper to go to); in hep-ex, "
         f"{sum(counts['hep-ex'])} papers were split, which left {counts['hep-ex'][-1]} for "
         "`named_first`." in said
     )
+    # A paper has one place. hep-ph made up for every later piece it lacked; astro-ph lacked
+    # six and made up for five, because one paper fewer was split there than places were planned.
+    assert more == {"hep-ph": short["hep-ph"], "astro-ph": short["astro-ph"] - 1}
+    assert (short["astro-ph"], sum(counts["astro-ph"])) == (6, PER_KIND * len(KINDS) - 1)
     # Where every paper that holds a later piece was given it: what the papers of hep-ph and
     # of astro-ph hold is what they were given.
     held = {
@@ -1700,7 +1707,7 @@ def test_the_sections_that_the_readme_names_are_the_ones_it_means():
         "before the runs of the evaluation (Section 10 of the pre-registration)": (
             "Conditions and runs"
         ),
-        "names the conditions `more-sections` (Section 10 of the pre-registration)": (
+        "holds the conditions `more-sections` (Section 10 of the pre-registration)": (
             "Conditions and runs"
         ),
         "can have three grades (Section 12 of the pre-registration)": "Verdicts",

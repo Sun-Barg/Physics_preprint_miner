@@ -586,5 +586,7 @@ async def test_a_search_that_holds_nothing_to_search_for_says_that_nothing_was_s
         "Nothing was searched: the query holds no word that arXiv looks up. Common small "
         "words (of, the, ...) and signs are left out, so use the words that name the subject.",
     ]
+    # Small words alone are nothing to search for either: arXiv does not look them up.
+    assert "Nothing was searched" in await call(client, "search_papers", query="the of -")
     # A search that was made and found nothing says something else.
     assert "No paper matched." in await call(client, "search_papers", query="nothing matches this")

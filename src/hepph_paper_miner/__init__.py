@@ -1,4 +1,8 @@
-"""HEP-Ph_Paper_miner: an MCP server for searching and reading arXiv papers."""
+"""Physics_preprint_miner: an MCP server for searching and reading arXiv papers.
+
+The package keeps the first name of the repository, HEP-Ph_Paper_miner: the
+pre-registrations and the run records name it.
+"""
 
 from importlib.metadata import version
 

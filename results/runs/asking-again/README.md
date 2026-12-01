@@ -157,7 +157,9 @@ None of this decides anything.
 uv run python -m hepph_paper_miner.eval.regress --questions eval_data/questions_dev.jsonl --before results/runs/regress/dev-after --after results/runs/asking-again/dev-after --sheet results/runs/asking-again/dev-sheet.csv --key results/runs/asking-again/dev-key.csv --judge results/runs/asking-again/dev-j2.jsonl --criteria 2
 ```
 
-It needs the paper of dev-03 from arXiv to say whether its passage was given; without
-it that criterion is left open for dev-03, and the text says "not decided". The twenty
+It reads the two papers of the development questions from the folder of downloads, and
+asks arXiv for one that is not in it. Without a paper it cannot say whether a passage of
+it was given: that criterion is left open for the questions of that paper, and the text
+says "not decided". The twenty
 requests cannot be made again from this repository: the conversations of the two runs
 are in their private records, on the computer that made them.

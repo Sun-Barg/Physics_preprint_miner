@@ -632,7 +632,7 @@ def test_the_readme_of_the_folder_says_how_the_rehearsal_and_the_runs_went():
         f"2026-11-28, from {hour(first)} to {hour(last)}, by `{RAN}`" in said
     )
     assert f"two for each of the {len(questions)} questions, one with each layout" in said
-    assert "names the conditions `more-sections` (Section 10 of the pre-registration)" in said
+    assert "holds the conditions `more-sections` (Section 10 of the pre-registration)" in said
     staged, flat_ = calls(records, STAGED), calls(records, FLAT)
     assert (
         f"The staged runs made {staged['get_outline']} calls of `get_outline`, "

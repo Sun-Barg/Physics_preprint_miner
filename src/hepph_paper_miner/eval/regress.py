@@ -21,8 +21,8 @@ what they did. What that means was written down here before any such run was mad
 All five hold: passed. One does not: failed. One cannot be told (a paper that cannot be
 read, an answer nobody graded): not decided. Responses, characters, cost, the rank at
 which a search listed the paper and the calls that came back as errors are shown and
-decide nothing; a cell whose runs took more responses than any run of it before is
-marked, so that somebody reads its records.
+decide nothing; a cell is marked when the median of its runs took more responses than any
+run of it before, so that somebody reads its records.
 
 These five are the first set, and the runs of 2026-11-20 were held against them
 (results/runs/regress/). The second half of 3 turned out to ask more than the rule it

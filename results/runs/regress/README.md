@@ -163,6 +163,8 @@ uv run python -m hepph_paper_miner.eval.regress --questions eval_data/questions_
 uv run python -m hepph_paper_miner.eval.regress --questions eval_data/questions_target.jsonl --before results/runs/regress/target-before --after results/runs/regress/target-after --targets
 ```
 
-The first needs the paper of dev-03 from arXiv to say whether its passage was given;
-without it that criterion is left open for dev-03. The second needs only the paper kept
-in `tests/fixtures/`.
+Both read the papers that their questions name from the folder of downloads, and ask
+arXiv for a paper that is not in it: the maintainer's paper for both, and the paper of
+dev-03 as well for the first. Without a paper a command cannot say whether a passage of
+it was given, and leaves that open for its questions ("not decided"). The copy of the
+maintainer's paper in `tests/fixtures/` is read by the tests, not by a command.

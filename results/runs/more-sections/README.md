@@ -296,6 +296,9 @@ rows written into it afterwards. `tests/test_more_sections_results.py` holds the
 against each other, against the question files and the conditions, and holds what is
 said below against them.
 
+The plan calls the files of the two sides "the six files". It names eight, four for each
+side, and eight were written: they are the first six lines of the table above.
+
 ## 1. The six questions
 
 ### The two sides beside each other
@@ -545,8 +548,8 @@ The first reads the six papers, from arXiv where the folder of downloads does no
 them, to say in which runs the passage was given. Without them it counts no run as
 given the passage and says in a note that a paper was missing; the lines that do not
 rest on where a passage stands come out as they are in `sections-after-report.md`. The
-second needs the paper of dev-03 for the same, and leaves that criterion open without
-it. The report of the side before is made the same way by the code of `e7e9576`, with
+second reads the two papers of the development questions in the same way, and leaves
+that criterion open for the questions of a paper that it cannot read. The report of the side before is made the same way by the code of `e7e9576`, with
 `--conditions asking-again`, the question file of parser `4` and the folder
 `sections-before`: the code of now would hold its records against papers that parser
 `5` splits. The table of the two sides is put together by hand from the two reports,

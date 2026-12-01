@@ -18,7 +18,7 @@ runs that went wrong.
 | `archives/` | what the second evaluation left behind, with a README of their own. From before its first run: its 240 papers of four archives and how they came back on 2026-11-27, the place that each of the 237 that were split was given, what became of the drafts of its questions, and the verdicts of the review of 2026-11-28. From its runs of 2026-11-28: the sheet of the 84 answers and its key, the record of the judge, the 40 grades by hand and the report (`archives/report.md`), and in `archives/rehearsal/` the same for the fourteen runs of its rehearsal. Its 42 questions are in `eval_data/questions_archives.jsonl`, and the seven of its rehearsal in `eval_data/questions_rehearsal.jsonl`. The README of the repository gives the main numbers |
 | `runs/archives/` | the public records of the 84 runs of the second evaluation, made on 2026-11-28 from 12:23 to 12:37 UTC by `6fd377d` under the conditions `more-sections` |
 | `runs/archives-rehearsal/` | the public records of the fourteen runs of its rehearsal, made that day from 09:49 to 09:52 UTC by the same commit. Nothing there is a result |
-| `judge/` | a model as a second grader: its one run on the 118 answers and on 91 controls made to be wrong (`eval-j2.jsonl`, 2026-11-19, by `9711ca5`), the report that `eval.agree` wrote from it (`report.md`), and its two runs on the development answers. The grades by hand stay the verdicts; the README of the repository says what this shows and what it does not, and `tests/test_agree.py` holds the files against each other |
+| `judge/` | a model as a second grader: its one run on the 118 answers and on 91 controls made to be wrong (`eval-j2.jsonl`, 2026-11-19, by `9711ca5`), the report that `eval.agree` wrote from it (`report.md`), and its two runs on the development answers (`dev-j1.jsonl`, `dev-j2.jsonl`) with the sheet of those answers and its key (`dev-sheet.csv`, `dev-sheet-key.csv`). The grades by hand stay the verdicts; the README of the repository says what this shows and what it does not, and `tests/test_agree.py` holds the files against each other |
 
 `eval_data/PREREGISTRATION.md` says what was measured and how each hypothesis is read,
 and lists under Deviations what was done otherwise. `tests/test_results.py` holds the
@@ -76,7 +76,7 @@ that rule, the maintainer read the text of that response on 2026-11-18, knowing 
 run it was, and graded it by the note of the question: right. By that reading, what
 failed in this run is how the answer was handed in. The text is kept outside this
 repository. It is one run of 120; none of the thirty runs of the third diagnosis
-(`runs/dev/README.md`) ended this way. Two of the thirty runs made on the development
+that were to hand in their answer through the tool (`runs/dev/README.md`) ended this way. Two of the thirty runs made on the development
 questions after the tool texts were changed did, both of one question; none of forty
 more runs of that question did, twenty with the texts of the evaluation and twenty with
 the changed ones (`runs/regress/README.md`). The loop has since been changed to ask for

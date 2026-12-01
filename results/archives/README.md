@@ -95,8 +95,9 @@ every archive, then the second, and so on).
 | all | 37 | 48 | 48 | 48 | 56 | 237 |
 
 Twelve places of each kind were planned for an archive. The papers of hep-ph hold 7
-places of `later_piece` and those of astro-ph 6, so 5 and 6 more went to `named_first`
-there; in hep-ex, 58 papers were split, which left 10 for `named_first`. Of the 237
+places of `later_piece` and those of astro-ph 6, so 5 more went to `named_first` in each
+(astro-ph was 6 short, but 59 of its papers were split, so the sixth had no paper to go
+to); in hep-ex, 58 papers were split, which left 10 for `named_first`. Of the 237
 papers, every one holds a `named_first` place, 122 an `appendix` place, 115 an `own_text`
 place and 41 a `later_piece` place.
 
@@ -292,9 +293,10 @@ them. Its files are in `rehearsal/`, and its records in `../runs/archives-rehear
 The 84 runs of the evaluation were made on the maintainer's computer on 2026-11-28, from
 12:23 to 12:37, by `6fd377d`, the commit that brought the questions of the rehearsal,
 with no file of the repository changed: two for each of the 42 questions, one with each
-layout, one after the other in the order of the runner. The first line of every record
-names the conditions `more-sections` (Section 10 of the pre-registration), and no record
-differs from them. arXiv and the API spoilt no run, so every cell was run once and none
+layout, one after the other in the order of the runner. Every record holds the
+conditions `more-sections` (Section 10 of the pre-registration), the tool texts, the
+prompt, the model and the limits in its first line and the parser in its last, and no
+record differs from them. arXiv and the API spoilt no run, so every cell was run once and none
 was given up. Every run handed in an answer; in none did the loop have to ask for the
 call that hands it in, and no tool call ended in an error.
 

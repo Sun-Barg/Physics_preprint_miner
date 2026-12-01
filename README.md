@@ -178,7 +178,7 @@ uv sync
 uv run pytest
 ```
 
-The default test run sends no requests. Six further tests and one script talk to arXiv,
+The default test run sends no requests. Eight further tests and one script talk to arXiv,
 three seconds apart:
 
 ```
@@ -822,7 +822,7 @@ asked only some of the answers, or that was begun with other files.
 The texts the judge reads have a name, `JUDGE_VERSION`, now `j2`. They were changed on
 the development questions only: `results/judge/dev-j1.jsonl` and `dev-j2.jsonl` are the
 two runs on the development answers (`results/judge/dev-sheet.csv`, which nobody
-graded) and their controls, and why the second judge replaced the first is in the
+graded, and its key `dev-sheet-key.csv`) and their controls, and why the second judge replaced the first is in the
 pre-registration, Section 10. The run on the evaluation is `results/judge/eval-j2.jsonl`,
 made once from the commit that added that entry (`9711ca5`), and its report is
 `results/judge/report.md`. `tests/test_agree.py` holds the two against the sheet, the key,

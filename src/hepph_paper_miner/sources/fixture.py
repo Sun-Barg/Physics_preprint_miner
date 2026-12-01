@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 
 from hepph_paper_miner.sources.arxiv_latex import PARSER_VERSION, parse_source
+from hepph_paper_miner.sources.arxiv_search import search_params
 from hepph_paper_miner.sources.base import (
     ArxivId,
     ErrorKind,
@@ -58,8 +59,9 @@ class FixtureSource:
         """Papers whose title or abstract contains every word of the query, in the order given."""
         self.calls.append(("search", query.query))
         words = [w for w in query.query.lower().split() if any(c.isalnum() for c in w)]
-        if not words:
-            # As arXiv's source does it: nothing to search for, so nothing is searched.
+        if search_params(query) is None:
+            # Asked of arXiv's source itself, so that the two agree: signs and the small words
+            # that arXiv does not look up leave nothing to search for, and nothing is searched.
             return SearchResult((), 0, FETCHED_AT, searched=False)
         matches = []
         for paper in self._papers.values():

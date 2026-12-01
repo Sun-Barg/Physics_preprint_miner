@@ -287,8 +287,8 @@ def attempt(end=None, *errors: str) -> Attempt:
     return Attempt(Path("x.jsonl"), {"record": "run"}, turns, end)
 
 
-# Decision 10 of the plan: what arXiv or the API failing looks like in a record. Written
-# out here, not taken from the code, so that dropping one from the code is noticed.
+# Section 4 of the pre-registration: what arXiv or the API failing looks like in a record.
+# Written out here, not taken from the code, so that dropping one from the code is noticed.
 SPOILING_ENDS = ["api_error", "tool_transport_error", "tool_timeout", "time_limit"]
 SPOILING_TOOL_ERRORS = ["timeout", "upstream_busy"]
 
