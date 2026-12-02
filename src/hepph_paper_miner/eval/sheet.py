@@ -39,6 +39,7 @@ from pathlib import Path
 
 from hepph_paper_miner.eval.questions import Question, QuestionFileError, load_questions
 from hepph_paper_miner.eval.run import REPEATS, Attempt, State, attempts_in, counted, plan
+from hepph_paper_miner.tables import cell as _cell
 
 SHEET_COLUMNS = (
     "number",
@@ -97,11 +98,6 @@ def rows_of(questions: Sequence[Question], attempts: Sequence[Attempt], seed: in
         for attempt in answered:
             rows.append(Row(len(rows) + 1, question, attempt))
     return rows
-
-
-def _cell(text: str) -> str:
-    """Text as a spreadsheet shows it: one that begins like a formula is kept as text."""
-    return " " + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
 
 
 def write_sheet(rows: Sequence[Row], path: Path) -> None:

@@ -5,8 +5,12 @@ works here follows the rules below.
 
 ## Commits and pushes
 
-- The owner is the author and the committer of every commit. A cloud session defaults to
-  another identity and signs its commits, so name the owner and switch signing off:
+- The owner is the author and the committer of every commit, the first one apart:
+  `40b2a05` (Initial commit) was made by GitHub when the repository was created, so its
+  committer is GitHub and GitHub signed it. Making it the owner's would take writing the
+  history anew, and every commit that the records and the documents name would get another
+  identifier. A cloud session defaults to another identity and signs its commits, so name
+  the owner and switch signing off:
 
       git -c user.name="Haebarg Kang" \
           -c user.email="216486749+Sun-Barg@users.noreply.github.com" \

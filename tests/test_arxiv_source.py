@@ -7,9 +7,17 @@ import httpx2
 import pytest
 from conftest import FIXTURES, SAMPLE_LATEX, plain_tar, tar_gz
 
-from hepph_paper_miner.http import Fetcher
-from hepph_paper_miner.sources.arxiv import API_URL, SOURCE_URL, ArxivSource
-from hepph_paper_miner.sources.base import ErrorKind, SearchQuery, SourceError, parse_arxiv_id
+import hepph_paper_miner.sources.arxiv as arxiv_module
+from hepph_paper_miner import __version__
+from hepph_paper_miner.http import CACHE_ENV, Fetcher
+from hepph_paper_miner.sources.arxiv import API_URL, SOURCE_URL, ArxivSource, arxiv_source
+from hepph_paper_miner.sources.base import (
+    ErrorKind,
+    PaperMeta,
+    SearchQuery,
+    SourceError,
+    parse_arxiv_id,
+)
 
 FEED = (FIXTURES / "api_search.xml").read_bytes()
 EMPTY = (FIXTURES / "api_empty.xml").read_bytes()
@@ -26,6 +34,9 @@ class FakeArxiv:
 
     def handler(self, request: httpx2.Request) -> httpx2.Response:
         self.requests.append(request.url)
+        # It answers as often as it is asked: a loop of retries that never ended (the raise
+        # that ends them taken out of http.py) would keep a test waiting for good.
+        assert len(self.requests) <= 30, "arXiv was asked more than 30 times"
         status, body = self.api if request.url.path == "/api/query" else self.source
         return httpx2.Response(status, content=body)
 
@@ -306,3 +317,34 @@ def test_timeout_is_reported_as_timeout(tmp_path):
     with pytest.raises(SourceError) as caught:
         source.search(SearchQuery("excess"))
     assert caught.value.kind is ErrorKind.TIMEOUT
+
+
+def test_a_source_keeps_the_papers_it_was_asked_for_last(tmp_path, monkeypatch):
+    # A server left running for days asks for many papers. It keeps the last ones split,
+    # and splits one again from the folder of downloads when it is asked for it once more.
+    monkeypatch.setattr(arxiv_module, "KEPT_PAPERS", 2)
+    arxiv = FakeArxiv()
+    source = arxiv.make(tmp_path)
+
+    def listing(arxiv_id):
+        return PaperMeta(str(arxiv_id), "T", ("A",), 2025, "hep-ph", "Abstract.")
+
+    monkeypatch.setattr(source, "listing", listing)
+    first = source.paper(parse_arxiv_id("2501.00001v1"))
+    source.paper(parse_arxiv_id("2501.00002v1"))
+    source.paper(parse_arxiv_id("2501.00001v1"))  # asked again: it is kept, and now the last
+    source.paper(parse_arxiv_id("2501.00003v1"))  # the one asked for longest ago goes
+    assert list(source._papers) == ["2501.00001v1", "2501.00003v1"]
+    again = source.paper(parse_arxiv_id("2501.00002v1"))
+    downloads = [url for url in arxiv.requests if url.path.startswith("/e-print/")]
+    assert len(downloads) == 3  # each paper once: the second time it came from the disk
+    assert again.sections == first.sections
+
+
+def test_the_commands_read_the_papers_from_arxiv_through_the_folder_of_downloads(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setenv(CACHE_ENV, str(tmp_path))
+    source = arxiv_source()
+    assert isinstance(source, ArxivSource) and source._fetcher._cache_dir == tmp_path
+    assert source._fetcher._client.headers["user-agent"] == f"hepph-paper-miner/{__version__}"

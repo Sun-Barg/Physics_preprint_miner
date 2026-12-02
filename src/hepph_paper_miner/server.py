@@ -200,10 +200,7 @@ class StrictServer(MCPServer):
         return tools
 
     async def call_tool(self, name: str, arguments: dict[str, Any], context: Any = None) -> Any:
-        known = {
-            tool.name: list(tool.input_schema.get("properties", {}))
-            for tool in await super().list_tools()
-        }
+        known = await self._names_of_arguments()
         # A tool that is not there is refused by the SDK, in its own words.
         unknown = [each for each in arguments or {} if name in known and each not in known[name]]
         if unknown:
@@ -212,6 +209,20 @@ class StrictServer(MCPServer):
             told = no_such_argument(name, unknown, known[name])
             raise ToolError(f"Error executing tool {name}: {told}")
         return await super().call_tool(name, arguments, context)
+
+    async def _names_of_arguments(self) -> dict[str, list[str]]:
+        """The arguments of every tool, by its name: read from the SDK once, at the first call.
+
+        The tools are all there when build_server returns, and none is added later.
+        """
+        names = getattr(self, "_arguments_by_tool", None)
+        if names is None:
+            names = {
+                tool.name: list(tool.input_schema.get("properties", {}))
+                for tool in await super().list_tools()
+            }
+            self._arguments_by_tool = names
+        return names
 
 
 @contextmanager

@@ -53,6 +53,7 @@ from hepph_paper_miner.eval.judge import RIGHT, WRONG, JudgeError, read_record, 
 from hepph_paper_miner.eval.questions import Question, QuestionFileError, load_questions
 from hepph_paper_miner.eval.run import LAYOUTS, Attempt
 from hepph_paper_miner.eval.sheet import HandGrade, SheetError, counted_attempts, read_grades
+from hepph_paper_miner.tables import table as _table
 
 # The columns of a file of controls that are read here. The judge reads four of them
 # (judge.py); the others say how a control was made and what is wrong with it.
@@ -262,14 +263,6 @@ def h2(questions: Sequence[Question], cells: Mapping[Cell, Sequence[str | None]]
 
 
 # --- the report ------------------------------------------------------------------------------
-
-
-def _row(cells: Sequence[str]) -> str:
-    return "| " + " | ".join(cells) + " |"
-
-
-def _table(head: Sequence[str], rows: Iterable[Sequence[str]]) -> list[str]:
-    return [_row(head), _row(["---"] * len(head)), *(_row(row) for row in rows)]
 
 
 def _text(value: str) -> str:

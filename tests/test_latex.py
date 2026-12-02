@@ -1,6 +1,7 @@
 """Section splitting on invented LaTeX. No network."""
 
 import gzip
+import json
 import pickle
 import random
 import zlib
@@ -543,6 +544,22 @@ def test_the_paragraph_command_divides_text_without_headings_too():
     ]
 
 
+def test_italics_that_do_not_close_on_their_line_or_that_hold_a_blank_line_are_no_title():
+    # Three titles that are, and two that are not: a brace that no later brace closes on
+    # its line, and a blank line inside the braces, which ends a paragraph.
+    letter = (
+        "\\maketitle\n"
+        + "".join(f"\\textit{{Part {n}.}}---{filler(40)}\n\n" for n in (1, 2, 3))
+        + "\\textit{Open.---"
+        + filler(40)
+        + "\n\n"
+        + "\\textit{Broken\n\nacross.}---"
+        + filler(40)
+        + "\n"
+    )
+    assert [s.title for s in sections_of(document(letter))] == ["Part 1", "Part 2", "Part 3"]
+
+
 def test_a_letter_with_headings_in_its_end_matter_only_is_divided_in_front_of_them():
     # It used to come back as "text before the first section" and the sections behind it.
     body = (
@@ -941,6 +958,11 @@ def test_without_a_list_the_file_with_documentclass_wins_then_the_longest():
     assert find_main({"00README.json": "not json", **files}) == "paper.tex"
     for unusable in ('{"sources": null}', "[1]", '{"sources": [3]}', "null"):
         assert find_main({"00README.json": unusable, **files}) == "paper.tex"
+    # A list that names no file of the download as "toplevel" is no list either.
+    for named in ("gone.tex", None):
+        entry = {"usage": "toplevel", "filename": named} if named else {"usage": "ignore"}
+        listed = json.dumps({"sources": [entry, {"usage": "include", "filename": "short.tex"}]})
+        assert find_main({"00README.json": listed, **files}) == "paper.tex"
 
 
 def test_no_file_with_a_document_is_a_parse_error():

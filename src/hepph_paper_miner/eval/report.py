@@ -46,7 +46,11 @@ from hepph_paper_miner.eval.grade import Grade, Places, Record, _add, _covers, _
 from hepph_paper_miner.eval.questions import Question, QuestionFileError, load_questions
 from hepph_paper_miner.eval.run import LAYOUTS, REPEATS, Attempt, State
 from hepph_paper_miner.eval.sheet import HandGrade, SheetError, counted_attempts, read_grades
+
+# The papers as the runs read them. regress.py and second.py read them through this name too.
+from hepph_paper_miner.sources.arxiv import arxiv_source as _arxiv
 from hepph_paper_miner.sources.base import Paper, PaperSource, SourceError, parse_arxiv_id
+from hepph_paper_miner.tables import table as _table
 
 # US dollars for a million tokens (platform.claude.com/docs/en/about-claude/pricing,
 # read 2026-11-17). A cache write that lasts five minutes is what --cache asks for.
@@ -222,14 +226,6 @@ def _spread(values: Sequence[float]) -> str:
     if not values:
         return "-"
     return f"{_number(_median(values))} ({_number(min(values))} to {_number(max(values))})"
-
-
-def _row(cells: Sequence[str]) -> str:
-    return "| " + " | ".join(cells) + " |"
-
-
-def _table(head: Sequence[str], rows: Iterable[Sequence[str]]) -> list[str]:
-    return [_row(head), _row(["---"] * len(head)), *(_row(row) for row in rows)]
 
 
 def _of(count: int, total: int) -> str:
@@ -602,16 +598,6 @@ def main(argv: Sequence[str] | None = None, source: PaperSource | None = None) -
     else:
         print(text, end="")
     return 0
-
-
-def _arxiv() -> PaperSource:
-    """The papers as the runs read them: from arXiv, through the folder of downloads."""
-    from hepph_paper_miner import __version__
-    from hepph_paper_miner.http import Fetcher, default_cache_dir
-    from hepph_paper_miner.server import SERVER_NAME
-    from hepph_paper_miner.sources.arxiv import ArxivSource
-
-    return ArxivSource(Fetcher(default_cache_dir(), user_agent=f"{SERVER_NAME}/{__version__}"))
 
 
 if __name__ == "__main__":

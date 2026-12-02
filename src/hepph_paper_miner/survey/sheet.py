@@ -75,6 +75,7 @@ from hepph_paper_miner.survey.plan import PlanError, load_plan
 from hepph_paper_miner.survey.records import RecordError, now, write_lines
 from hepph_paper_miner.survey.run import OK, UNANSWERED, read_outcomes, shape
 from hepph_paper_miner.survey.sample import USER_AGENT, read_sample
+from hepph_paper_miner.tables import cell as _cell
 
 COLUMNS = (
     "number",
@@ -128,11 +129,6 @@ def to_check(
         last = split[-1]["rank"] if len(split) == per_archive else float("inf")
         waiting += [line for line in own if line["outcome"] == UNANSWERED and line["rank"] < last]
     return chosen, waiting
-
-
-def _cell(text: str) -> str:
-    """Text as a spreadsheet shows it: one that begins like a formula is kept as text."""
-    return " " + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
 
 
 def sheet_rows(chosen: Sequence[tuple[Mapping[str, Any], Paper]]) -> list[list[Any]]:

@@ -32,6 +32,7 @@ from hepph_paper_miner.eval.questions import (
     problems_with_evidence,
 )
 from hepph_paper_miner.server import piece_ends
+from hepph_paper_miner.sources.arxiv import arxiv_source
 from hepph_paper_miner.sources.base import Paper, PaperSource, SourceError, parse_arxiv_id
 
 
@@ -200,7 +201,7 @@ def main(argv: Sequence[str] | None = None, source: PaperSource | None = None) -
         print(f"{arguments.questions.name}: no question in it", file=sys.stderr)
         return 2
     if source is None:
-        source = _arxiv()
+        source = arxiv_source()
 
     papers: dict[str, Paper] = {}
     for key in dict.fromkeys(key for question in questions for key in question.gold_papers):
@@ -248,16 +249,6 @@ def main(argv: Sequence[str] | None = None, source: PaperSource | None = None) -
         + (f"; {other} paper(s) that a search lists in another version (~)" if other else "")
     )
     return 1 if wrong else 0
-
-
-def _arxiv() -> PaperSource:
-    """The papers as a run reads them: from arXiv, through the folder of downloads."""
-    from hepph_paper_miner import __version__
-    from hepph_paper_miner.http import Fetcher, default_cache_dir
-    from hepph_paper_miner.server import SERVER_NAME
-    from hepph_paper_miner.sources.arxiv import ArxivSource
-
-    return ArxivSource(Fetcher(default_cache_dir(), user_agent=f"{SERVER_NAME}/{__version__}"))
 
 
 if __name__ == "__main__":

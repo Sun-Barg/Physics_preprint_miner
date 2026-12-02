@@ -40,6 +40,7 @@ from typing import Any
 
 from hepph_paper_miner.eval.questions import Question, QuestionFileError, load_questions
 from hepph_paper_miner.server import full_text, section_marker
+from hepph_paper_miner.sources.arxiv import arxiv_source
 from hepph_paper_miner.sources.base import Paper, PaperSource, SourceError, parse_arxiv_id
 
 # What the rule says of an answer.
@@ -692,7 +693,7 @@ def main(argv: Sequence[str] | None = None, source: PaperSource | None = None) -
         print(f"no record matches: {' '.join(arguments.records)}", file=sys.stderr)
         return 2
     if source is None:
-        source = _arxiv()
+        source = arxiv_source()
 
     papers: dict[str, Paper] = {}
     unreadable: dict[str, str] = {}
@@ -724,16 +725,6 @@ def main(argv: Sequence[str] | None = None, source: PaperSource | None = None) -
         arguments.out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
         print(f"{len(grades)} grade(s) written to {arguments.out}")
     return 0
-
-
-def _arxiv() -> PaperSource:
-    """The papers as a run read them: from arXiv, through the folder of downloads."""
-    from hepph_paper_miner import __version__
-    from hepph_paper_miner.http import Fetcher, default_cache_dir
-    from hepph_paper_miner.server import SERVER_NAME
-    from hepph_paper_miner.sources.arxiv import ArxivSource
-
-    return ArxivSource(Fetcher(default_cache_dir(), user_agent=f"{SERVER_NAME}/{__version__}"))
 
 
 if __name__ == "__main__":

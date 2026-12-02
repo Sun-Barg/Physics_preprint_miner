@@ -74,6 +74,7 @@ from hepph_paper_miner.eval.report import cost_of
 from hepph_paper_miner.eval.run import LAYOUTS, REPEATS, Attempt, Cell
 from hepph_paper_miner.eval.sheet import SheetError, counted_attempts, read_grades
 from hepph_paper_miner.sources.base import Paper, PaperSource, SourceError, parse_arxiv_id
+from hepph_paper_miner.tables import row as _row
 
 PASSED, FAILED, OPEN = "passed", "failed", "not decided"
 SHOWN, NOT_SHOWN = "shown", "not shown"
@@ -357,10 +358,6 @@ def effect(before: Side, after: Side, cells: Sequence[Cell]) -> tuple[str, list[
 
 
 # --- the text ----------------------------------------------------------------------------
-
-
-def _row(cells: Sequence[str]) -> str:
-    return "| " + " | ".join(cells) + " |"
 
 
 def _money(runs: Sequence[Facts]) -> str:

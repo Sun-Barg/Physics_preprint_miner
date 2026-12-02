@@ -1,7 +1,6 @@
 """The server through the SDK's in-memory client: real protocol layer, no process, no network."""
 
 import threading
-import time
 
 import pytest
 from conftest import (
@@ -80,28 +79,31 @@ async def test_three_tools_with_text_output_only(client):
 async def test_a_caller_that_stops_waiting_is_not_held_by_a_tool_that_hangs():
     # A request to arXiv that does not come back, played by a source that waits. The
     # work of a tool runs in a thread, and the call ends when the caller's time is up.
-    release = threading.Event()
+    asked, answered, release = threading.Event(), threading.Event(), threading.Event()
 
     class Hanging(FixtureSource):
         def listing(self, arxiv_id):
+            asked.set()
             release.wait(30)
+            answered.set()
             return super().listing(arxiv_id)
 
-    began = time.monotonic()
     try:
         async with Client(build_server(Hanging([]))) as connected:
             with pytest.raises(MCPError) as caught:
                 await connected.call_tool(
                     "get_outline", {"arxiv_id": "2501.00001v2"}, read_timeout_seconds=0.2
                 )
-            waited = time.monotonic() - began
+            still_waiting = not answered.is_set()
             # The server goes on answering while that thread is still out.
             text = await failure(connected, "get_outline", arxiv_id="not an identifier")
     finally:
         release.set()  # the thread was let go, not stopped: let it end
 
     assert caught.value.code == REQUEST_TIMEOUT
-    assert waited < 10  # and not the 30 s that the source would have taken
+    # The call ended while the source still waited: before its 30 s were up, whatever this
+    # computer's clock says.
+    assert asked.is_set() and still_waiting
     assert text.startswith("[invalid_id] ")
 
 

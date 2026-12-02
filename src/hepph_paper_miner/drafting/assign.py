@@ -64,6 +64,9 @@ from hepph_paper_miner.drafting.places import (
     Place,
     places_of,
 )
+
+# The papers as the tools read them (draft.py, sift.py, review.py and assemble.py ask for them so).
+from hepph_paper_miner.sources.arxiv import arxiv_source as paper_source
 from hepph_paper_miner.sources.arxiv_latex import PARSER_VERSION
 from hepph_paper_miner.sources.base import (
     ArxivId,
@@ -466,19 +469,6 @@ def sample_lines(
             }
         )
     return [head, *papers, *archives, *(place.as_line() for place in placed)]
-
-
-def paper_source() -> PaperSource:
-    """The papers as the tools read them: from arXiv, through the folder of downloads.
-
-    A paper that a run or the survey read is on the disk, so it is read from there.
-    """
-    from hepph_paper_miner import __version__
-    from hepph_paper_miner.http import Fetcher, default_cache_dir
-    from hepph_paper_miner.server import SERVER_NAME
-    from hepph_paper_miner.sources.arxiv import ArxivSource
-
-    return ArxivSource(Fetcher(default_cache_dir(), user_agent=f"{SERVER_NAME}/{__version__}"))
 
 
 def main(argv: Sequence[str] | None = None, source: PaperSource | None = None) -> int:

@@ -6,11 +6,12 @@ answers are read by arxiv_search (Atom) and arxiv_latex (TeX source).
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from dataclasses import replace
 from datetime import UTC, datetime
 from xml.etree import ElementTree
 
-from hepph_paper_miner.http import Fetched, Fetcher, FetchError
+from hepph_paper_miner.http import Fetched, Fetcher, FetchError, default_cache_dir
 from hepph_paper_miner.sources.arxiv_latex import PARSER_VERSION, NotASource, parse_source
 from hepph_paper_miner.sources.arxiv_search import (
     FeedError,
@@ -34,12 +35,17 @@ API_URL = "https://export.arxiv.org/api/query"
 SOURCE_URL = "https://export.arxiv.org/e-print/{arxiv_id}"
 
 _FAILURES = {"busy": ErrorKind.UPSTREAM_BUSY, "timeout": ErrorKind.TIMEOUT}
+# How many parsed papers a source keeps, the last ones it was asked for. A run reads a
+# few; a server that is left running for days would otherwise keep every paper it was
+# ever asked for. A paper that has gone is split again from the cache, in milliseconds.
+KEPT_PAPERS = 32
 
 
 class ArxivSource:
     def __init__(self, fetcher: Fetcher) -> None:
         self._fetcher = fetcher
-        self._papers: dict[str, Paper] = {}  # parsed papers of this process, by identifier
+        # Parsed papers by identifier, the one asked for last at the end.
+        self._papers: OrderedDict[str, Paper] = OrderedDict()
 
     def search(self, query: SearchQuery) -> SearchResult:
         params = search_params(query)
@@ -83,6 +89,9 @@ class ArxivSource:
                 # would bring the same bytes.
                 raise SourceError(error.kind, f"{meta.arxiv_id}: {error.detail}") from error
             self._papers[meta.arxiv_id] = Paper(meta, sections, PARSER_VERSION)
+            while len(self._papers) > KEPT_PAPERS:
+                self._papers.popitem(last=False)
+        self._papers.move_to_end(meta.arxiv_id)
         return self._papers[meta.arxiv_id]
 
     def listing(self, arxiv_id: ArxivId) -> PaperMeta:
@@ -148,3 +157,15 @@ class ArxivSource:
             # Any other refusal (403 when arXiv blocks a client, for example) says
             # nothing about the paper: arXiv is not answering this program now.
             raise SourceError(ErrorKind.UPSTREAM_BUSY, about) from error
+
+
+def arxiv_source() -> ArxivSource:
+    """The papers as the tools read them: from arXiv, through the folder of downloads.
+
+    The commands that check questions, grade runs, write reports and give out places read
+    them so, and a paper that a run or the survey read comes from the disk.
+    """
+    from hepph_paper_miner import __version__
+    from hepph_paper_miner.server import SERVER_NAME  # the server reads this module
+
+    return ArxivSource(Fetcher(default_cache_dir(), user_agent=f"{SERVER_NAME}/{__version__}"))

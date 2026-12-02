@@ -9,7 +9,6 @@ import dataclasses
 import hashlib
 import json
 import threading
-import time
 from importlib.metadata import version
 from types import SimpleNamespace
 
@@ -370,15 +369,16 @@ async def test_the_calls_behind_one_that_got_no_result_are_recorded_as_not_run(t
 async def test_a_tool_of_the_real_server_that_hangs_is_ended_by_the_time_limit(trace):
     # Nothing here raises the timeout by hand: the real client waits for the real
     # server, whose tool waits for a source that does not answer.
-    release = threading.Event()
+    asked, answered, release = threading.Event(), threading.Event(), threading.Event()
 
     class Hanging(FixtureSource):
         def listing(self, arxiv_id):
+            asked.set()
             release.wait(30)
+            answered.set()
             return super().listing(arxiv_id)
 
     model = ScriptedModel(asks(OUTLINE), says(json.dumps(ANSWER)))
-    began = time.monotonic()
     try:
         async with Client(build_server(Hanging([]))) as connected:
             outcome = await run(
@@ -389,12 +389,14 @@ async def test_a_tool_of_the_real_server_that_hangs_is_ended_by_the_time_limit(t
                 limits=Limits(tool_seconds=0.2),
                 channel=FORMAT,
             )
-        waited = time.monotonic() - began
+        still_waiting = not answered.is_set()
     finally:
         release.set()  # the thread of the tool was let go, not stopped: let it end
 
     assert outcome.reason is EndReason.TOOL_TIMEOUT and "get_outline" in outcome.detail
-    assert waited < 10  # and not the 30 s that the source would have taken
+    # The run ended while the source still waited: before its 30 s were up, whatever this
+    # computer's clock says.
+    assert asked.is_set() and still_waiting
     assert len(model.asked) == 1
     _, turn, end = records(trace.public_path)
     assert turn["tools"][0]["status"] == "failed"

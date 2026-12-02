@@ -50,12 +50,6 @@ from hepph_paper_miner.survey.sample import Drawn, draw
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
-def read_listed(path: Path) -> tuple[list[Listed], str]:
-    """The papers of a list that the survey wrote (survey.sample --population), and its SHA-256."""
-    lines, digest = read_lines(path, "population")
-    return _listed(lines, path.name), digest
-
-
 def _listed(lines: Sequence[Mapping[str, Any]], name: str) -> list[Listed]:
     papers: list[Listed] = []
     for line in lines[1:]:

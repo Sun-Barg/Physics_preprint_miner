@@ -8,11 +8,12 @@ graded here, and the report is read. No network, no LLM.
 import csv
 import json
 import re
+import shutil
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from conftest import asks, sample_source, says
+from conftest import ROOT, asks, sample_source, says
 
 from hepph_paper_miner.agent import __main__ as command
 from hepph_paper_miner.agent import loop, origin
@@ -58,45 +59,59 @@ def question(name: str) -> dict:
     }
 
 
-@pytest.fixture
-def evaluated(monkeypatch, tmp_path):
-    """An evaluation of four questions, three repetitions, every run made by the command."""
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "not-a-real-key")
-    monkeypatch.setattr(loop, "code_version", lambda: dict(CODE))
-    monkeypatch.setattr(origin, "code_version", lambda: dict(CODE))
+@pytest.fixture(scope="module")
+def made(tmp_path_factory):
+    """An evaluation of four questions, three repetitions, every run made by the command.
 
-    class Scripted(ClaudeModel):
-        def __init__(self, name, **settings):
-            super().__init__(name, client=object(), **settings)
-            self.turn = 0
+    Made once for the tests of this file: 24 runs take seconds. Each test gets a copy
+    (`evaluated`), since some of them change the records.
+    """
+    tmp_path = tmp_path_factory.mktemp("evaluated")
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        monkeypatch.chdir(ROOT)
+        monkeypatch.setenv("ANTHROPIC_API_KEY", "not-a-real-key")
+        monkeypatch.setattr(loop, "code_version", lambda: dict(CODE))
+        monkeypatch.setattr(origin, "code_version", lambda: dict(CODE))
 
-        async def reply(self, system, messages, tools, answer_schema) -> Reply:
-            self.turn += 1
-            word = messages[0]["content"].split(":")[0]
-            if "get_outline" not in [tool["name"] for tool in tools]:
-                if self.turn == 1:
-                    return asks(("read_paper", {"arxiv_id": SAMPLE}))
+        class Scripted(ClaudeModel):
+            def __init__(self, name, **settings):
+                super().__init__(name, client=object(), **settings)
+                self.turn = 0
+
+            async def reply(self, system, messages, tools, answer_schema) -> Reply:
+                self.turn += 1
+                word = messages[0]["content"].split(":")[0]
+                if "get_outline" not in [tool["name"] for tool in tools]:
+                    if self.turn == 1:
+                        return asks(("read_paper", {"arxiv_id": SAMPLE}))
+                    return asks(("submit_answer", ANSWER))
+                steps = STAGED[word]
+                if self.turn <= len(steps):
+                    name, arguments = steps[self.turn - 1]
+                    if name == "read_section":
+                        arguments = {"arxiv_id": SAMPLE, "section_id": arguments}
+                    return asks((name, arguments))
+                if word == "silent":
+                    return says("The paper does not say it plainly.")
                 return asks(("submit_answer", ANSWER))
-            steps = STAGED[word]
-            if self.turn <= len(steps):
-                name, arguments = steps[self.turn - 1]
-                if name == "read_section":
-                    arguments = {"arxiv_id": SAMPLE, "section_id": arguments}
-                return asks((name, arguments))
-            if word == "silent":
-                return says("The paper does not say it plainly.")
-            return asks(("submit_answer", ANSWER))
 
-    monkeypatch.setattr(command, "ClaudeModel", Scripted)
-    monkeypatch.setattr(command, "Fetcher", lambda *args, **kwargs: None)
-    monkeypatch.setattr(command, "ArxivSource", lambda fetcher: sample_source())
-    names = ["good-1", "astray-2", "silent-3", "again-4"]
-    questions = tmp_path / "questions.jsonl"
-    questions.write_text("".join(json.dumps(question(n)) + "\n" for n in names), "utf-8")
-    out = tmp_path / "runs"
-    argv = ["--questions", str(questions), "--out", str(out), "--private", str(tmp_path / "p")]
-    assert run.main(argv, launch=command.main) == 0
-    return tmp_path, questions, out
+        monkeypatch.setattr(command, "ClaudeModel", Scripted)
+        monkeypatch.setattr(command, "Fetcher", lambda *args, **kwargs: None)
+        monkeypatch.setattr(command, "ArxivSource", lambda fetcher: sample_source())
+        names = ["good-1", "astray-2", "silent-3", "again-4"]
+        questions = tmp_path / "questions.jsonl"
+        questions.write_text("".join(json.dumps(question(n)) + "\n" for n in names), "utf-8")
+        out = tmp_path / "runs"
+        argv = ["--questions", str(questions), "--out", str(out), "--private", str(tmp_path / "p")]
+        assert run.main(argv, launch=command.main) == 0
+    return tmp_path
+
+
+@pytest.fixture
+def evaluated(made, tmp_path):
+    """A copy of the evaluation for one test: the folder, its question file, its records."""
+    shutil.copytree(made, tmp_path, dirs_exist_ok=True)
+    return tmp_path, tmp_path / "questions.jsonl", tmp_path / "runs"
 
 
 def make_sheet(folder: Path, questions: Path, runs: Path, grade_of) -> tuple[Path, Path]:
@@ -398,4 +413,4 @@ def test_the_report_holds_records_against_the_conditions_of_the_evaluation_unles
         "toolset_version is 'flat-5', not 'flat-4'" in text
     )
     text = reported(questions, runs, capsys=capsys)
-    assert "Held against the conditions 'more-sections' (conditions.py): no record differs" in text
+    assert f"Held against the conditions '{NOW[1]}' (conditions.py): no record differs" in text

@@ -1,5 +1,6 @@
 """Shared test helpers: a small invented paper, and archives built in memory."""
 
+import faulthandler
 import gzip
 import io
 import tarfile
@@ -27,6 +28,24 @@ def anyio_backend() -> str:
 @pytest.fixture(scope="session")
 def _records_of_this_session(tmp_path_factory) -> Path:
     return tmp_path_factory.mktemp("private-records")
+
+
+# No test takes more than a few seconds, the ones that talk to arXiv and TeX included.
+LONGEST_TEST_SECONDS = 120
+
+
+@pytest.fixture(autouse=True)
+def _a_test_that_hangs_ends_the_run():
+    """A test that is still running after LONGEST_TEST_SECONDS ends the run, with the stack of
+    every thread written out.
+
+    A mistake that makes a loop of retries endless (a scripted answer that is busy for good,
+    the raise that ends the retries taken out) would otherwise keep the run waiting with
+    nothing to show where. Ending it at once is all that the standard library can do here.
+    """
+    faulthandler.dump_traceback_later(LONGEST_TEST_SECONDS, exit=True)
+    yield
+    faulthandler.cancel_dump_traceback_later()
 
 
 @pytest.fixture(autouse=True)

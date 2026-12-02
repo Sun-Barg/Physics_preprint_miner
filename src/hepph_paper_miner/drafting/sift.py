@@ -80,7 +80,6 @@ SIFT_VERSION = "s1"
 
 WITHOUT = "without"
 PASSAGE = "passage"
-FILTERS = (WITHOUT, PASSAGE)
 
 # Asked as the judge asks (eval/judge.py): the settings of the runs, as far as they apply.
 SIFTING: dict[str, Any] = dict(JUDGE)

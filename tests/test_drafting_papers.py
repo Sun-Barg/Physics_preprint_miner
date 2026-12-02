@@ -14,14 +14,14 @@ from pathlib import Path
 import pytest
 
 from hepph_paper_miner.drafting.papers import (
+    _listed,
     draw_places,
     read_archives_plan,
-    read_listed,
 )
 from hepph_paper_miner.drafting.papers import main as papers_main
 from hepph_paper_miner.survey.listing import Listed
 from hepph_paper_miner.survey.plan import PlanError, load_plan
-from hepph_paper_miner.survey.records import RecordError, write_lines
+from hepph_paper_miner.survey.records import RecordError, read_lines, write_lines
 from hepph_paper_miner.survey.sample import order_key, read_sample
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +29,12 @@ POPULATION = ROOT / "results" / "survey" / "population.jsonl"
 SURVEY_PLAN = ROOT / "eval_data" / "survey_plan.json"
 SURVEY_SAMPLE = ROOT / "results" / "survey" / "sample.jsonl"
 FOUR = ("hep-ph", "hep-th", "hep-ex", "astro-ph")
+
+
+def read_listed(path: Path):
+    """The papers of a list that the survey wrote, and its SHA-256, as drawing_of reads them."""
+    lines, digest = read_lines(path, "population")
+    return _listed(lines, path.name), digest
 
 
 @pytest.fixture(scope="module")

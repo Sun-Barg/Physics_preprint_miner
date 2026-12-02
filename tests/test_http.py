@@ -315,3 +315,22 @@ def test_a_caller_that_waited_is_given_what_the_one_before_it_fetched(tmp_path):
 
     assert len(asked) == 1
     assert sorted(fetched.from_cache for fetched in got) == [False, True]
+
+
+def test_an_answer_that_cannot_be_removed_from_the_cache_is_told_of_and_left(
+    tmp_path, monkeypatch, caplog
+):
+    # forget() is asked to remove an answer that turned out unusable. When the file cannot
+    # be removed (a program holds it open, as Windows refuses then), that is said, and the
+    # caller goes on: the next get() is served that answer again.
+    script = Script((200, b"bad"))
+    fetcher = script.fetcher(tmp_path)
+    fetcher.get(URL)
+
+    def refused(self, missing_ok=False):
+        raise PermissionError("held open by another program")
+
+    monkeypatch.setattr(type(tmp_path), "unlink", refused)
+    fetcher.forget(URL)
+    assert "could not remove a cache entry" in caplog.text
+    assert fetcher.get(URL).from_cache is True

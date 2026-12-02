@@ -63,6 +63,7 @@ from hepph_paper_miner.drafting.draft import (
 from hepph_paper_miner.drafting.sift import draft_of, kept, read_sift
 from hepph_paper_miner.sources.base import Paper, PaperSource, SourceError
 from hepph_paper_miner.survey.records import RecordError, now, read_lines, write_lines
+from hepph_paper_miner.tables import cell as _cell
 
 SHEET_COLUMNS = (
     "number",
@@ -181,11 +182,6 @@ def rows_of(
             )
         )
     return rows
-
-
-def _cell(text: str) -> str:
-    """Text as a spreadsheet shows it: one that begins like a formula is kept as text."""
-    return " " + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
 
 
 def write_sheet(rows: Sequence[Row], path: Path) -> None:
