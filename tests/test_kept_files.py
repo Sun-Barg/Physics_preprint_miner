@@ -308,6 +308,9 @@ FILES = {
     "results/survey/outcomes-parser5.jsonl": (
         "4443c1ae83eae0d934bc292e45d2a5f1c1e6251d207c4a4c909f682ce2934dff"
     ),
+    "results/survey/outcomes-parser6.jsonl": (
+        "689cbc2438e5b3f2b2f63f8f5d8dfb847898cfb469092bc4fc9d02a00ee48bf9"
+    ),
     "results/survey/outcomes-second-run.jsonl": (
         "f98c650da5f1311da898c8248bea94b056510a0753f82439efc431071dd79c8c"
     ),

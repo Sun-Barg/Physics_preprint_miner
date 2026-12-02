@@ -486,3 +486,24 @@ cell of it was given up (Section 13).
     of the first run was not kept; what is left of that run is
     `results/archives/rehearsal-candidates-first-try.jsonl`. Nobody chose a question
     either time.
+- **2026-12-02, the code was changed after the runs.** Nothing was done otherwise, and no
+  number of the report moves. Commit `4001868` gives the parser the name `6` and the tool
+  texts the names `staged-7` and `flat-6` (the Deviations of the first pre-registration
+  say why). The records of the runs stay held against the conditions they were made
+  under, `more-sections`, and the two reports come out of the records and the papers as
+  they were made: the two tests that make them again (`tests/test_archives_runs.py`)
+  passed on the maintainer's computer on 2026-12-02, with the new code. The whole text
+  that `flat-6` writes differs from that of `flat-5` in one paper of the questions,
+  `2610.20940v2` (`archives-16`), which has two subsections typed behind other text. The
+  flat runs of that question were given the whole text of `flat-5`, and are graded
+  against it.
+  - Parser `6` splits five papers of the sample otherwise than parser `5` did, and each of
+    them was given one place (Section 3). None of the five places became a question.
+    `results/archives/places.jsonl` names the parser that gave them out, `5`, and is
+    fixed. Four of the places lie in a section that parser `6` names alike and gives the
+    same characters: numbers 17 (`2609.18693v1`, section `2`), 104 (`2610.10821v2`,
+    section `4`), 119 (`2610.38178v1`, section `3`) and 202 (`2609.29314v1`, section `4`).
+    Number 207, the section `u10` of `2609.04302v1`, is the section that parser `6` names
+    `u7`: parser `5` found three titles of that paper twice, the first time each as a
+    section of no characters (`u2`, `u4` and `u6`), and the sections without a number are
+    named in their order.

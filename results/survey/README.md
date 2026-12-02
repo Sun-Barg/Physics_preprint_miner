@@ -13,6 +13,7 @@ evaluation.
 | `outcomes.jsonl` | what came back for each of the 520 papers: the file that the third run of `survey.run` wrote on 2026-11-25 |
 | `outcomes-first-run.jsonl`, `outcomes-second-run.jsonl` | the files that the two runs before it wrote, with 67 papers and with 3 papers unanswered. They are kept to show what asking again changed, and they are not the result |
 | `outcomes-parser5.jsonl` | what came back for the same 520 papers when parser `5` split them again: the file that one run of `survey.run` wrote on 2026-11-25, by `44bca1f`. It is not the result of the survey either, which stays `outcomes.jsonl`, and the check of the outlines is of that file |
+| `outcomes-parser6.jsonl` | what came back for the same 520 papers when parser `6` split them again: the file that one run of `survey.run` wrote on 2026-12-02, by `0f258b2`. It is not the result of the survey either |
 | `outline-check.jsonl` | what was found when 65 outlines were held against the papers: for each paper two verdicts and a note. `survey.sheet` wrote it on 2026-11-25 from the sheet, which a first reader, Claude Opus 5.5, had filled in as a draft and the maintainer had checked against each paper. The sheet is not here, because it holds section titles |
 | `outline-check-first.jsonl` | what the same command wrote when it first read the sheet, earlier that day. It is kept to show what was changed after it, and it is not the result |
 
@@ -22,6 +23,8 @@ the sample and against each other, and holds what is said here and in the README
 repository against them. `tests/test_survey_checks.py` does the same for the two files
 of the check of the outlines. `tests/test_survey_parser5.py` holds the file of parser
 `5` against the sample and against `outcomes.jsonl`, line by line.
+`tests/test_limits_mended.py` holds the file of parser `6` against that of parser `5`,
+line by line.
 
 ## The three runs
 
@@ -172,3 +175,18 @@ characters.
 The share of the papers that were split is what it was, since the same papers were
 split. No outline of parser `5` has been held against a paper: the check above is of
 the outlines of parser `4`, and it says nothing of the new sections.
+
+## The sample split again by parser 6
+
+The parser was changed once more, with the tool texts, for what the maintainer's review
+of the whole repository found ("Limits that the review found, mended" in the README of
+the repository), and on 2026-12-02 the same 520 papers were split again by the code that
+has parser `6` (`0f258b2`), into `outcomes-parser6.jsonl`. What would be read from it was
+written down before that run, with the lines that were expected to differ, in
+`../runs/limits-mended/README.md`, which also goes through what came back. The run began
+at 06:09 UTC and ended within a minute, and left no paper unanswered.
+
+Every line came out as expected. The same 494 papers were split, and the same 26 have no
+TeX source. The lines of four of the 494 differ, and the two shapes are where they were:
+9 papers without any section heading and 108 with a piece of more than 20,000
+characters. No outline of parser `6` has been held against a paper.

@@ -106,3 +106,56 @@ has two subsections typed behind other text, so `flat-6` writes its whole text o
 than `flat-5` did. The flat run of that question read the whole text of `flat-5`, and is
 graded against it. The search for such an archive is held by a test that asks arXiv
 (`tests/test_network.py`), not by a run.
+
+# What came back
+
+Everything above this heading was written before any of it was run, and stands as
+`0f258b2` brought it: `tests/test_limits_mended.py` holds it by its SHA-256.
+
+Of the two things, one has been run. The sample of the survey was split again on
+2026-12-02 (UTC) on the maintainer's computer, by `0f258b2` with no file of the
+repository changed. The development questions have not been run: that day arXiv's API
+refused every request from that computer (below).
+
+| here | holds | made (UTC) | code | parser | what was run | how it ended | cost |
+|---|---|---|---|---|---|---|---|
+| `../../survey/outcomes-parser6.jsonl` | a line for each of the 520 papers | 06:09 to 06:10 | `0f258b2` | `6` | the sample of the survey, split again | every paper has an outcome, none is unanswered | none: no model is asked |
+
+## 1. The development questions: not run yet
+
+Before the runs, `uv run pytest -m network` was run on the maintainer's computer. Six of
+its nine tests failed. arXiv's API (`export.arxiv.org/api/query`) answered every one of
+their requests, the searches and the lists alike, with status 403 and a short page in
+HTML, and the same address opened in a browser on that computer was answered so too. A
+download of a paper's source from the same computer (`export.arxiv.org/e-print/`) was
+answered. The three tests that passed read the folder of downloads and ask arXiv
+nothing. The latest answer of the API in that folder was fetched on 2026-11-28 at 12:30
+UTC, so the refusal began after that. Why arXiv refuses that computer is not known.
+
+A run of the development questions searches arXiv, and a run in which a tool call ends
+in `upstream_busy` is spoilt (`eval/run.py`). So they are run once the API answers that
+computer again, with the commands above, and what comes back is written below. Until then
+this folder holds no record, and nothing has been seen of the new search for an archive
+that is divided: the test that asks arXiv for it was one of the six.
+
+## 2. The sample of the survey, split again
+
+`survey.run` went through the 520 papers again with the code of `0f258b2`. It began at
+06:09:39 UTC and ended at 06:10:00, and left no paper unanswered. The folder of downloads
+did not grow: arXiv answered again that it has no source of `2609.08987v2` and
+`2608.13935v2`, and every other answer was on disk.
+
+Read as the plan says, line against line with `outcomes-parser5.jsonl`:
+
+- **Papers that one parser split and the other did not.** None. The same 494 papers were
+  split by both, and the lines of the 26 without a TeX source are the same in both
+  files, those of the two papers above among them.
+- **Papers whose line differs.** Four: the four of the table in the plan, each in the
+  fields it gives and by the numbers it gives, and in no other field.
+- **The two shapes.** 9 papers without any section heading and 108 with a piece of more
+  than 20,000 characters, 7 of them of both, as with parser `5`. The 494 papers have
+  4,297 sections where they had 4,300, and 4,135 subsections in both files.
+
+Every line came out as the plan said it would, so nothing had to be looked into before
+the rest was read. That is all the file can say: a line holds counts, and no outline of
+parser `6` has been held against a paper.

@@ -367,3 +367,22 @@ reads the records, the sheet and the key.
     the papers that the questions were drawn from, and the twenty questions are about
     thirteen of them. The second pre-registration calls the 23 of that file "the papers
     of the first evaluation" (its Section 8).
+- **2026-12-02, the tool texts and the parser were changed after the runs, under new
+  names.** Nothing above changes: no count of `results/report.md` moves, and the records
+  of the evaluation stay held against the conditions of Section 2. Commit `4001868`
+  mends six things that the maintainer's review of the whole repository found on
+  2026-12-01 and that could not be mended under the names the code had, since what a
+  model reads would change: four in which the parser lost text or gave a wrong outline,
+  the place of the marker of a subsection whose heading is typed behind other text, and a
+  search for an archive that is divided into categories. The tool texts have the names
+  `staged-7` and `flat-6`, the parser the name `6`, and `eval/conditions.py` names a
+  fifth set of conditions beside the four there were.
+- What would be run with them was written down before any of it (`0f258b2`,
+  `results/runs/limits-mended/README.md`): the five development questions again, by the
+  second set of criteria, and the sample of the survey split again. No question was
+  written for the change.
+- The sample of the survey was split again on 2026-12-02. No paper was left unanswered,
+  the same 494 of its 520 papers were split, and the lines of four of them differ, each
+  as the plan had said. The development questions were not run that day: arXiv's API
+  refused every request from the maintainer's computer. They are run when it answers
+  again, and what comes back is written in that folder.

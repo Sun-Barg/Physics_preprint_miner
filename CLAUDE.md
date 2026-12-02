@@ -130,6 +130,10 @@ works here follows the rules below.
   it again unless the owner asks for exactly that. `outcomes.jsonl` stays the result of
   the survey, and the check of the outlines is of it. Another parser gets a file of its
   own under another name.
+- So it was split again by parser `6` on 2026-12-02 UTC, into
+  `results/survey/outcomes-parser6.jsonl`, and that file is fixed as well:
+  `tests/test_limits_mended.py` holds it by its SHA-256, and `survey.run` is not run over
+  it again unless the owner asks for exactly that.
 - `unanswered` is not an outcome of the survey. A number about the papers that were read
   is given with the papers that are still unanswered beside it, never with them counted
   as failures or left out without a word.
