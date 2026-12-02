@@ -277,7 +277,7 @@ def test_a_run_whose_texts_the_code_no_longer_has_is_refused(ended, monkeypatch)
 
     folder, _, attempt = ended
     private = private_of(folder, attempt)
-    monkeypatch.setattr(server, "TOOLSET_VERSION", {"staged": "staged-7", "flat": "flat-5"})
+    monkeypatch.setattr(server, "TOOLSET_VERSION", {"staged": "staged-8", "flat": "flat-6"})
     with pytest.raises(ReplayError, match="are not the ones the code has now"):
         conversation(attempt, private)
     monkeypatch.undo()
@@ -407,7 +407,7 @@ def test_every_request_is_the_same_and_each_response_is_counted(ended, capsys):
     (named,) = head["runs"]
     assert named["run_id"] == attempt.run["run_id"] and named["prompt_version"] == "p2-tool"
     assert (named["turns"], named["thinking_blocks"]) == (3, 1)
-    assert named["toolset_version"] == "staged-6" and named["model"] == attempt.run["model"]
+    assert named["toolset_version"] == "staged-7" and named["model"] == attempt.run["model"]
     outcomes = [request["outcome"] for request in requests]
     assert outcomes == [HANDED_IN, ASKED_ON, TEXT_AGAIN, OTHER, OTHER, HANDED_IN]
     assert [request["repeat"] for request in requests] == [1, 2, 3, 4, 5, 6]

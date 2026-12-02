@@ -273,7 +273,10 @@ def message_for(paper: Paper, place: Placed) -> str:
         raise RecordError(f"{place.paper} has no section {place.section}")
     return MESSAGE.format(
         listing="\n".join(_listing_lines(paper.meta)),
-        text=full_text(paper),
+        # As the drafts of the second evaluation read it, which were made when the whole text
+        # put a marker in front of the line of a heading (flat-5): what this asks for a place
+        # stays what it asked then (server.marker_places).
+        text=full_text(paper, at_heading=False),
         section=section.section_id,
         title=section.title,
         start=place.start,

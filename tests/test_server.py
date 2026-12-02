@@ -45,7 +45,7 @@ async def test_server_reports_its_name_and_the_name_of_its_tool_texts(client):
     # The version a client sees is the name of what the model reads, not of the package:
     # a run record has to say which tool texts were in front of the model.
     assert client.server_info.name == SERVER_NAME
-    assert client.server_info.version == TOOLSET_VERSION["staged"] == "staged-6"
+    assert client.server_info.version == TOOLSET_VERSION["staged"] == "staged-7"
 
 
 def test_a_layout_that_does_not_exist_is_refused():
@@ -169,7 +169,7 @@ async def test_outline_shows_abstract_and_every_section_with_its_size(client, so
     lines = text.splitlines()
     paper = source.paper_by_id("2501.00001v2")
 
-    assert lines[0] == f"outline | 2501.00001v2 | {paper.chars} chars | 8 sections | parser 5"
+    assert lines[0] == f"outline | 2501.00001v2 | {paper.chars} chars | 8 sections | parser 6"
     assert lines[1:5] == [
         "Title: A Sample Paper",
         "Authors: Ada Alpha, Ben Beta",

@@ -544,22 +544,6 @@ def test_the_paragraph_command_divides_text_without_headings_too():
     ]
 
 
-def test_italics_that_do_not_close_on_their_line_or_that_hold_a_blank_line_are_no_title():
-    # Three titles that are, and two that are not: a brace that no later brace closes on
-    # its line, and a blank line inside the braces, which ends a paragraph.
-    letter = (
-        "\\maketitle\n"
-        + "".join(f"\\textit{{Part {n}.}}---{filler(40)}\n\n" for n in (1, 2, 3))
-        + "\\textit{Open.---"
-        + filler(40)
-        + "\n\n"
-        + "\\textit{Broken\n\nacross.}---"
-        + filler(40)
-        + "\n"
-    )
-    assert [s.title for s in sections_of(document(letter))] == ["Part 1", "Part 2", "Part 3"]
-
-
 def test_a_letter_with_headings_in_its_end_matter_only_is_divided_in_front_of_them():
     # It used to come back as "text before the first section" and the sections behind it.
     body = (
@@ -1076,7 +1060,7 @@ def test_parse_source_runs_the_whole_path_on_an_archive():
     ]
 
 
-# --- known limits: what is read wrongly, and outlines that are wrong with no text lost ------
+# --- what the review of 2026-12-01 found, mended in parser 6 -------------------------------
 
 TWO_SECTIONS = "\\section{Introduction}\n" + filler(30) + "\n\\section{Results}\n" + filler(30)
 
@@ -1085,47 +1069,157 @@ def outline(latex: str) -> list[tuple[str, str]]:
     return [(section.section_id, section.title) for section in sections_of(latex)]
 
 
-def test_known_limit_a_percent_sign_in_verb_is_taken_for_a_comment():
-    # TeX prints "50%" and reads on (tests/test_against_tex.py holds this against TeX).
-    # Here the rest of the line is gone, and nothing shows it. In \url it is read rightly.
-    assert (
-        strip_comments("It is \\verb|50%| of them, and so on.\nNext.") == "It is \\verb|50\nNext."
+def test_a_percent_sign_that_tex_prints_is_no_comment():
+    # In \verb, as in \url, the percent sign is a character, and the rest of the line stays
+    # (tests/test_against_tex.py holds this against TeX). Before parser 6 it was lost.
+    assert strip_comments("It is \\verb|50%| of them, and so on. % gone\nNext.") == (
+        "It is \\verb|50%| of them, and so on. \nNext."
     )
-    address = "See \\url{http://example.org/a%20b} and so on."
-    assert strip_comments(address) == address
+    assert strip_comments("a \\verb*+b%c+ d") == "a \\verb*+b%c+ d"
+    # After a comment has begun, \verb is a part of the comment.
+    assert strip_comments("kept % gone \\verb|50%| gone") == "kept "
+    # \verbatim is no \verb: a letter cannot bound what \verb prints.
+    assert strip_comments("\\verbatim 5% gone") == "\\verbatim 5"
 
 
-def test_known_limit_a_heading_inside_a_definition_in_the_body_is_taken_for_a_heading():
-    # The parser does not follow the macros of an author, and it does not see either that
-    # this \section is the body of one. No text is lost: the paper is one section.
-    definition = "\\newcommand{\\mysec}[1]{\\section{#1}}\n"
+def test_the_lines_of_a_verbatim_environment_are_kept_as_typed():
+    for name in ("verbatim", "verbatim*", "Verbatim", "lstlisting"):
+        text = f"a % gone\n\\begin{{{name}}}\n% kept\nx = 50% # kept\n\\end{{{name}}} b % gone\nc"
+        assert strip_comments(text) == (
+            f"a \n\\begin{{{name}}}\n% kept\nx = 50% # kept\n\\end{{{name}}} b \nc"
+        ), name
+    # A \begin in a comment begins nothing, and the lines after it are read as before.
+    assert strip_comments("% \\begin{verbatim}\nz % gone\n% gone\n") == "z \n"
+    assert strip_comments("y % \\begin{verbatim}\nz % gone") == "y \nz "
+    # Without its \end, TeX reads to the end of the file as it is typed, and so does this.
+    assert strip_comments("\\begin{verbatim}\n% kept") == "\\begin{verbatim}\n% kept"
+    # A \begin of another such environment inside one is a line of it, and ends nothing.
+    nested = "\\begin{lstlisting}\n\\begin{verbatim}\n% kept\n\\end{lstlisting}\n% gone\nx"
+    assert strip_comments(nested) == (
+        "\\begin{lstlisting}\n\\begin{verbatim}\n% kept\n\\end{lstlisting}\nx"
+    )
+
+
+def test_a_heading_inside_a_definition_is_no_heading_wherever_the_definition_stands():
+    # The parser does not follow the macros of an author, so the headings typed with one
+    # are not seen. The heading inside the definition is not taken for one either: before
+    # parser 6 the paper became one section titled "#1" when the definition stood in the
+    # body. No text is lost: the paper is one section without headings.
+    definitions = (
+        "\\newcommand{\\mysec}[1]{\\section{#1}}\n",
+        "\\renewcommand*{\\mysec}[1]{\\section*{#1}}\n",
+        "\\def\\mysec#1{\\subsection{#1}}\n",
+    )
     body = "\\mysec{Introduction}\n" + filler(30) + "\n\\mysec{Results}\n" + filler(30)
-    (section,) = sections_of(document(definition + body))
-    assert (section.title, section.text.count(filler(30))) == ("#1", 2)
-    # In the preamble the definition is not read at all, and the paper has no heading.
-    in_preamble = "\\documentclass{article}\n" + definition + "\\begin{document}\n" + body
-    (section,) = sections_of(in_preamble + "\n\\end{document}\n")
-    assert (section.title, section.text.count(filler(30))) == (
-        "(the paper has no section headings)",
-        2,
+    for definition in definitions:
+        for latex in (
+            document(definition + body),
+            "\\documentclass{article}\n"
+            + definition
+            + "\\begin{document}\n"
+            + body
+            + "\n\\end{document}\n",
+        ):
+            (section,) = sections_of(latex)
+            assert (section.title, section.text.count(filler(30))) == (
+                "(the paper has no section headings)",
+                2,
+            ), definition
+    # Without a parameter: the heading is where the macro is used, not in the definition.
+    plain = "\\newcommand{\\intro}{\\section{Introduction}}\n\\intro\n" + filler(30)
+    assert [s.title for s in sections_of(document(plain + "\n" + TWO_SECTIONS))] == [
+        "(text before the first section)",
+        "Introduction",
+        "Results",
+    ]
+    # A heading with a parameter is the body of a definition wherever it stands in it.
+    later = "\\newcommand{\\mysec}[1]{\\clearpage\\section{#1}}\n"
+    (section,) = sections_of(document(later + body))
+    assert section.title == "(the paper has no section headings)"
+    # A number sign typed as a character is no parameter.
+    assert outline(document("\\section{Run \\#1}\n" + filler(30))) == [("1", "Run \\#1")]
+
+
+def test_italics_that_do_not_close_on_their_line_or_that_hold_a_blank_line_are_no_title():
+    # Three titles that are, and two that are not: a brace that no later brace closes on
+    # its line, and a blank line inside the braces, which ends a paragraph.
+    letter = (
+        "\\maketitle\n"
+        + "".join(f"\\textit{{Part {n}.}}---{filler(40)}\n\n" for n in (1, 2, 3))
+        + "\\textit{Open.---"
+        + filler(40)
+        + "\n\n"
+        + "\\textit{Broken\n\nacross.}---"
+        + filler(40)
+        + "\n"
     )
+    assert [s.title for s in sections_of(document(letter))] == ["Part 1", "Part 2", "Part 3"]
 
 
-def test_known_limit_lines_in_italics_in_front_of_the_first_section_become_sections():
-    # Three paragraphs that begin in italics with a colon are read as titles run into
-    # paragraphs, as in a letter without headings. Two are left alone (their few words are
-    # then taken for commands, which the list of limits in arxiv_latex.py names as well).
+def test_a_title_behind_a_par_of_its_own_line_is_found_once():
+    # "\\par" on one line and the title on the next. The title was found from both lines
+    # before parser 6, and the first made a section of no characters in front of the second.
+    letter = "\\maketitle\n" + "".join(
+        f"\\par\n\\emph{{Part {n}}}---{filler(40)}\n" for n in (1, 2, 3)
+    )
+    sections = sections_of(document(letter))
+    assert [(s.section_id, s.title) for s in sections] == [
+        ("u1", "Part 1"),
+        ("u2", "Part 2"),
+        ("u3", "Part 3"),
+    ]
+    assert all(s.chars > 0 for s in sections)
+
+
+def test_a_heading_that_a_class_is_told_to_print_over_the_references_is_no_section():
+    # \\renewcommand{\\bibsection}{\\section*{References}}: a definition, whose heading
+    # stands where the class prints the list. It was a section of one character before
+    # parser 6 (the closing brace), and the definition stays text of the section it is in.
+    tail = "\n\\section*{Conflict}\nNone.\n\n\\renewcommand{\\bibsection}{\\section*{References}}\n"
+    sections = sections_of(document(TWO_SECTIONS + tail + "\\bibliography{refs}\n"))
+    assert [(s.section_id, s.title) for s in sections][-1] == ("u1", "Conflict")
+    assert sections[-1].text.endswith("{\\section*{References}}")
+
+
+def test_in_front_of_the_first_section_a_title_typed_by_hand_heads_text():
+    # Three paragraphs that begin in italics with a colon, in front of the first \section
+    # of a paper: before parser 6 each became a section. They head a few words, so they
+    # are no titles, and what they head is kept as the text before the first section.
     two = "\\textit{Keywords:} a, b\n\n\\textit{PACS numbers:} 95.35.+d\n\n"
     three = two + "\\textit{Preprint:} X-1\n\n"
-    assert outline(document(three + TWO_SECTIONS)) == [
-        ("u1", "Keywords"),
-        ("u2", "PACS numbers"),
-        ("u3", "Preprint"),
+    sections = sections_of(document(three + TWO_SECTIONS))
+    assert [(s.section_id, s.title) for s in sections] == [
+        ("0", "(text before the first section)"),
         ("1", "Introduction"),
         ("2", "Results"),
     ]
+    assert sections[0].text == three.strip()
+    # Two such lines were never taken for titles, and their few words are taken for
+    # commands, as before (the list of limits in arxiv_latex.py names that).
     assert outline(document(two + TWO_SECTIONS)) == [("1", "Introduction"), ("2", "Results")]
-    # \paragraph is LaTeX's own command for such a title, so one of them is enough.
+    # Titles that head text are titles there as well, and one that heads a few words
+    # stays in the text of the one in front of it.
+    long = "".join(f"\\textit{{Part {n}.}}---{filler(40)}\n\n" for n in (1, 2, 3))
+    short = long + "\\textit{Part 4.}---A few words.\n\n"
+    sections = sections_of(document(short + TWO_SECTIONS))
+    assert [(s.section_id, s.title) for s in sections] == [
+        ("u1", "Part 1"),
+        ("u2", "Part 2"),
+        ("u3", "Part 3"),
+        ("1", "Introduction"),
+        ("2", "Results"),
+    ]
+    assert sections[2].text.endswith("\\textit{Part 4.}---A few words.")
+    # In text under no heading, a letter, a short paragraph keeps its title as before.
+    letter = "\\maketitle\n" + short
+    assert [s.title for s in sections_of(document(letter))] == [
+        "Part 1",
+        "Part 2",
+        "Part 3",
+        "Part 4",
+    ]
+    # \paragraph is LaTeX's own command for such a title: a note set in front of the text
+    # is a section of its own, and its text is kept.
     note = "\\paragraph{Note added.} A short note.\n\n"
     assert outline(document(note + TWO_SECTIONS)) == [
         ("u1", "Note added."),
@@ -1134,11 +1228,37 @@ def test_known_limit_lines_in_italics_in_front_of_the_first_section_become_secti
     ]
 
 
-def test_known_limit_a_heading_typed_over_the_list_of_references_stays_without_text():
-    typed = "\n\\section*{References}\n" + REFERENCES
-    sections = sections_of(document(TWO_SECTIONS + typed))
-    assert [(s.section_id, s.title, s.chars) for s in sections] == [
-        ("1", "Introduction", len(filler(30))),
-        ("2", "Results", len(filler(30))),
-        ("u1", "References", 0),
+def test_a_heading_typed_over_the_list_of_references_is_no_section_once_the_list_is_out():
+    # It stayed as a section of no characters before parser 6.
+    for typed in ("\\section*{References}", "\\section{References}"):
+        sections = sections_of(document(TWO_SECTIONS + "\n" + typed + "\n" + REFERENCES))
+        assert [(s.section_id, s.title, s.chars) for s in sections] == [
+            ("1", "Introduction", len(filler(30))),
+            ("2", "Results", len(filler(30))),
+        ], typed
+    # Under a section the heading is a line of the text of that section, as the heading of
+    # every subsection is, and no subsection of its own.
+    typed = "\n\\subsection*{References}\n"
+    sections = sections_of(document(TWO_SECTIONS + typed + REFERENCES))
+    assert [(s.section_id, s.text) for s in sections] == [
+        ("1", filler(30)),
+        ("2", filler(30) + typed.rstrip()),
     ]
+    # LaTeX numbers such a heading all the same, so the sections behind it keep its numbers.
+    behind = "\n\\section{References}\n" + REFERENCES + "\\section{Last}\n" + filler(30)
+    assert outline(document(TWO_SECTIONS + behind)) == [
+        ("1", "Introduction"),
+        ("2", "Results"),
+        ("4", "Last"),
+    ]
+    # Text that follows the list is a section of its own, as before, and the heading over
+    # the list is still none.
+    after = "\n\\section*{References}\n" + REFERENCES + filler(60)
+    assert outline(document(TWO_SECTIONS + after)) == [
+        ("1", "Introduction"),
+        ("2", "Results"),
+        ("u1", AFTER_REFERENCES),
+    ]
+    # A heading that holds text besides the list stays a section, as before.
+    held = "\n\\section*{References}\nSee below.\n" + REFERENCES
+    assert outline(document(TWO_SECTIONS + held))[-1] == ("u1", "References")

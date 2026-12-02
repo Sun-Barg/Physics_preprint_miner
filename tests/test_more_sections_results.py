@@ -1167,7 +1167,7 @@ def test_the_pre_registration_lists_the_change_of_the_parser_and_what_was_run_wi
     # What stays: the evaluation was run under parser 4, and its conditions say so.
     assert (EVALUATION["parser"], MORE_SECTIONS["parser"]) == ("4", "5")
     assert "stay held against the conditions of Section 2, which name parser `4`" in entry
-    assert len(CONDITIONS) == 4
+    assert list(CONDITIONS).index("more-sections") == 3
     assert "names a fourth set of conditions beside the three there were" in entry
     # The commit of the change is the one the plan names, and the plan is of the next.
     assert "`6aaf20f`). No run has been" in flat(plan_text()) and "Commit `6aaf20f`" in entry

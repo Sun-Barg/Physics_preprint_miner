@@ -179,7 +179,10 @@ def test_the_prompt_says_that_the_grader_reads_no_units():
 def test_a_request_holds_the_whole_paper_and_then_the_part():
     place = placed("2.2", "later_piece")
     message = message_for(paper(), place)
-    whole = full_text(paper())
+    # As the drafts of the second evaluation read it: the heading of 2.1 is typed behind the
+    # text in front of it, and the marker stands in front of that line, as in flat-5.
+    whole = full_text(paper(), at_heading=False)
+    assert whole != full_text(paper())
     assert f"<paper>\nTitle: {TITLE}\nAuthors: Ada Alpha, Ben Beta\n" in message
     assert whole in message  # not cut, and with its marker lines
     section = next(s for s in paper().sections if s.section_id == "2.2")

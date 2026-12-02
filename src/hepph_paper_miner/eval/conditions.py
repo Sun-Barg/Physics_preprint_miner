@@ -41,6 +41,17 @@ else. ASKING_AGAIN stays as well, because runs were made under it
 (results/runs/asking-again/). While every set had the same parser, its name stood beside
 them; since they differ in it, each names its own.
 
+Then the owner's review of the whole repository (2026-12-01) found limits that were first
+only written down, and were then mended: in the whole text of a paper the marker of a
+subsection whose heading is typed behind other text on its line stood in front of that
+line; a search for the name of an archive that is divided into categories (astro-ph)
+found nothing; and the parser lost the rest of a line behind a percent sign in \\verb,
+took a heading inside a definition for a heading, a line in italics at the head of a
+short paragraph for a title, and a heading over the list of references for a section.
+LIMITS_MENDED is MORE_SECTIONS with the tool texts and the parser of that change, and
+nothing else. MORE_SECTIONS stays as well, because runs were made under it
+(results/runs/more-sections/, and the second evaluation).
+
 So every set of conditions that runs were made under keeps its name and its values, and
 a text or a parser that changes gets a new set. Runs made now are held against the
 conditions that name what the code has (`of_the_code`), so a run under earlier conditions
@@ -100,11 +111,21 @@ ASKING_AGAIN: dict[str, Any] = {**REVISED, "prompt_version": "p3-tool"}
 # the papers that are split differently, so these are other conditions.
 MORE_SECTIONS: dict[str, Any] = {**ASKING_AGAIN, "parser": "5"}
 
+# What the code has since the limits that the review found were mended: the same as
+# MORE_SECTIONS, but for the names of the tool texts (where a marker stands, what a search
+# for a category sends) and of the parser.
+LIMITS_MENDED: dict[str, Any] = {
+    **MORE_SECTIONS,
+    "toolset_version": {"staged": "staged-7", "flat": "flat-6"},
+    "parser": "6",
+}
+
 CONDITIONS: dict[str, dict[str, Any]] = {
     "evaluation": EVALUATION,
     "revised": REVISED,
     "asking-again": ASKING_AGAIN,
     "more-sections": MORE_SECTIONS,
+    "limits-mended": LIMITS_MENDED,
 }
 
 # What a record says of its model beside the settings above: which SDK sent the

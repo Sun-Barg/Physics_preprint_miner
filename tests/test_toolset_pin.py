@@ -35,13 +35,13 @@ from hepph_paper_miner.sources.base import ErrorKind, Paper, PaperMeta, Section
 from hepph_paper_miner.sources.fixture import FixtureSource
 
 PINNED = {
-    "staged-6": (
-        "d2885898bcc6851ab75f19054e5ac7c818338937cdb70168f2f7145eb278ff27",
-        "032f7182fd7a8b4936d9076fb49900bad0b6a2b076af9c54716effa5646b16a8",
+    "staged-7": (
+        "e1ee0cf6aa507b9347367a19081b6a965d02535601ec22514801e8bd9c59edc3",
+        "ce3d19e8b3ba52116af5547feffef2fff38d815b4be15e659af37eac67609ab0",
     ),
-    "flat-5": (
-        "1e7e72289ad64e1bbfb5406e969fae34903052dfe40bf6c701a69e2de3d183e9",
-        "286b870a380b4dd8ac83078ad5d35422e0b725ae34e0dbda1cce134e81e0fe93",
+    "flat-6": (
+        "ca69f28519741130a238830175fc4489307365a2262bc3a4464756610892205f",
+        "107297635b2c22d9b4802d323130a73bdbd5fe44b5662ffa25f2d66358b76244",
     ),
 }
 
@@ -49,7 +49,9 @@ LINE = "A line of text that is exactly sixty characters long, here.\n"
 assert len(LINE) == 60
 LONG = (LINE * (SECTION_CHAR_LIMIT // 60 + 40)).strip()
 
-METHODS = "Overview.\n\\subsection{Data}\nData text.\n\\subsection*{Aside}\nAside."
+# The second heading is typed behind the text in front of it, on its line: the whole text
+# breaks that line in front of the heading to put the marker there (flat-6).
+METHODS = "Overview.\n\\subsection{Data}\nData text. \\subsection*{Aside}\nAside."
 PAPER = Paper(
     PaperMeta(
         "2501.00001v2",

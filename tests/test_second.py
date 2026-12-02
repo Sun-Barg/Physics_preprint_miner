@@ -148,7 +148,9 @@ def test_the_interval_is_read_in_the_words_of_the_text():
 
 
 def test_the_records_are_held_against_the_conditions_that_the_text_names():
-    assert CONDITIONS_NAME == of_the_code() == "more-sections"
+    # The code has had other conditions since 2026-12-02 (limits-mended); the runs of the
+    # second evaluation were made under these, and stay held against them.
+    assert CONDITIONS_NAME == "more-sections" != of_the_code()
     assert f"Every run is made under the conditions `{CONDITIONS_NAME}`" in FLAT
 
 
@@ -805,10 +807,12 @@ def test_the_report_is_made_of_records_that_the_commands_wrote(monkeypatch, tmp_
     assert len(read_csv(files["hand_sheet"])) == 9  # ten runs, and silent-3 gave no answer
     grade_sheet(files["hand_sheet"], lambda row: WRONG if row["answer"] == wrong else RIGHT)
     capsys.readouterr()
-    assert second.main(arguments(files), source=sample_source()) == 0
+    # These records are made by the code as it is, so they are held against its conditions.
+    now = ["--conditions", of_the_code()]
+    assert second.main([*arguments(files), *now], source=sample_source()) == 0
     text = capsys.readouterr().out
 
-    assert "Held against the conditions 'more-sections' (conditions.py): no record differs" in text
+    assert f"Held against the conditions '{now[1]}' (conditions.py): no record differs" in text
     assert "Verdicts: 9 by hand and 0 of the judge on 9 answer(s); 1 run(s) without" in text
     table = part(text, "By layout")
     assert cells(table, "runs that count") == ["5", "5"]

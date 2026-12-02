@@ -67,7 +67,7 @@ SERVER_NAME = "hepph-paper-miner"
 # The name also goes up when a tool answers the same call differently although no text
 # has changed, which no test can see: a search that sends other words to arXiv, a
 # marker in the whole text of a paper that stands in another place.
-TOOLSET_VERSION = {"staged": "staged-6", "flat": "flat-5"}
+TOOLSET_VERSION = {"staged": "staged-7", "flat": "flat-6"}
 
 SECTION_CHAR_LIMIT = 20_000  # the most text one read_section call returns
 # The largest paper of the evaluation has 187,527 characters, so every one of them
@@ -376,46 +376,73 @@ def section_marker(section: Section) -> str:
     return f"=== {section.section_id} | {section.title} | {section.chars} chars ==="
 
 
-def full_text(paper: Paper) -> str:
+def full_text(paper: Paper, *, at_heading: bool = True) -> str:
     """The whole paper as one text, with a marker line in front of every section and subsection.
 
     The marker carries the section identifier, which is what a reader needs to say
-    where a fact stands.
+    where a fact stands. `at_heading=False` writes the text as flat-5 and the layouts
+    before it did (marker_places), for what was made with them.
     """
-    blocks = []
-    for index, section in enumerate(paper.sections):
-        if section.level != 1:
-            continue
-        subsections = []
-        for later in paper.sections[index + 1 :]:
-            if later.level == 1:
-                break
-            subsections.append(later)
-        blocks.append(
-            f"{section_marker(section)}\n{_with_subsection_markers(section.text, subsections)}"
-        )
-    return "\n\n".join(blocks)
+    return "\n\n".join(
+        f"{section_marker(section)}\n"
+        + _with_subsection_markers(section.text, subsections, at_heading=at_heading)
+        for section, subsections in top_sections(paper)
+    )
 
 
-def _with_subsection_markers(text: str, subsections: list[Section]) -> str:
-    """Put a marker line in front of each subsection inside the text of its section.
+def top_sections(paper: Paper) -> list[tuple[Section, list[Section]]]:
+    """Every top-level section of a paper, with the subsections that its text holds."""
+    grouped: list[tuple[Section, list[Section]]] = []
+    for section in paper.sections:
+        if section.level == 1:
+            grouped.append((section, []))
+        elif grouped:
+            grouped[-1][1].append(section)
+    return grouped
+
+
+def _with_subsection_markers(
+    text: str, subsections: list[Section], *, at_heading: bool = True
+) -> str:
+    """Put a marker line in front of each subsection inside the text of its section."""
+    pieces, written = [], 0
+    for at, put_in in marker_places(text, subsections, at_heading=at_heading):
+        pieces += [text[written:at], put_in]
+        written = at
+    pieces.append(text[written:])
+    return "".join(pieces)
+
+
+def marker_places(
+    text: str, subsections: list[Section], *, at_heading: bool = True
+) -> list[tuple[int, str]]:
+    """Where the marker of each subsection goes into the text of its section, and what goes in.
 
     The text of a section holds its subsections, their LaTeX headings included. The
     parser says where each heading begins (Section.heading_at), and the marker goes in
-    front of the line with that heading. Text is only ever added: a subsection without
-    such a place (one made by hand) gets no marker, and nothing is dropped or repeated.
+    front of the line with that heading. Where the heading is typed behind other text
+    on its line ("... its last sentence. \\subsection{Next}"), the line is broken in
+    front of the heading, so that this text stays with the section it belongs to. Until
+    flat-6 the marker went in front of such a line all the same (`at_heading=False`), and
+    that text lay behind the marker of the subsection that follows it. Text is only ever
+    added: a subsection without such a place (one made by hand) gets no marker, and
+    nothing is dropped or repeated. The grader works out the places of a passage in the
+    whole text from this (eval/grade.py).
     """
-    pieces, written = [], 0
+    places: list[tuple[int, str]] = []
+    written = 0
     for subsection in subsections:
         if subsection.heading_at is None:
             continue
-        line_start = text.rfind("\n", 0, subsection.heading_at) + 1
-        cut = max(line_start, written)
-        pieces.append(text[written:cut])
-        pieces.append(section_marker(subsection) + "\n")
-        written = cut
-    pieces.append(text[written:])
-    return "".join(pieces)
+        marker = section_marker(subsection) + "\n"
+        line_start = max(text.rfind("\n", 0, subsection.heading_at) + 1, written)
+        if at_heading and text[line_start : subsection.heading_at].strip():
+            places.append((subsection.heading_at, "\n" + marker))
+            written = subsection.heading_at
+        else:
+            places.append((line_start, marker))
+            written = line_start
+    return places
 
 
 # The arguments of search_papers, which both layouts have. They stand at module level
@@ -439,7 +466,10 @@ _Category = Annotated[
     str | None,
     Field(
         pattern=r"^[a-z-]+(\.[A-Za-z-]+)?$",
-        description="An arXiv category, for example 'hep-ph' or 'astro-ph.HE'.",
+        description=(
+            "An arXiv category, for example 'hep-ph' or 'astro-ph.HE'. The name of an "
+            "archive that is divided into categories, such as 'astro-ph', searches them all."
+        ),
     ),
 ]
 _YearFrom = Annotated[

@@ -39,7 +39,7 @@ from pathlib import Path
 from typing import Any
 
 from hepph_paper_miner.eval.questions import Question, QuestionFileError, load_questions
-from hepph_paper_miner.server import full_text, section_marker
+from hepph_paper_miner.server import full_text, marker_places, section_marker, top_sections
 from hepph_paper_miner.sources.arxiv import arxiv_source
 from hepph_paper_miner.sources.base import Paper, PaperSource, SourceError, parse_arxiv_id
 
@@ -135,10 +135,12 @@ class Places:
 
     The flat layout says which characters of the whole text a call returned. That text
     has a marker line in front of every section, and a section stands between its
-    marker and the next marker that is not one of its own subsections.
+    marker and the next marker that is not one of its own subsections. Where the marker
+    of a subsection stands, the layout of the run decides (server.marker_places), so the
+    whole text is written as that layout wrote it (`at_heading`, from markers_at_heading).
     """
 
-    def __init__(self, paper: Paper) -> None:
+    def __init__(self, paper: Paper, *, at_heading: bool = True) -> None:
         self.paper = paper
         self._sections = {section.section_id: section for section in paper.sections}
         self._in_top: dict[str, tuple[str, int]] = {}
@@ -151,7 +153,7 @@ class Places:
                 at = top.text.find(section.text, section.heading_at or 0)
                 if at != -1:
                     self._in_top[section.section_id] = (top.section_id, at)
-        self._whole = full_text(paper)
+        self._whole = full_text(paper, at_heading=at_heading)
         marked: list[tuple[int, int, str]] = []  # level, place of the marker, section id
         cursor = 0
         for section in paper.sections:
@@ -166,18 +168,19 @@ class Places:
         # The whole text is the text of every top-level section with marker lines put in:
         # nothing else is added, and nothing is left out (server.full_text). So a place on
         # the scale of such a section is carried over by where the text of the section
-        # begins in the whole text, and by the marker lines that stand in front of the place.
+        # begins in the whole text, and by what was put in in front of the place, which
+        # server.marker_places says.
         self._begins: dict[str, int] = {}
         self._put_in: dict[str, list[tuple[int, int]]] = {}  # in front of which character, how long
-        top = None
-        for level, at, section_id in marked:
-            length = len(section_marker(self._sections[section_id])) + 1
-            if level == 1:
-                top = section_id
-                self._begins[top], self._put_in[top] = at + length, []
-            elif top is not None:
-                before = sum(size for _, size in self._put_in[top])
-                self._put_in[top].append((at - self._begins[top] - before, length))
+        for section, subsections in top_sections(paper):
+            if section.section_id not in self._in_whole:
+                continue
+            at = self._in_whole[section.section_id][0]
+            self._begins[section.section_id] = at + len(section_marker(section)) + 1
+            self._put_in[section.section_id] = [
+                (place, len(put_in))
+                for place, put_in in marker_places(section.text, subsections, at_heading=at_heading)
+            ]
 
     def read(self, section_id: str, start: int, stop: int) -> tuple[str, int, int]:
         """A stretch of a section, on the scale of its top-level section."""
@@ -204,11 +207,12 @@ class Places:
 
         It is looked for between the marker of its section and the next marker, and it is
         carried over from the scale of its section as well. As a rule the two are one
-        place. They are not where a heading is typed behind other text on its line: a
-        marker is a line of its own and stands in front of that line, so the text in front
-        of the heading lies behind the marker of the section that follows it. And a
-        subsection made by hand can be without a marker. A run that was given the whole
-        text was given such a passage, and until 2026-12-01 it was graded as not given.
+        place. A subsection made by hand can be without a marker, and then only the
+        second finds it. In the whole text of flat-5 and the layouts before it, they are
+        not one place either where a heading is typed behind other text on its line: the
+        marker stood in front of that line, so the text in front of the heading lay behind
+        the marker of the section that followed it. A run that was given the whole text
+        was given such a passage, and until 2026-12-01 it was graded as not given.
         """
         between: list[tuple[int, int]] = []
         if section_id in self._in_whole:
@@ -310,6 +314,17 @@ class AccessGrade:
     turns_after: int | None  # how many more responses the run took from there
 
 
+def markers_at_heading(run: Mapping[str, Any]) -> bool:
+    """Whether the layout of a run puts the marker of a subsection at its heading (flat-6 on).
+
+    flat-1 to flat-5 put it in front of the line that holds the heading. A staged run reads
+    no whole text, and gets the layout of now.
+    """
+    version = str(run.get("toolset_version") or "")
+    layout, _, number = version.rpartition("-")
+    return not (layout == "flat" and number.isdigit() and int(number) < 6)
+
+
 def grade_access(
     record: Record, question: Question, papers: Mapping[str, Paper]
 ) -> tuple[AccessGrade, list[str]]:
@@ -317,10 +332,16 @@ def grade_access(
 
     A passage counts as given once the calls so far have returned every character of
     one of its places, in one piece or in several: a long section comes in pieces, and
-    the cut can fall inside a passage.
+    the cut can fall inside a passage. The whole text is written as the layout of the run
+    wrote it (markers_at_heading).
     """
     problems = []
-    places = {key: Places(papers[key]) for key in question.gold_papers if key in papers}
+    at_heading = markers_at_heading(record.run)
+    places = {
+        key: Places(papers[key], at_heading=at_heading)
+        for key in question.gold_papers
+        if key in papers
+    }
     for missing in sorted(set(question.gold_papers) - set(places)):
         problems.append(f"{missing} was not given: access cannot be told")
     passages = []

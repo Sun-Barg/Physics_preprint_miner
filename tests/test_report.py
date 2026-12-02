@@ -19,6 +19,7 @@ from hepph_paper_miner.agent import __main__ as command
 from hepph_paper_miner.agent import loop, origin
 from hepph_paper_miner.agent.model import ClaudeModel, Reply
 from hepph_paper_miner.eval import report, run, sheet
+from hepph_paper_miner.eval.conditions import of_the_code
 from hepph_paper_miner.eval.grade import Places, Record
 from hepph_paper_miner.eval.report import cost_of, sign_test, text_given
 
@@ -134,7 +135,7 @@ def make_sheet(folder: Path, questions: Path, runs: Path, grade_of) -> tuple[Pat
 
 # The records of these tests are made by the code as it is, so they are held against the
 # conditions that name its texts and its parser, not against those of the evaluation.
-NOW = ["--conditions", "more-sections"]
+NOW = ["--conditions", of_the_code()]
 
 
 def reported(questions: Path, runs: Path, *more: str, capsys) -> str:
@@ -409,8 +410,8 @@ def test_the_report_holds_records_against_the_conditions_of_the_evaluation_unles
     )
     text = capsys.readouterr().out
     assert "Held against the conditions (conditions.py): 24 record(s) differ, first " in text
-    assert "toolset_version is 'staged-6', not 'staged-5'" in text or (
-        "toolset_version is 'flat-5', not 'flat-4'" in text
+    assert "toolset_version is 'staged-7', not 'staged-5'" in text or (
+        "toolset_version is 'flat-6', not 'flat-4'" in text
     )
     text = reported(questions, runs, capsys=capsys)
     assert f"Held against the conditions '{NOW[1]}' (conditions.py): no record differs" in text

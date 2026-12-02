@@ -41,9 +41,6 @@ Known limits. tests/test_against_tex.py shows each of them by running TeX itself
       - a few words that stand under no heading (in front of the first place where
         a section begins, or between \\appendix and the next such place) are taken
         for commands and left out.
-      - a percent sign in \\verb or in a verbatim environment is taken for the start of
-        a comment, and the rest of its line is left out. (In \\url and \\href it is read
-        as what it is.)
 
 Where a section begins without a \\section, the parser goes by what is typed, and TeX
 is not asked. tests/test_latex.py shows these:
@@ -53,21 +50,22 @@ is not asked. tests/test_latex.py shows these:
         prints none (REVTeX with the option prl).
       - titles run into paragraphs are found where they are typed in italics and set
         off by a dash, a colon or a full stop, three or more of them, in text that
-        stands under no heading. A paper that sets them in bold, numbers them by hand
-        or sets them off in another way stays one section, like a paper that has none.
+        stands under no heading. In front of the first \\section of a paper each has to
+        head text enough to stand as a section by itself (_MIN_UNHEADED_CHARS): there a
+        line in italics at the head of a short paragraph (Keywords:, PACS numbers:) is no
+        title, and its text stays with the text in front of it (in front of every title,
+        it is the text before the first section, however short). A paper that sets its
+        titles in bold, numbers them by hand or sets them off in another way stays one
+        section, like a paper that has none.
 
 An outline can also be wrong where no text is lost. tests/test_latex.py shows these too:
 
-      - a heading inside a definition that stands in the body of a paper
-        (\\newcommand{\\mysec}[1]{\\section{#1}}) is taken for a heading, and the paper
-        becomes one section with the title "#1". With the definition in the preamble the
-        paper comes back as one without section headings.
-      - in front of the first \\section of a paper, three or more paragraphs that begin
-        in italics with a colon or a full stop (Keywords:, PACS numbers:) are taken for
-        titles run into paragraphs, and \\paragraph{...} there always is one: each
-        becomes a section of its own.
-      - a heading typed by hand over the list of references (\\section*{References})
-        stays as a section of no characters when the list is removed.
+      - the headings that a paper types through a macro of its own
+        (\\newcommand{\\mysec}[1]{\\section{#1}}, then \\mysec{Results}) are not seen,
+        and the heading inside the definition is not taken for one either: such a paper
+        comes back as one without section headings, wherever the definition stands.
+      - \\paragraph{...} in front of the first \\section of a paper begins a section of
+        its own (a note set in front of the text), as it does in text under no heading.
 """
 
 from __future__ import annotations
@@ -82,7 +80,7 @@ import zlib
 from hepph_paper_miner.sources.base import ErrorKind, Section, SourceError
 
 # Part of every run record. Change it whenever the same source would split differently.
-PARSER_VERSION = "5"
+PARSER_VERSION = "6"
 
 _MAX_UNPACKED_BYTES = 200_000_000
 _MAX_MEMBER_BYTES = 5_000_000
@@ -239,6 +237,11 @@ _BLOCK_COMMENT = re.compile(
 )
 # In these arguments a percent sign is a character of the address, not a comment.
 _VERBATIM_ARGUMENT = re.compile(r"\\(?:url|href|nolinkurl|path)\s*\{[^{}\n]*\}")
+# Nor in what \verb prints, which two equal characters bound on one line: \verb|50%|,
+# \verb+a%b+. The first may be any character but a letter, a space or "*" (\verb*).
+_VERB = re.compile(r"\\verb\*?([^A-Za-z\s*])[^\n]*?\1")
+# Nor in the lines of the environments that print what is typed, up to their \end.
+_VERBATIM_BEGIN = re.compile(r"\\begin\s*\{(verbatim\*?|Verbatim\*?|lstlisting)\}")
 _KEPT_PERCENT = "\ue000"  # stands in for such a percent sign while comments are removed
 # Commands that read another file into the text and that expand_inputs follows:
 # \input{name}, \include{name}, \subfile{name}, \subfileinclude{name}, and TeX's own
@@ -283,6 +286,16 @@ _ACKNOWLEDGEMENTS = re.compile(
 # What stands right in front of a command that is being defined, not used:
 # \def\ack, \renewcommand{\acknowledgments}
 _DEFINITION = re.compile(r"\\(?:def|let|(?:re)?newcommand|providecommand)\s*\*?\s*\{?\s*\Z")
+# What stands right in front of a heading that is the body of a definition, not a heading:
+# \newcommand{\mysec}[1]{\section{#1}}, \def\intro{\section{Introduction}}. The heading is
+# typed where the macro is used, and the parser does not follow macros.
+_OPENS_A_DEFINITION = re.compile(
+    r"\\(?:(?:re)?newcommand|providecommand)\s*\*?\s*(?:\{\s*\\[A-Za-z@]+\s*\}|\\[A-Za-z@]+)\s*"
+    r"(?:\[\d\]\s*)?(?:\[[^\]]*\]\s*)?\{\s*\Z"
+    r"|\\[egx]?def\s*\\[A-Za-z@]+[^{}\n]*\{\s*\Z"
+)
+# A parameter of a macro: a title that holds one is the body of a definition (\section{#1}).
+_PARAMETER = re.compile(r"(?<!\\)#[1-9]")
 # A title that is run into the head of a paragraph, the way letters without section
 # headings divide their text:  \textit{Introduction.}---  \emph{Results:}  {\it Summary}.
 # It is typed in italics, and a mark sets it off from the sentence, last inside the
@@ -317,18 +330,53 @@ _Mark = tuple[int, int, bool, str, int]
 
 
 def strip_comments(text: str) -> str:
-    """Remove what TeX would not typeset: % comments, comment environments, \\iffalse blocks."""
+    """Remove what TeX would not typeset: % comments, comment environments, \\iffalse blocks.
+
+    A percent sign that TeX prints stays: in an address (_VERBATIM_ARGUMENT), in what
+    \\verb prints, and in the lines of a verbatim environment (_VERBATIM_BEGIN).
+    """
     kept = []
-    for line in text.split("\n"):
+    for line in _keep_verbatim(text).split("\n"):
         if line.lstrip().startswith("%"):
             continue  # the whole line is a comment: drop it without leaving a blank line
         if "%" in line:
-            line = _VERBATIM_ARGUMENT.sub(
-                lambda match: match.group(0).replace("%", _KEPT_PERCENT), line
-            )
-            line = _COMMENT.sub(r"\1", line).replace(_KEPT_PERCENT, "%")
+            line = _COMMENT.sub(r"\1", _keep_printed(line))
         kept.append(line)
-    return _BLOCK_COMMENT.sub("", "\n".join(kept))
+    return _BLOCK_COMMENT.sub("", "\n".join(kept)).replace(_KEPT_PERCENT, "%")
+
+
+def _keep_printed(line: str) -> str:
+    """The line with the percent signs of an address and of \\verb marked as kept."""
+
+    def keep(match: re.Match[str]) -> str:
+        return match.group(0).replace("%", _KEPT_PERCENT)
+
+    return _VERB.sub(keep, _VERBATIM_ARGUMENT.sub(keep, line))
+
+
+def _keep_verbatim(text: str) -> str:
+    """The text with every percent sign inside a verbatim environment marked as kept.
+
+    The environment begins at its \\begin, unless that stands in a comment, and ends at
+    its \\end typed as TeX looks for it: TeX reads nothing in between as a command, a
+    line that begins with a percent sign included. Without an \\end it runs to the end
+    of the text.
+    """
+    pieces: list[str] = []
+    done = 0
+    for match in _VERBATIM_BEGIN.finditer(text):
+        if match.start() < done:
+            continue  # typed inside an environment that is marked already
+        line_start = text.rfind("\n", 0, match.start()) + 1
+        if _COMMENT.search(_keep_printed(text[line_start : match.start()])):
+            continue  # the \begin stands in a comment
+        closing = text.find("\\end{" + match.group(1) + "}", match.end())
+        stop = len(text) if closing == -1 else closing
+        pieces.append(text[done : match.end()])
+        pieces.append(text[match.end() : stop].replace("%", _KEPT_PERCENT))
+        done = stop
+    pieces.append(text[done:])
+    return "".join(pieces)
 
 
 def expand_inputs(text: str, files: dict[str, str], depth: int = 0, folder: str = "") -> str:
@@ -493,8 +541,12 @@ def split(files: dict[str, str], main: str) -> tuple[Section, ...]:
     front_end = _front_end(body, first)
 
     # What stands between the title block and the first of these places is under no
-    # heading. It can still be divided, by titles that are run into its paragraphs.
-    marks = _find_run_in_titles(body, front_end, first) + marks
+    # heading. It can still be divided, by titles that are run into its paragraphs. When
+    # that first place is a \section or \subsection typed in the paper, it is the front
+    # of a paper that headings divide, and a title typed by hand there needs text.
+    in_front = bool(marks) and marks[0][1] > 0 and _HEADING.match(body, marks[0][0]) is not None
+    found, passed_over = _find_run_in_titles(body, front_end, first, in_front)
+    marks = found + marks
     # And a list of references ends the section it stands in when text follows it.
     marks = _with_ends_of_lists(marks, body, lists)
     headings = [mark for mark in marks if mark[1] > 0]
@@ -514,7 +566,12 @@ def split(files: dict[str, str], main: str) -> tuple[Section, ...]:
     # What comes before the first \section or \appendix, subsections included.
     first_section = next((mark[0] for mark in marks if mark[1] <= 1), len(body))
     front = _tidy(body[front_end:first_section])
-    if _makes_a_section(front, followed_by=marks[0]):
+    # A title typed by hand that heads too little text to be one stays in the text. In
+    # front of every place where a section begins, that text is kept as the text before
+    # the first section, however short: it was typed as text, not as commands.
+    if _makes_a_section(front, followed_by=marks[0]) or any(
+        at < first_section for at in passed_over
+    ):
         sections.append(Section("0", _BEFORE_FIRST, 1, front))
 
     for index, (position, level, starred, title, text_start) in enumerate(marks):
@@ -526,6 +583,9 @@ def split(files: dict[str, str], main: str) -> tuple[Section, ...]:
                 stop = later_position
                 break
         text = _tidy(body[text_start:stop])
+        # A heading typed over the list of references (\section*{References}) holds nothing
+        # once the list is taken out, and is no section. LaTeX numbers it all the same.
+        only_a_list = not text and any(text_start <= place <= stop for place in lists)
 
         if level == 0:
             # \appendix, or the end of a list of references. Only the first changes how
@@ -541,26 +601,34 @@ def split(files: dict[str, str], main: str) -> tuple[Section, ...]:
             continue
 
         if level == 1:
-            sub_numbered = sub_unnumbered = 0
-            holder_start = text_start
             if starred:
+                if only_a_list:
+                    continue
                 unnumbered += 1
-                parent = f"u{unnumbered}"
+                section_id = f"u{unnumbered}"
             elif in_appendix:
                 lettered += 1
-                parent = chr(ord("A") + lettered - 1) if lettered <= 26 else f"A{lettered}"
+                section_id = chr(ord("A") + lettered - 1) if lettered <= 26 else f"A{lettered}"
             else:
                 numbered += 1
-                parent = str(numbered)
+                section_id = str(numbered)
+            if only_a_list:
+                continue
+            parent, sub_numbered, sub_unnumbered = section_id, 0, 0
+            holder_start = text_start
             sections.append(Section(parent, title, 1, text))
             continue
 
         if starred:
+            if only_a_list:
+                continue
             sub_unnumbered += 1
             section_id = f"{parent}.u{sub_unnumbered}"
         else:
             sub_numbered += 1
             section_id = f"{parent}.{sub_numbered}"
+            if only_a_list:
+                continue
         # Where the heading begins in the text of its section. That text is tidied, so
         # the heading stands after what comes before it, tidied the same way. It is
         # no white space, so no run of line breaks that _tidy shortens is cut in two.
@@ -657,12 +725,18 @@ def _with_ends_of_lists(marks: list[_Mark], body: str, lists: list[int]) -> list
     return marks
 
 
-def _find_run_in_titles(body: str, start: int, stop: int) -> list[_Mark]:
+def _find_run_in_titles(
+    body: str, start: int, stop: int, front: bool
+) -> tuple[list[_Mark], list[int]]:
     """The titles run into the head of a paragraph between two places, as unnumbered sections.
 
     \\paragraph{...} is always one. A title typed by hand is taken for one when a line
     begins with it in italics and a mark sets it off (_ITALICS), and when there are at
-    least _MIN_RUN_IN_TITLES of them: fewer are left alone.
+    least _MIN_RUN_IN_TITLES of them: fewer are left alone. In the front of a paper whose
+    text a \\section divides (`front`), each of them also has to head text enough to
+    stand as a section by itself (_heading_text): there a line in italics is as a rule
+    the head of a short paragraph (Keywords:, PACS numbers:), not of a part of the text.
+    Where such lines were passed over is returned beside the marks.
     """
     marks: list[_Mark] = []
     for match in _PARAGRAPH.finditer(body, start, stop):
@@ -674,19 +748,51 @@ def _find_run_in_titles(body: str, start: int, stop: int) -> list[_Mark]:
     typed: list[_Mark] = []
     position = start
     begins_paragraph = True  # the text begins here, and so does a paragraph
+    read_to = start  # where the text of the last title begins: lines before it are that title
     for line in body[start:stop].splitlines(keepends=True):
         head = position + len(line) - len(line.lstrip())
         position += len(line)
         if not line.strip():
             begins_paragraph = True
             continue
+        if head < read_to:
+            # "\par" on a line of its own, and the title on the next: found once, from the
+            # \par. Until parser 6 it was found on both lines, and the first was a section
+            # of no characters in front of the second.
+            continue
         found = _run_in_title(body, head, stop, begins_paragraph)
         begins_paragraph = False
         if found is not None:
             typed.append(found)
+            read_to = found[4]
+    passed_over: list[int] = []
     if len(typed) >= _MIN_RUN_IN_TITLES:
+        if front:
+            kept = _heading_text(typed, marks, body, stop)
+            passed_over = [mark[0] for mark in typed if mark not in kept]
+            typed = kept
         marks += typed
-    return sorted(marks)
+    return sorted(marks), passed_over
+
+
+def _heading_text(typed: list[_Mark], others: list[_Mark], body: str, stop: int) -> list[_Mark]:
+    """The titles typed by hand that have _MIN_UNHEADED_CHARS of text behind them.
+
+    A title heads a division of the text, and a line in italics at the head of a short
+    paragraph heads none (Keywords: a, b). Its text reaches to the next title or to
+    `stop`. A title with less is no place where a section begins, so its text stays with
+    the text in front of it, and the title in front of it then reaches further: they are
+    weighed from the last to the first.
+    """
+    kept: list[_Mark] = []
+    following = stop
+    for mark in sorted(typed + others, reverse=True):
+        if mark in typed:
+            if len(re.sub(r"\s", "", body[mark[4] : following])) < _MIN_UNHEADED_CHARS:
+                continue
+            kept.append(mark)
+        following = mark[0]
+    return kept
 
 
 def _run_in_title(body: str, head: int, stop: int, begins_paragraph: bool) -> _Mark | None:
@@ -717,14 +823,22 @@ def _run_in_title(body: str, head: int, stop: int, begins_paragraph: bool) -> _M
 
 
 def _find_headings(body: str) -> list[_Mark]:
-    """The marks of \\section, \\subsection and \\appendix. Level 0 marks \\appendix."""
+    """The marks of \\section, \\subsection and \\appendix. Level 0 marks \\appendix.
+
+    Not of one that is typed as the body of a definition (_OPENS_A_DEFINITION, _PARAMETER):
+    that is no place in the paper where a section begins.
+    """
     marks: list[_Mark] = []
     for match in _HEADING.finditer(body):
+        if _OPENS_A_DEFINITION.search(body, max(0, match.start() - 200), match.start()):
+            continue
         if match.group(1) is None:
             marks.append((match.start(), 0, False, _AFTER_APPENDIX, match.end()))
             continue
         close = _closing_brace(body, match.end() - 1)
         title = _LABEL.sub("", body[match.end() : close])
+        if _PARAMETER.search(title):
+            continue
         level = 1 if match.group(1) == "section" else 2
         marks.append(
             (match.start(), level, match.group(2) is not None, " ".join(title.split()), close + 1)

@@ -35,6 +35,7 @@ This repository is written with AI assistance and reviewed by its maintainer.
 - [x] The parser begins a section in three more places, for what that check noted, and no longer loses a letter in front of a second `\maketitle` (parser `5`)
 - [x] Parser `5` held beside parser `4`, as written down before the runs: six questions about papers that the two split differently, the development questions again, and the sample of the survey split again
 - [x] A second evaluation: 42 questions that a model drafted about papers that nobody picked, taken from four archives by the rule of the survey. Its plan and its pre-registration (`eval_data/PREREGISTRATION_2.md`) were committed before any of its papers was fetched, and its questions before any run. The 84 runs were made on 2026-11-28: the staged run was given less tool result text in 39 of the 42 questions, and both layouts have all 42 right, so the questions did not tell the two apart
+- [x] What the maintainer's review of the whole repository found, mended under new names: four cases in which the parser lost text or gave a wrong outline, the place of the marker of a subsection whose heading is typed behind other text, and a search for an archive that is divided into categories (tool texts `staged-7` and `flat-6`, parser `6`)
 
 ## The two tool layouts
 
@@ -179,7 +180,7 @@ uv run pytest
 ```
 
 The default test run sends no requests. GitHub runs it on every push, on Linux and on
-Windows (`.github/workflows/tests.yml`). Eight further tests and one script talk to arXiv,
+Windows (`.github/workflows/tests.yml`). Nine further tests and one script talk to arXiv,
 three seconds apart:
 
 ```
@@ -461,7 +462,7 @@ The new texts have the names `staged-6` and `flat-5`. `conditions.py` keeps the
 conditions of the evaluation as they were (`EVALUATION`) and names beside them what the
 code had then (`REVISED`: the same, but for the tool texts). The records of the
 evaluation stay held against the first, and the runs of 2026-11-20 against the second.
-`eval.run` holds its runs against the conditions that name the code, which are a fourth
+`eval.run` holds its runs against the conditions that name the code, which are a fifth
 set by now (below).
 
 The twenty questions of the evaluation were not run again with the new texts: that
@@ -542,7 +543,7 @@ divides its text by titles that are run into paragraphs, and behind the list of
 references. Afterwards a Claude session read the sources of the survey's papers, which
 the survey had left in the folder of downloads, with scripts that are not in this
 repository, to see what is typed in those places. What it counted is not given here as
-a result. The parser was changed for what it saw, and is `5` now:
+a result. The parser was changed for what it saw, into parser `5`:
 
 - **The acknowledgements of a class.** `\begin{acknowledgments}` and `\acknowledgments`
   (in either spelling, and `\ack`) type no heading, so the acknowledgements were the end
@@ -639,6 +640,73 @@ This is not "parser `5` answers better". The change does what it was made for in
 cases that were chosen for it, and the split of the sample moved as the table says. The
 questions about the five letters were answered right before the change as well.
 
+### Limits that the review found, mended
+
+The maintainer's review of the whole repository on 2026-12-01 (see
+[Who wrote what](#who-wrote-what)) found six things that the code got wrong and that
+could not be mended under the names it had, since what a model reads would change. So
+they were first written down as known limits where the code is, and then the maintainer
+had them mended under new names:
+
+- **A percent sign that TeX prints.** In `\verb` and in a verbatim environment
+  (`verbatim`, `Verbatim`, `lstlisting`) a percent sign is a character. The parser took
+  it for the start of a comment, so the rest of its line was lost, and a line of a
+  listing that begins with one was lost whole. It is kept now, as it was in `\url`.
+- **A heading inside a definition.** `\newcommand{\mysec}[1]{\section{#1}}` in the body
+  of a paper was taken for a heading, and the paper became one section titled `#1`. It is
+  no heading now. The headings that the paper types with the macro are not seen either,
+  since the parser does not follow macros: such a paper is one section without headings,
+  as it was when the definition stood in the preamble.
+- **Lines in italics in front of the first section.** Three paragraphs that begin in
+  italics with a colon (`Keywords:`, `PACS numbers:`) in front of the first `\section`
+  became three sections. There a title typed by hand now has to head text enough to stand
+  as a section by itself (200 characters), and what the short lines head stays the text
+  before the first section. In text under no heading, a letter's, titles are found as
+  before.
+- **A heading over the list of references.** `\section*{References}` typed over the list
+  stayed a section of no characters once the list was taken out. It makes no section now,
+  and the sections behind it keep the numbers that LaTeX prints.
+- **The marker of a subsection typed behind other text.** In the whole text that
+  `read_paper` returns, the marker of a subsection stood in front of the line of its
+  heading. Where the heading is typed behind other text ("... its last sentence.
+  \subsection{Next}"), that sentence lay behind the marker of the subsection that follows
+  it. The line is broken in front of the heading now.
+- **A search for an archive that is divided into categories.** arXiv takes `cat:astro-ph`
+  for a category of its own and found nothing for it (see [The plan](#the-plan) of the
+  survey). A search for such an archive now asks for the archive and for each of its
+  categories as arXiv's taxonomy lists them, and the description of the argument says so.
+
+One more was found while the new parser was held against papers: a title behind `\par`
+on a line of its own was found twice, the first time as a section of no characters. It
+is found once now.
+
+The tool texts have the names `staged-7` and `flat-6`, and the parser `6`.
+`conditions.py` names a fifth set of conditions (`LIMITS_MENDED`: `MORE_SECTIONS` with
+those three names and nothing else), and a record made by this code is held against it.
+The records made before stay held against the sets they were made under. `eval/grade.py`
+writes the whole text of a flat run as its layout wrote it, so a kept record is graded
+against the text that its run was given, and the drafter of the second evaluation reads
+the whole text as it did when it drafted (`drafting/draft.py`).
+
+Before the change was committed, the Claude session that wrote it split every source in
+the maintainer's folder of downloads with both parsers, with scripts that are not in this
+repository: 800 sources. Both parsers split the same 770 of them; 28 of the other 30 have
+no TeX source, and both parsers turn the last two away with the same sentence. Of the
+770, ten are split otherwise: three keep text behind a percent sign of a listing, five
+lose a heading over the list of references, one a heading inside a definition, and in one
+three titles were each found twice. The whole text of one more changes with the marker:
+`2610.20940v2`, a paper of the second evaluation, has two subsections typed behind other
+text. None of the ten is a paper that a question of this repository names, and the flat
+run of a question about `2610.20940v2` is graded against the whole text of its layout, so
+the reports that the tests make again from the papers come out as they were made, the two
+of the second evaluation included (the session ran those two tests on the maintainer's
+computer, with a copy of his folder of downloads).
+
+What is run with the new names, and how it is read, is written down before any of it in
+`results/runs/limits-mended/README.md`: the development questions again, held against
+the runs of 2026-11-25, and the sample of the survey split again. No question was written
+for the change, and no question of either evaluation is asked again.
+
 ## Checking a question file
 
 A question names the sections its answer stands in, and for each a short piece of the
@@ -700,7 +768,7 @@ of one question in a process of its own, started as a run of the evaluation is s
 (`--cache --show-thinking`, the layout and the repetition), and its record is held
 against the conditions as soon as it is written: the ones that name the texts the code
 has, which the command says at its start. The code as it is now has the tool texts
-`staged-6` and `flat-5`, the prompt `p3-tool` and the parser `5`, so runs of the
+`staged-7` and `flat-6`, the prompt `p3-tool` and the parser `6`, so runs of the
 evaluation as it was are made with the code as it was (`70c7384`). The repetition is the outer loop, and
 within it the questions come in the order of the file; which layout of a question runs
 first alternates from question to question and from repetition to repetition.
@@ -1329,9 +1397,11 @@ commit but the first names the model that worked on it in its last line.
   the commits that follow `220f143` (`45a58d6` is the first); their messages say what
   was found. Nothing that was found changes a recorded result. Where a grade rests on a
   criterion that the first pre-registration does not state, its Section 10 now says so.
-  What was left as it is, four cases in which the parser loses text or gives a wrong
-  outline and a search by the bare name of an archive that has subcategories, is
-  written down as a known limit where the code is.
+  What could not be mended under the names the code had, four cases in which the parser
+  lost text or gave a wrong outline, the place of a marker in the whole text and a search
+  by the bare name of an archive that is divided into categories, was first written down
+  as known limits where the code is, and then mended under new names
+  ([Limits that the review found, mended](#limits-that-the-review-found-mended)).
 - **Read first.** Before the loop was written he read the tool runner of the
   `anthropic` SDK. [Why the loop is written by hand](#why-the-loop-is-written-by-hand)
   says where the loop differs from it.

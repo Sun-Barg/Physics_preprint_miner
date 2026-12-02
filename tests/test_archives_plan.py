@@ -26,9 +26,10 @@ from hepph_paper_miner.drafting import assemble, assign, checks, draft, review, 
 from hepph_paper_miner.drafting.papers import draw_places, drawing_of, load_archives_plan
 from hepph_paper_miner.drafting.places import KINDS, LEAST_CHARS
 from hepph_paper_miner.eval import judge, run
-from hepph_paper_miner.eval.conditions import CONDITIONS, of_the_code
+from hepph_paper_miner.eval.conditions import CONDITIONS
 from hepph_paper_miner.eval.paired import NOT_WORSE, adjusted_wald, reading
 from hepph_paper_miner.eval.report import PRICES
+from hepph_paper_miner.eval.second import CONDITIONS_NAME
 from hepph_paper_miner.server import SECTION_CHAR_LIMIT
 from hepph_paper_miner.survey.sample import read_sample
 
@@ -211,8 +212,10 @@ def test_the_models_that_draft_and_sift_are_set_as_the_text_says():
     assert "cache_control" not in settings
 
 
-def test_the_runs_are_made_under_the_conditions_that_the_code_has():
-    name = of_the_code()
+def test_the_runs_are_made_under_the_conditions_that_the_text_names():
+    # The code had these conditions when the runs were made (2026-11-28); it has others
+    # since 2026-12-02 (eval/conditions.py), and the records stay held against these.
+    name = CONDITIONS_NAME
     held = CONDITIONS[name]
     texts, model, limits = held["toolset_version"], held["model"], held["limits"]
     assert f"under the conditions `{name}` of" in FLAT
@@ -228,7 +231,7 @@ def test_the_runs_are_made_under_the_conditions_that_the_code_has():
 
 
 def test_the_prices_are_those_the_report_works_the_cost_out_with():
-    price = PRICES[CONDITIONS[of_the_code()]["model"]["model"]]
+    price = PRICES[CONDITIONS[CONDITIONS_NAME]["model"]["model"]]
     assert (
         f"USD {price['input']:g} of input, {price['cache_write_5m']:.2f} written to the cache, "
         f"{price['cache_read']:.2f} read from it, {price['output']:g} of output"

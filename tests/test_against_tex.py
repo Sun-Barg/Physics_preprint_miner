@@ -393,6 +393,7 @@ CASES = [
         WRONG,
         WRONG,
     ),
+    # --- found in the review of 2026-12-01, mended in parser 6 ----------------------------
     case(
         "a percent sign inside verb",
         {
@@ -401,8 +402,45 @@ CASES = [
             + f"\\section{{One}}\n<A> {FILL}\nIt is \\verb|50%| of them. <B> And so on.\n"
             + END,
         },
-        WRONG,
-        WRONG,
+        SAME,
+        SAME,
+    ),
+    case(
+        "a percent sign in a verbatim environment, and text behind its end",
+        {
+            "main.tex": PRE
+            + BEGIN
+            + f"\\section{{One}}\n<A> {FILL}\n\\begin{{verbatim}}\nx = 50% of it\n"
+            + "% a line of the listing\n\\end{verbatim} <B> and on\n"
+            + END,
+        },
+        SAME,
+        SAME,
+    ),
+    case(
+        "headings typed through a macro defined in the body",
+        {
+            "main.tex": PRE
+            + BEGIN
+            + "\\newcommand{\\mysec}[1]{\\section{#1}}\n"
+            + f"\\mysec{{One}}\n<A> {FILL}\n\\mysec{{Two}}\n<B> {FILL}\n"
+            + END,
+        },
+        SAME,
+        SAME,
+    ),
+    case(
+        "lines in italics in front of the first section",
+        {
+            "main.tex": PRE
+            + BEGIN
+            + "\\textit{Keywords:} <K> a, b\n\n\\textit{PACS numbers:} <P> 95.35.+d\n\n"
+            + "\\textit{Preprint:} <R> X-1\n\n"
+            + f"\\section{{One}}\n<A> {FILL}\n"
+            + END,
+        },
+        SAME,
+        SAME,
     ),
 ]
 

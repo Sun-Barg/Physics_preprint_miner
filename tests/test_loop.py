@@ -151,7 +151,7 @@ async def test_the_record_says_what_was_run_and_what_each_result_was(client, tra
     start, *turns, end = records(trace.public_path)
     assert start["record"] == "run" and start["run_id"] == "run-1" and start["question_id"] == "q1"
     assert start["server"] == "hepph-paper-miner"  # the name the server gave over MCP
-    assert start["toolset_version"] == "staged-6"  # as the server reported it over MCP
+    assert start["toolset_version"] == "staged-7"  # as the server reported it over MCP
     assert start["tools"] == ["search_papers", "get_outline", "read_section"]
     # The name of the loop's own texts, and the way the answer was to be handed in.
     assert (start["prompt_version"], start["answer_channel"]) == ("p1", "format")
@@ -191,7 +191,7 @@ async def test_the_record_says_what_was_run_and_what_each_result_was(client, tra
     assert end["turns"] == 4 and end["tool_calls"] == 3
     assert end["tool_result_chars"] == sum(turn["tools"][0]["result_chars"] for turn in turns[:3])
     assert end["input_tokens"] == 400 and end["output_tokens"] == 40
-    assert end["parser_versions"] == ["5"]  # as the outline's first line named it
+    assert end["parser_versions"] == ["6"]  # as the outline's first line named it
 
 
 @pytest.mark.anyio

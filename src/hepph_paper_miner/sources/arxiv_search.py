@@ -50,6 +50,41 @@ _NOT_SEARCHED = frozenset(
 )
 
 
+# The archives that arXiv divides into categories of their own, and those categories,
+# as its taxonomy lists them (https://arxiv.org/category_taxonomy, read on 2026-12-02).
+# The API takes such a name as a category of its own: a search limited to cat:astro-ph
+# found no paper on 2026-11-23, and the same search limited to cat:astro-ph.GA found
+# papers (README, "The plan" of the survey). So a search for one of these archives asks
+# for each of its categories. The name of the archive itself stays in the request, so
+# that a search finds all that it found before.
+_CATEGORIES_OF = {
+    archive: tuple(f"{archive}.{name}" for name in names.split())
+    for archive, names in {
+        "astro-ph": "CO EP GA HE IM SR",
+        "cond-mat": "dis-nn mes-hall mtrl-sci other quant-gas soft stat-mech str-el supr-con",
+        "nlin": "AO CD CG PS SI",
+        "physics": (
+            "acc-ph ao-ph app-ph atm-clus atom-ph bio-ph chem-ph class-ph comp-ph data-an "
+            "ed-ph flu-dyn gen-ph geo-ph hist-ph ins-det med-ph optics plasm-ph pop-ph "
+            "soc-ph space-ph"
+        ),
+        "cs": (
+            "AI AR CC CE CG CL CR CV CY DB DC DL DM DS ET FL GL GR GT HC IR IT LG LO MA MM "
+            "MS NA NE NI OH OS PF PL RO SC SD SE SI SY"
+        ),
+        "econ": "EM GN TH",
+        "eess": "AS IV SP SY",
+        "math": (
+            "AC AG AP AT CA CO CT CV DG DS FA GM GN GR GT HO IT KT LO MG MP NA NT OA OC PR "
+            "QA RA RT SG SP ST"
+        ),
+        "q-bio": "BM CB GN MN NC OT PE QM SC TO",
+        "q-fin": "CP EC GN MF PM PR RM ST TR",
+        "stat": "AP CO ME ML OT TH",
+    }.items()
+}
+
+
 class FeedError(Exception):
     """The API answered with its error feed, for example for an identifier it cannot read."""
 
@@ -88,12 +123,7 @@ def search_params(query: SearchQuery) -> dict[str, str] | None:
         if author:
             clauses.append(f'au:"{author}"')
     if query.category:
-        # As it is written. arXiv takes the name of an archive that has subcategories
-        # (astro-ph, cond-mat, physics) for a category that holds no paper, so a search
-        # for it finds nothing; "astro-ph.HE" and "hep-ph" are categories. Sending other
-        # words would change what a search returns, and with it the name of the tool
-        # texts (server.TOOLSET_VERSION).
-        clauses.append(f"cat:{query.category}")
+        clauses.append(_category_clause(query.category))
     if not clauses:
         return None
     if query.year_from is not None or query.year_to is not None:
@@ -107,6 +137,19 @@ def search_params(query: SearchQuery) -> dict[str, str] | None:
         "sortBy": "relevance",
         "sortOrder": "descending",
     }
+
+
+def _category_clause(category: str) -> str:
+    """cat:hep-ph as it is written, and for an archive that is divided, the archive and each of
+    its categories: (cat:astro-ph OR cat:astro-ph.CO OR ... OR cat:astro-ph.SR).
+
+    What is sent decides what a search returns, so a change here changes the name of the
+    tool texts (server.TOOLSET_VERSION).
+    """
+    categories = _CATEGORIES_OF.get(category)
+    if categories is None:
+        return f"cat:{category}"
+    return "(" + " OR ".join(f"cat:{name}" for name in (category, *categories)) + ")"
 
 
 def lookup_params(arxiv_id: str) -> dict[str, str]:

@@ -6,9 +6,10 @@ Three things are held together here.
                        them has to be made in two places, by somebody who means it.
     the code           The command, started the way a run of the evaluation is started,
                        has to write a record that names the conditions the code has now
-                       (MORE_SECTIONS: those of the evaluation with the tool texts as they
-                       were changed after it, the prompt that holds the message of the
-                       loop, and the parser that begins a section in more places). That
+                       (LIMITS_MENDED: those of the evaluation with the tool texts as they
+                       were changed after it and again for what the review of 2026-12-01
+                       found, the prompt that holds the message of the loop, and the
+                       parser that begins a section in more places and was mended). That
                        fails when a default of the command, of the loop or of the model
                        moves, and when a text that a model reads or the parser gets a
                        new name.
@@ -34,6 +35,7 @@ from hepph_paper_miner.eval.conditions import (
     ASKING_AGAIN,
     CONDITIONS,
     EVALUATION,
+    LIMITS_MENDED,
     MORE_SECTIONS,
     REVISED,
     differences,
@@ -112,11 +114,31 @@ def test_the_conditions_of_more_sections_are_those_of_asking_again_with_another_
         "parser"
     ]
     assert [earlier["parser"] for earlier in (EVALUATION, REVISED, ASKING_AGAIN)] == ["4"] * 3
+
+
+# The tool texts and the parser as they were mended for what the review of 2026-12-01 found.
+MENDED = {"staged": "staged-7", "flat": "flat-6"}
+
+
+def test_the_conditions_of_limits_mended_are_those_of_more_sections_with_other_texts_and_parser():
+    # flat-6 puts the marker of a subsection in front of its heading where the heading is
+    # typed behind other text on its line, and both layouts send a search for an archive
+    # that is divided as a search for each of its categories (test_search.py). Parser 6
+    # keeps a percent sign that TeX prints, takes no heading inside a definition for one,
+    # holds a title typed by hand in the front of a paper to the text it heads, and makes
+    # no section of a heading that holds nothing but the list of references
+    # (test_latex.py). Runs were made under every set before, so each keeps its values.
+    assert LIMITS_MENDED == {**MORE_SECTIONS, "toolset_version": MENDED, "parser": "6"}
+    assert [name for name in MORE_SECTIONS if MORE_SECTIONS[name] != LIMITS_MENDED[name]] == [
+        "toolset_version",
+        "parser",
+    ]
     assert CONDITIONS == {
         "evaluation": EVALUATION,
         "revised": REVISED,
         "asking-again": ASKING_AGAIN,
         "more-sections": MORE_SECTIONS,
+        "limits-mended": LIMITS_MENDED,
     }
 
 
@@ -125,10 +147,10 @@ def test_the_last_conditions_name_the_texts_and_the_parser_that_the_code_has():
     # parser is held to its name by the paper that is kept here (test_own_paper.py). When
     # a name here differs, something was changed and renamed, and no conditions name the
     # code.
-    assert TOOLSET_VERSION == MORE_SECTIONS["toolset_version"]
-    assert PROMPT_VERSION[MORE_SECTIONS["answer_channel"]] == MORE_SECTIONS["prompt_version"]
-    assert PARSER_VERSION == MORE_SECTIONS["parser"]
-    assert of_the_code() == "more-sections"
+    assert TOOLSET_VERSION == LIMITS_MENDED["toolset_version"]
+    assert PROMPT_VERSION[LIMITS_MENDED["answer_channel"]] == LIMITS_MENDED["prompt_version"]
+    assert PARSER_VERSION == LIMITS_MENDED["parser"]
+    assert of_the_code() == "limits-mended"
 
 
 def test_code_with_texts_that_no_conditions_name_is_code_of_no_conditions(monkeypatch):
@@ -136,44 +158,56 @@ def test_code_with_texts_that_no_conditions_name_is_code_of_no_conditions(monkey
     import hepph_paper_miner.server as server
     import hepph_paper_miner.sources.arxiv_latex as arxiv_latex
 
-    monkeypatch.setattr(server, "TOOLSET_VERSION", {"staged": "staged-7", "flat": "flat-5"})
+    monkeypatch.setattr(server, "TOOLSET_VERSION", {"staged": "staged-8", "flat": "flat-6"})
     assert of_the_code() is None
     # The tool texts of the evaluation with the prompt of now: no run was made so.
     monkeypatch.setattr(server, "TOOLSET_VERSION", dict(EVALUATION["toolset_version"]))
     assert of_the_code() is None
-    # Nor was one made with the texts of now and a parser that no set names.
-    monkeypatch.setattr(server, "TOOLSET_VERSION", dict(MORE_SECTIONS["toolset_version"]))
-    monkeypatch.setattr(arxiv_latex, "PARSER_VERSION", "6")
+    # Nor was one made with the texts of now and a parser that no set names, or the one
+    # before it.
+    monkeypatch.setattr(server, "TOOLSET_VERSION", dict(LIMITS_MENDED["toolset_version"]))
+    monkeypatch.setattr(arxiv_latex, "PARSER_VERSION", "7")
+    assert of_the_code() is None
+    monkeypatch.setattr(arxiv_latex, "PARSER_VERSION", "5")
     assert of_the_code() is None
     # And the code of each earlier set, were it here again, would be named by its own.
+    monkeypatch.setattr(server, "TOOLSET_VERSION", dict(NOW))
+    assert of_the_code() == "more-sections"
     monkeypatch.setattr(arxiv_latex, "PARSER_VERSION", "4")
     assert of_the_code() == "asking-again"
     monkeypatch.setitem(prompt.PROMPT_VERSION, "tool", "p2-tool")
     assert of_the_code() == "revised"
     monkeypatch.setattr(server, "TOOLSET_VERSION", dict(EVALUATION["toolset_version"]))
     assert of_the_code() == "evaluation"
-    # The texts of the evaluation with the parser of now: no run was made so either.
-    monkeypatch.setattr(arxiv_latex, "PARSER_VERSION", "5")
-    assert of_the_code() is None
+    # The texts of the evaluation with a later parser: no run was made so either.
+    for later in ("5", "6"):
+        monkeypatch.setattr(arxiv_latex, "PARSER_VERSION", later)
+        assert of_the_code() is None
 
 
 def test_the_readme_names_the_parser_of_the_code_and_the_parser_of_the_survey():
-    # The README says in four places which parser is meant. Two parsers are in it since
-    # parser 5: the one the code has, and the one that the survey and its check were made
-    # with, whose files stay as they are.
+    # The README says in several places which parser is meant: the one the code has, the
+    # one before it, and the one that the survey and its check were made with, whose files
+    # stay as they are.
     root = Path(__file__).parent.parent
     readme = " ".join((root / "README.md").read_text(encoding="utf-8").split())
-    now = MORE_SECTIONS["parser"]
-    assert f"(parser `{now}`)" in readme  # the line under Status
-    assert f"The parser was changed for what it saw, and is `{now}` now" in readme
+    now, before = LIMITS_MENDED["parser"], MORE_SECTIONS["parser"]
+    assert f"(parser `{before}`)" in readme  # the lines under Status
+    assert f"parser `{now}`)" in readme
+    assert f"The parser was changed for what it saw, into parser `{before}`" in readme
     assert (
-        f"(`MORE_SECTIONS`: `ASKING_AGAIN` with the parser `{now}` and nothing else), and "
+        f"(`MORE_SECTIONS`: `ASKING_AGAIN` with the parser `{before}` and nothing else), and "
         f"every set now names its parser, which is `{ASKING_AGAIN['parser']}` for the three "
         "sets before it" in readme
     )
+    texts = LIMITS_MENDED["toolset_version"]
     assert (
-        f"`staged-6` and `flat-5`, the prompt `{MORE_SECTIONS['prompt_version']}` and the "
-        f"parser `{now}`" in readme
+        f"`{texts['staged']}` and `{texts['flat']}`, the prompt "
+        f"`{LIMITS_MENDED['prompt_version']}` and the parser `{now}`" in readme
+    )
+    assert (
+        "`conditions.py` names a fifth set of conditions (`LIMITS_MENDED`: `MORE_SECTIONS` "
+        "with those three names and nothing else)" in readme
     )
     outcomes = root / "results" / "survey" / "outcomes.jsonl"
     with outcomes.open(encoding="utf-8") as lines:
@@ -185,7 +219,7 @@ def test_the_readme_names_the_parser_of_the_code_and_the_parser_of_the_survey():
     # before, and the README says both.
     again = root / "results" / "survey" / "outcomes-parser5.jsonl"
     with again.open(encoding="utf-8") as lines:
-        assert json.loads(next(lines))["parser_version"] == now
+        assert json.loads(next(lines))["parser_version"] == before
     assert (
         "The sample was split again by the new one, into a file of its own "
         f"(`results/survey/{again.name}`)" in readme
@@ -236,16 +270,21 @@ def test_the_command_started_as_for_the_evaluation_runs_under_the_conditions(
     options = ["--toolset", toolset, "--cache", "--repeat", "1", *more]
     record = started(monkeypatch, tmp_path, *options, replies=[READ[toolset], SUBMIT])
 
-    assert record.end["parser_versions"] == ["5"]  # so the parser was looked at below
-    assert differences(record.run, record.end, MORE_SECTIONS) == []
+    assert record.end["parser_versions"] == ["6"]  # so the parser was looked at below
+    assert differences(record.run, record.end, LIMITS_MENDED) == []
     # Against the earlier conditions it differs in what was changed since, and no more.
-    parser = "a result came from parser '5', not '4'"
-    assert differences(record.run, record.end, ASKING_AGAIN) == [parser]
+    texts = f"toolset_version is {MENDED[toolset]!r}, not {NOW[toolset]!r}"
+    assert differences(record.run, record.end, MORE_SECTIONS) == [
+        texts,
+        "a result came from parser '6', not '5'",
+    ]
+    parser = "a result came from parser '6', not '4'"
+    assert differences(record.run, record.end, ASKING_AGAIN) == [texts, parser]
     prompt = "prompt_version is 'p3-tool', not 'p2-tool'"
-    assert differences(record.run, record.end, REVISED) == [prompt, parser]
+    assert differences(record.run, record.end, REVISED) == [texts, prompt, parser]
     was = EVALUATION["toolset_version"][toolset]
     assert differences(record.run, record.end) == [
-        f"toolset_version is {NOW[toolset]!r}, not {was!r}",
+        f"toolset_version is {MENDED[toolset]!r}, not {was!r}",
         prompt,
         parser,
     ]
@@ -253,7 +292,7 @@ def test_the_command_started_as_for_the_evaluation_runs_under_the_conditions(
 
 def test_the_cache_is_the_one_condition_that_the_command_has_to_be_asked_for(monkeypatch, tmp_path):
     record = started(monkeypatch, tmp_path, replies=[READ["staged"], SUBMIT])
-    assert differences(record.run, record.end, MORE_SECTIONS) == [
+    assert differences(record.run, record.end, LIMITS_MENDED) == [
         "model.cache_control is None, not {'type': 'ephemeral'}"
     ]
 
@@ -288,7 +327,7 @@ def test_a_run_started_with_another_option_says_so_in_its_record(
     monkeypatch, tmp_path, options, last, said
 ):
     record = started(monkeypatch, tmp_path, "--cache", *options, replies=[READ["staged"], last])
-    assert differences(record.run, record.end, MORE_SECTIONS) == said
+    assert differences(record.run, record.end, LIMITS_MENDED) == said
 
 
 # --- holding a record against the conditions ---------------------------------------------

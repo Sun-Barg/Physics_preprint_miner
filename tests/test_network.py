@@ -1,6 +1,6 @@
 """Real requests to arXiv. Not run by default:  uv run pytest -m network
 
-Seven requests, three seconds apart, into a temporary cache. They check what the
+Nine requests, three seconds apart, into a temporary cache. They check what the
 offline tests cannot: that arXiv's answers look the way the hand-written test
 data assumes, and that a real download splits like the copy kept in the repository.
 
@@ -14,7 +14,8 @@ import pytest
 from test_own_paper import EXPECTED
 
 from hepph_paper_miner.http import Fetcher
-from hepph_paper_miner.sources.arxiv import ArxivSource
+from hepph_paper_miner.sources.arxiv import API_URL, ArxivSource
+from hepph_paper_miner.sources.arxiv_search import _category_clause, parse_feed, search_params
 from hepph_paper_miner.sources.base import SearchQuery, parse_arxiv_id
 from hepph_paper_miner.survey.listing import list_piece
 from hepph_paper_miner.survey.plan import Window
@@ -52,6 +53,22 @@ def test_a_title_typed_as_it_stands_finds_its_paper(source):
     )
     found = source.search(SearchQuery(title))
     assert "2610.26648" in [parse_arxiv_id(paper.arxiv_id).base for paper in found.papers]
+
+
+def test_a_search_for_an_archive_that_is_divided_finds_papers_of_its_categories(source, fetcher):
+    # The name of such an archive alone found no paper on 2026-11-23 (the plan of the survey
+    # in the README), and the search sends each of its categories since staged-7 and flat-6.
+    words = SearchQuery('"dark matter" annihilation', category="astro-ph", year_from=2025)
+    found = source.search(words)
+    assert found.total > 0 and found.papers
+    for paper in found.papers:
+        assert paper.primary_category.split(".")[0] == "astro-ph", paper.primary_category
+    # What it found before, the name alone as it was sent until then: nothing, as on
+    # 2026-11-23. Should arXiv come to answer it, this says so.
+    params = search_params(words)
+    sent = params["search_query"].replace(_category_clause("astro-ph"), "cat:astro-ph")
+    before = parse_feed(fetcher.get(API_URL, {**params, "search_query": sent}).body)
+    assert "cat:astro-ph" in sent and before.total == 0
 
 
 def test_real_download_of_the_kept_paper_splits_like_the_kept_copy(source):

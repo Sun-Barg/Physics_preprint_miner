@@ -174,8 +174,20 @@ def test_an_author_filter_loses_its_underscores_too():
     assert 'au:"de Boer"' in search_params(SearchQuery("halo", author="de_Boer"))["search_query"]
 
 
-def test_a_category_is_sent_as_it_is_written_even_when_it_is_the_name_of_an_archive():
-    # A known limit: arXiv finds nothing under the name of an archive that has
-    # subcategories (the plan of the survey in the README; second pre-registration, Section 15).
+def test_the_name_of_an_archive_that_is_divided_asks_for_each_of_its_categories():
+    # arXiv finds nothing under the name alone of an archive that has categories of its own
+    # (the plan of the survey in the README; second pre-registration, Section 15). Until
+    # staged-7 and flat-6 the name was sent as it was written.
     sent = search_params(SearchQuery("dark matter", category="astro-ph"))
-    assert sent["search_query"] == "all:dark AND all:matter AND cat:astro-ph"
+    categories = " OR ".join(
+        f"cat:astro-ph.{name}" for name in ("CO", "EP", "GA", "HE", "IM", "SR")
+    )
+    assert sent["search_query"] == f"all:dark AND all:matter AND (cat:astro-ph OR {categories})"
+    # A category, and an archive that has none of its own, go as they are written.
+    for category in ("astro-ph.HE", "hep-ph", "gr-qc", "physics.ins-det", "made-up"):
+        sent = search_params(SearchQuery("dark matter", category=category))
+        assert sent["search_query"] == f"all:dark AND all:matter AND cat:{category}"
+    # Every archive of the physics group that is divided, as arXiv's taxonomy lists them.
+    for archive, count in (("cond-mat", 9), ("nlin", 5), ("physics", 22)):
+        clause = search_params(SearchQuery("x", category=archive))["search_query"]
+        assert clause.count(f"cat:{archive}.") == count and f"(cat:{archive} OR " in clause

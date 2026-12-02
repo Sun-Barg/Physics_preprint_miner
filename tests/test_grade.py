@@ -29,6 +29,7 @@ from hepph_paper_miner.eval.grade import (
     grade_answer,
     grade_citation,
     grade_search,
+    markers_at_heading,
     numbers_in,
     read_record,
 )
@@ -747,9 +748,11 @@ def test_the_command_says_what_it_cannot_read_and_grades_what_it_can(tmp_path, c
 
 
 def test_a_passage_in_front_of_a_heading_typed_on_its_line_is_found_in_the_whole_text():
-    # "... its last sentence. \subsection{Second}": the marker of 2.2 is a line of its own
-    # and stands in front of that line, so in the whole text the last sentence of 2.1 lies
-    # behind the marker of 2.2. A run that was given the whole text was given the sentence.
+    # "... its last sentence. \subsection{Second}": until flat-6 the marker of 2.2 stood in
+    # front of that line, so in the whole text the last sentence of 2.1 lay behind the
+    # marker of 2.2, and the grader did not find it there. Since flat-6 the line is broken
+    # in front of the heading. Either way a run that was given the whole text was given
+    # the sentence, and the grader finds it by both of its ways, as one place.
     fill = "Text of this part, long enough to count as text and not as commands. " * 12
     latex = (
         "\\documentclass{article}\n\\begin{document}\n"
@@ -761,7 +764,7 @@ def test_a_passage_in_front_of_a_heading_typed_on_its_line_is_found_in_the_whole
     meta = PaperMeta(key, "A heading in the middle of a line", ("A",), 2025, "hep-ph", "Abstract.")
     paper = Paper(meta, parse_source(latex.encode()), PARSER_VERSION)
     text = full_text(paper)
-    assert text.index("=== 2.2 | Second") < text.index("ANCHOR")
+    assert text.index("ANCHOR. \n=== 2.2 | Second") == text.index("ANCHOR")
 
     places = Places(paper)
     ((start, stop),) = places.in_whole("2.1", "ANCHOR")
@@ -787,6 +790,41 @@ def test_a_passage_in_front_of_a_heading_typed_on_its_line_is_found_in_the_whole
     read["first_line"]["stop"] = start
     access, _ = grade_access(record, question((key, "2.1", "ANCHOR")), {key: paper})
     assert access.met is False
+
+
+def test_a_flat_run_is_graded_against_the_whole_text_as_its_layout_wrote_it():
+    # flat-5 put the marker in front of the line of a heading that is typed behind other
+    # text, flat-6 puts it in front of the heading. The places of a passage in the whole
+    # text differ by what was put in: a record is held to the text that its run was given.
+    assert [markers_at_heading({"toolset_version": v}) for v in ("flat-1", "flat-5")] == [
+        False,
+        False,
+    ]
+    assert all(markers_at_heading({"toolset_version": v}) for v in ("flat-6", "staged-6", ""))
+    fill = "Text of this part, long enough to count as text and not as commands. " * 12
+    latex = (
+        "\\documentclass{article}\n\\begin{document}\n"
+        f"\\section{{Methods}}\nIts own text. {fill}\n\\subsection{{First}}\n{fill} First. "
+        f"\\subsection{{Second}}\n{fill}\nThe last words hold ANCHOR.\n\\end{{document}}\n"
+    )
+    key = "2504.00006v1"
+    meta = PaperMeta(key, "Headings in the middle of lines", ("A",), 2025, "hep-ph", "Abstract.")
+    paper = Paper(meta, parse_source(latex.encode()), PARSER_VERSION)
+    before, now = full_text(paper, at_heading=False), full_text(paper)
+    assert len(now) == len(before) + 1  # the line break in front of the heading of 1.2
+    for at_heading, text in ((False, before), (True, now)):
+        ((start, stop),) = Places(paper, at_heading=at_heading).in_whole("1.2", "ANCHOR")
+        assert (start, stop) == (text.index("ANCHOR"), text.index("ANCHOR") + len("ANCHOR"))
+    # A flat-5 run that was given the whole text as it was then, to its last character, was
+    # given the passage. Held to the text of flat-6 it would not have been.
+    for version, met in (("flat-5", True), ("flat-6", False)):
+        read = {"status": "ok", "first_line": {"arxiv_id": key, "start": 0, "stop": len(before)}}
+        run = {"run_id": "r", "question_id": "q1", "toolset_version": version}
+        record = Record(run, ({"turn": 1, "tools": [read]},), {"turns": 2})
+        access, _ = grade_access(
+            record, question((key, "1.2", "The last words hold ANCHOR.")), {key: paper}
+        )
+        assert access.met is met, version
 
 
 def test_a_passage_has_one_place_in_the_whole_text_by_its_marker_and_through_its_section():

@@ -65,9 +65,10 @@ works here follows the rules below.
   until it passes is not a fix.
 - The same file names the conditions of the runs made since (`REVISED`: `EVALUATION` with
   the tool texts as they were changed after the evaluation; `ASKING_AGAIN`: `REVISED` with
-  the prompt that holds the loop's message for a turn that ends without the call) and what
-  the code has now (`MORE_SECTIONS`: `ASKING_AGAIN` with the parser that begins a section
-  in more places). Every set names its parser. When the owner has a text or the parser
+  the prompt that holds the loop's message for a turn that ends without the call;
+  `MORE_SECTIONS`: `ASKING_AGAIN` with the parser that begins a section in more places) and
+  what the code has now (`LIMITS_MENDED`: `MORE_SECTIONS` with the tool texts and the parser
+  that mend what the owner's review of 2026-12-01 found). Every set names its parser. When the owner has a text or the parser
   changed, its new name goes into a new set of conditions there, never into a set that
   runs were made under: every record stays held against the conditions it was made under.
   Runs made before a change are no runs of what comes after, so the development questions
