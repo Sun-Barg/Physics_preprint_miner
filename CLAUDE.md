@@ -80,6 +80,10 @@ works here follows the rules below.
   `tests/test_section_questions.py` holds it to the commit that brought it. Do not change
   a question, an answer, a passage or a note in the two files, or a sentence of the plan.
   What is found later is written below the plan.
+- The plan of the runs with the limits mended, the first part of
+  `results/runs/limits-mended/README.md`, was committed on 2026-12-02 UTC before any of
+  those runs, and is fixed since: `tests/test_limits_mended.py` holds it by its SHA-256.
+  Do not change a sentence of it. What is found later is written below the plan.
 
 ## What runs and gradings left behind
 

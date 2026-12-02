@@ -38,6 +38,7 @@ WRITTEN_ON = {
     "results/archives/README.md",
     "results/runs/asking-again/README.md",
     "results/runs/dev/README.md",
+    "results/runs/limits-mended/README.md",
     "results/runs/more-sections/README.md",
     "results/runs/regress/README.md",
     "results/survey/README.md",
