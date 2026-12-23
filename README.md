@@ -38,6 +38,7 @@ This repository is written with AI assistance and reviewed by its maintainer.
 - [x] What the maintainer's review of the whole repository found, mended under new names: four cases in which the parser lost text or gave a wrong outline, the place of the marker of a subsection whose heading is typed behind other text, and a search for an archive that is divided into categories (tool texts `staged-7` and `flat-6`, parser `6`)
 - [x] The sample of the survey split again by parser `6`, as written down before the run: the lines of four papers differ, each as foreseen. The development questions are to be run again as well, and wait for arXiv's API, which refused the maintainer's computer on 2026-12-02
 - [ ] A survey of the seven archives outside physics, 280 papers drawn as those of the first one were: the first of two steps that look at whether the server works in other fields as well. Nothing in the two steps is judged by hand. The plan of the survey is here (`results/survey-2/README.md`), and none of its papers has been listed yet
+- [ ] A third evaluation, the second of those two steps: ten questions about papers of each of the seven archives, drafted by a model, sifted by programs and the model, and with answers that the rule and the judge grade. Its pre-registration (`eval_data/PREREGISTRATION_3.md`), its plan and its code are here, and nothing of it has been run
 
 ## The two tool layouts
 
@@ -1300,13 +1301,28 @@ read. `results/survey-2/README.md` says how it is run, how each thing is read, w
 parser is expected to get wrong, and what the survey cannot show. **None of the papers
 has been listed yet, so nothing is known of them.**
 
-The second step will ask questions about papers of all seven archives, and gets a
-pre-registration of its own. No person judges anything in the two steps: papers of seven
-fields are more than one person can check. So no outline of this survey is held against
-its paper, and the questions will be sifted and the answers graded by programs and a
-model. The survey has one line, written down before it: the server is said to read the
-papers of an archive when section headings are found in at least 80% of those that have
-a TeX source.
+The second step will ask questions about papers of all seven archives, ten for each. It
+is a third evaluation, with a pre-registration of its own
+(`eval_data/PREREGISTRATION_3.md`). No person judges anything in the two steps: papers of
+seven fields are more than one person can check. So no outline of this survey is held
+against its paper, and the questions will be sifted and the answers graded by programs
+and a model.
+
+- The texts that draft and sift the questions are those of the second evaluation without
+  what they say of physics (`d4` and `s2`, `drafting/neutral.py`).
+- In the place of the review stands one step more: the rule and the judge both have to
+  call an answer from the passage right, and wrong once a program has altered it
+  (`drafting/altered.py`). It takes over a part of the review, not all of it.
+- An answer counts as right only when the rule and the judge both call it right.
+- The server, its parser, the prompt of the runs and the judge stay as they are.
+
+Each step has one line for an archive, written down before it. That of the survey is this:
+the server is said to read the papers of an archive when section headings are found in at
+least 80% of those that have a TeX source. It is said to work in an archive when at least
+80% of the questions about it are answered right as well: 8 of 10. Ten questions tell
+little about one archive, and the pre-registration says how little. Where 90% of all such
+questions would be answered right, 8 of 10 come out right with a probability of 93%; where
+70% would be, it is still 38%.
 
 ## A second evaluation: papers that nobody picked
 
@@ -1406,7 +1422,7 @@ This repository is written with AI assistance and reviewed by its maintainer. Th
 sentence covers a lot, so here is what it stands for.
 
 **Claude sessions wrote the code and the texts.** All the code under `src/`, `tests/`
-and `scripts/` is theirs. So are this README, the READMEs under `results/`, the two
+and `scripts/` is theirs. So are this README, the READMEs under `results/`, the three
 pre-registrations and the commit messages, with what they say the records show. Every
 commit but the first names the model that worked on it in its last line.
 

@@ -173,6 +173,19 @@ def test_it_refuses_before_every_cell_is_done(tmp_path, capsys):
     assert not (tmp_path / "s.csv").exists() and not (tmp_path / "k.csv").exists()
 
 
+def test_a_plan_of_one_layout_has_a_sheet_of_that_layout_alone(tmp_path, capsys):
+    questions, folder = all_runs(tmp_path)
+    paths = ["--sheet", str(tmp_path / "s.csv"), "--key", str(tmp_path / "k.csv")]
+    argv = ["--questions", str(questions), "--runs", str(folder), *paths, "--layouts", "staged"]
+    # A run of the other layout is no run of this plan.
+    assert sheet.main(argv) == 1
+    assert "flat 1 is outside the plan" in capsys.readouterr().err
+    for path in folder.glob("*_flat.jsonl"):
+        path.unlink()
+    assert sheet.main(argv) == 0
+    assert "6 answer(s) on the sheet" in capsys.readouterr().out
+
+
 def test_it_does_not_write_over_a_sheet_or_a_key(tmp_path, capsys):
     questions, folder = all_runs(tmp_path)
     (tmp_path / "k.csv").write_text("graded already")

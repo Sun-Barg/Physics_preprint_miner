@@ -5,6 +5,7 @@ its own, with a model that replies from a script and the papers held in memory. 
 records the runner reads are the records a run writes. No network, no LLM.
 """
 
+import argparse
 import json
 from collections import Counter
 from pathlib import Path
@@ -17,7 +18,17 @@ from hepph_paper_miner.agent import loop, origin
 from hepph_paper_miner.agent.model import ClaudeModel, ModelError, Reply
 from hepph_paper_miner.agent.trace import RUNS_ENV
 from hepph_paper_miner.eval import run
-from hepph_paper_miner.eval.run import Attempt, Cell, Runner, Stop, plan, read_attempt, refusal
+from hepph_paper_miner.eval.run import (
+    LAYOUTS,
+    Attempt,
+    Cell,
+    Runner,
+    Stop,
+    layouts_of,
+    plan,
+    read_attempt,
+    refusal,
+)
 
 SAMPLE = "2501.00001v2"
 BUSY = "2503.00003v1"  # the source answers upstream_busy for it
@@ -134,6 +145,18 @@ def test_the_repetition_is_the_outer_loop_and_the_first_layout_alternates():
     ]  # fmt: skip
     # Every question with every layout and repetition, once.
     assert len(set(cells)) == len(cells) == 3 * 2 * 2
+
+
+def test_the_plan_of_one_layout_is_the_plan_without_the_other():
+    for layout in LAYOUTS:
+        cells = plan(["a", "b", "c"], 2, (layout,))
+        assert cells == [cell for cell in plan(["a", "b", "c"], 2) if cell.toolset == layout]
+    assert layouts_of("staged") == ("staged",)
+    # Which layout comes first is the plan's to say, and not the command line's.
+    assert layouts_of("flat, staged") == layouts_of("staged,flat") == LAYOUTS
+    for bad in ("", "stage", "staged,", "staged,both"):
+        with pytest.raises(argparse.ArgumentTypeError, match="one or both of staged, flat"):
+            layouts_of(bad)
 
 
 # --- running, skipping, running again -----------------------------------------------------
@@ -361,6 +384,19 @@ def test_a_part_keeps_the_order_that_the_whole_file_gives_its_cells(world, monke
     listed = [line.split(" | ")[0] for line in capsys.readouterr().out.splitlines()[1:-1]]
     # ok-b is the second question of the file, so the flat layout runs first in repetition 1.
     assert listed == ["ok-b flat 1", "ok-b staged 1", "ok-b staged 2", "ok-b flat 2"]
+
+
+def test_the_command_runs_one_layout_when_told_to(world, capsys):
+    folder, launch, launched = world
+    questions = file_of(folder, "ok-a", "ok-b")
+    argv = ["--questions", str(questions), "--out", str(folder / "public"), "--repeats", "1"]
+    argv += ["--private", str(folder / "private"), "--layouts", "staged"]
+    assert run.main(argv, launch=launch) == 0
+    assert launched == [Cell("ok-a", "staged", 1), Cell("ok-b", "staged", 1)]
+    assert "2 cell(s): 2 done, 0 to run" in capsys.readouterr().out
+    # Without the option the other layout is still to run.
+    assert run.main([*argv[:-2], "--plan"]) == 0
+    assert "4 cell(s): 2 done, 2 to run" in capsys.readouterr().out
 
 
 def test_the_run_that_counts_for_a_cell_is_its_first_unspoilt_one(tmp_path):

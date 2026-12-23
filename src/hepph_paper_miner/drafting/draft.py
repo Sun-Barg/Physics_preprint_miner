@@ -528,30 +528,30 @@ def jobs_of(places: PlacesFile, papers: Mapping[str, Paper]) -> list[ask.Job]:
     ]
 
 
+def reply_line(place: Placed, reply: Reply) -> dict[str, Any]:
+    """What the record says of the generator's reply about a place."""
+    read = read_draft(reply)
+    found: dict[str, Any] = {
+        "number": place.number,
+        "paper": place.paper,
+        "kind": place.kind,
+        "outcome": read.outcome,
+        "drafts": [each.as_dict() for each in read.drafts],
+        "why_nothing": read.why_nothing,
+        "problem": read.problem,
+        "thinking": ask.thoughts(reply),
+    }
+    if read.left_out:
+        found["left_out"] = read.left_out
+    if read.problem is not None:
+        # What the generator wrote in place of a draft, for the private record.
+        found["text"] = reply.text[:4000]
+    return found
+
+
 def on_reply(places: PlacesFile):
     by_number = {str(place.number): place for place in places.places}
-
-    def line(job: ask.Job, reply: Reply) -> dict[str, Any]:
-        place = by_number[job.id]
-        read = read_draft(reply)
-        found: dict[str, Any] = {
-            "number": place.number,
-            "paper": place.paper,
-            "kind": place.kind,
-            "outcome": read.outcome,
-            "drafts": [each.as_dict() for each in read.drafts],
-            "why_nothing": read.why_nothing,
-            "problem": read.problem,
-            "thinking": ask.thoughts(reply),
-        }
-        if read.left_out:
-            found["left_out"] = read.left_out
-        if read.problem is not None:
-            # What the generator wrote in place of a draft, for the private record.
-            found["text"] = reply.text[:4000]
-        return found
-
-    return line
+    return lambda job, reply: reply_line(by_number[job.id], reply)
 
 
 def totals(lines: Sequence[Mapping[str, Any]]) -> dict[str, Any]:

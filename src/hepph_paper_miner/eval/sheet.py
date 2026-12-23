@@ -38,7 +38,16 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from hepph_paper_miner.eval.questions import Question, QuestionFileError, load_questions
-from hepph_paper_miner.eval.run import REPEATS, Attempt, State, attempts_in, counted, plan
+from hepph_paper_miner.eval.run import (
+    LAYOUTS,
+    REPEATS,
+    Attempt,
+    State,
+    attempts_in,
+    counted,
+    layouts_of,
+    plan,
+)
 from hepph_paper_miner.tables import cell as _cell
 
 SHEET_COLUMNS = (
@@ -212,7 +221,11 @@ def read_grades(sheet: Path, key: Path) -> list[HandGrade]:
 
 
 def counted_attempts(
-    questions: Sequence[Question], folder: Path, digest: str, repeats: int = REPEATS
+    questions: Sequence[Question],
+    folder: Path,
+    digest: str,
+    repeats: int = REPEATS,
+    layouts: Sequence[str] = LAYOUTS,
 ) -> tuple[list[Attempt], State]:
     """The runs that count, refusing a folder that is not the evaluation of this file."""
     attempts = attempts_in(folder)
@@ -224,7 +237,7 @@ def counted_attempts(
                 raise SheetError(f"{attempt.path.name}: a run of another question file")
             if attempt.run.get("question_id") not in ids:
                 raise SheetError(f"{attempt.path.name}: its question is not in the file")
-    state = State(plan([question.id for question in questions], repeats), attempts)
+    state = State(plan([question.id for question in questions], repeats, layouts), attempts)
     outside = sorted(set(attempts) - set(state.cells))
     if outside:
         raise SheetError(f"a run of {outside[0]} is outside the plan of {repeats} repetition(s)")
@@ -247,6 +260,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=REPEATS,
         help="repetitions of the plan (default: %(default)s)",
     )
+    parser.add_argument(
+        "--layouts",
+        type=layouts_of,
+        default=LAYOUTS,
+        help="the tool layouts of the plan, separated by a comma (default: both)",
+    )
     parser.add_argument("--seed", type=int, help="seed of the order within a question (tests)")
     arguments = parser.parse_args(argv)
 
@@ -266,7 +285,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 2
     digest = file_digest(arguments.questions)
     try:
-        attempts, state = counted_attempts(questions, arguments.runs, digest, arguments.repeats)
+        attempts, state = counted_attempts(
+            questions, arguments.runs, digest, arguments.repeats, arguments.layouts
+        )
     except SheetError as error:
         print(f"refused: {error}", file=sys.stderr)
         return 1

@@ -28,4 +28,20 @@ The parts, in the order they are used:
 What comes after the runs is in eval/: hand.py picks the answers that a person grades and
 makes the verdict on each, paired.py holds the interval that the comparison of the two
 layouts is read by, and second.py writes the report.
+
+The third evaluation asks about papers of the seven archives outside physics, and nobody
+reads its drafts (eval_data/PREREGISTRATION_3.md). It is made with places.py, draft.py,
+checks.py, sift.py and ask.py, and with these:
+
+    neutral.py  the texts of draft.py and sift.py without what they say of physics, under
+                names of their own
+    altered.py  a fourth step in the place of the review: the rule and the judge have to
+                call the answer from the passage right, and wrong once a program has altered
+                it; and the command that tries the step on the drafts a person has reviewed
+    fields.py   the plan: through which papers an archive is gone and where it stops, and
+                the place that a paper is given when nobody knows how many there will be
+    walk.py     the command: one paper after another through all steps, until an archive has
+                its questions
+
+Its report is written by eval/third.py.
 """

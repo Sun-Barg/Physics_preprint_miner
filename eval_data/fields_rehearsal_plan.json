@@ -1,0 +1,11 @@
+{
+  "plan": "fields-rehearsal",
+  "about": "The rehearsal of the third evaluation: places 81 to 83 of every archive in the order of the second survey's list, which that evaluation cannot come to. PREREGISTRATION_3.md, Section 8, says what it is for and how it is read.",
+  "papers": {
+    "survey_plan": {"name": "survey-2", "sha256": "26a717ed29d409ffe70c167d0726b7faf5def744638b19e6d373d2c70c085bbc"},
+    "archives": ["cs", "econ", "eess", "math", "q-bio", "q-fin", "stat"],
+    "first": 81,
+    "last": 83
+  },
+  "stop": {"questions": 3, "usd": 1}
+}

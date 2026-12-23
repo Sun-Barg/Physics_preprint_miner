@@ -14,4 +14,5 @@ replay.py       the end of a run sent again with the message of the loop, and wh
 paired.py       the interval of the difference of two rates on the same questions
 hand.py         the second evaluation: which answers a person grades, and the verdict on each
 second.py       the report of the second evaluation: one run for a cell, and three graders
+third.py        the report of the third evaluation: seven archives, and nobody who grades
 """

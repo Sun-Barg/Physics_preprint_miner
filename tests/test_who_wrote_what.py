@@ -125,7 +125,7 @@ def test_the_section_counts_the_questions_of_the_second_evaluation_as_the_files_
 def test_the_section_counts_the_pre_registrations_and_the_code_as_the_files_do():
     said = section()
     registered = sorted(path.name for path in DATA.glob("PREREGISTRATION*.md"))
-    assert registered == ["PREREGISTRATION.md", "PREREGISTRATION_2.md"]
+    assert registered == ["PREREGISTRATION.md", "PREREGISTRATION_2.md", "PREREGISTRATION_3.md"]
     assert f"the {WORDS[len(registered)]} pre-registrations" in said
 
     lines = sum(

@@ -14,7 +14,8 @@ question are minutes apart rather than seconds, and within a repetition the ques
 come in the order of the file. The two layouts of a question run one after the other,
 and which comes first alternates, from question to question and from repetition to
 repetition: neither is always the first to meet an empty folder of downloads or a
-passing failure of arXiv.
+passing failure of arXiv. An evaluation of one layout names it (--layouts), and its runs
+come in the same order without the other's.
 
 A cell (question, layout, repetition) is done when the folder holds a finished record of
 it that the environment did not spoil. A run is spoilt when arXiv or the API failed
@@ -78,13 +79,23 @@ class Cell:
         return f"{self.question_id} {self.toolset} {self.repeat}"
 
 
-def plan(question_ids: Sequence[str], repeats: int = REPEATS) -> list[Cell]:
+def layouts_of(text: str) -> tuple[str, ...]:
+    """The layouts that a command line names, in the order of LAYOUTS (for argparse)."""
+    named = {name.strip() for name in text.split(",")}
+    if not named <= set(LAYOUTS):
+        raise argparse.ArgumentTypeError(f"{text!r}: one or both of {', '.join(LAYOUTS)}")
+    return tuple(layout for layout in LAYOUTS if layout in named)
+
+
+def plan(
+    question_ids: Sequence[str], repeats: int = REPEATS, layouts: Sequence[str] = LAYOUTS
+) -> list[Cell]:
     """Every cell, in the order the runs are made."""
     cells = []
     for repeat in range(1, repeats + 1):
         for index, question_id in enumerate(question_ids):
-            first = (index + repeat - 1) % 2
-            for toolset in (LAYOUTS[first], LAYOUTS[1 - first]):
+            first = (index + repeat - 1) % len(layouts)
+            for toolset in (*layouts[first:], *layouts[:first]):
                 cells.append(Cell(question_id, toolset, repeat))
     return cells
 
@@ -369,7 +380,7 @@ def _in_a_process(argv: list[str]) -> int:
 def main(argv: Sequence[str] | None = None, launch: Launch | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m hepph_paper_miner.eval.run",
-        description="Run every question of a file with both tool layouts, in a fixed order.",
+        description="Run every question of a file with the tool layouts, in a fixed order.",
     )
     parser.add_argument("--questions", type=Path, required=True, help="the question file")
     parser.add_argument("--out", type=Path, required=True, help="folder of the public records")
@@ -378,6 +389,12 @@ def main(argv: Sequence[str] | None = None, launch: Launch | None = None) -> int
     )
     parser.add_argument(
         "--repeats", type=int, default=REPEATS, help="repetitions (default: %(default)s)"
+    )
+    parser.add_argument(
+        "--layouts",
+        type=layouts_of,
+        default=LAYOUTS,
+        help="the tool layouts, separated by a comma (default: both)",
     )
     parser.add_argument("--only", help="question ids to run, separated by commas (default: all)")
     parser.add_argument(
@@ -424,7 +441,7 @@ def main(argv: Sequence[str] | None = None, launch: Launch | None = None) -> int
 
     # A part is taken from the plan of the whole file: its cells keep the order, and the
     # layout that comes first, that the whole evaluation gives them.
-    cells = plan(ids, arguments.repeats)
+    cells = plan(ids, arguments.repeats, arguments.layouts)
     if wanted is not None:
         cells = [cell for cell in cells if cell.question_id in wanted]
     print(f"questions {arguments.questions} | sha256 {digest}")

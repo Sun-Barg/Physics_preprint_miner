@@ -57,7 +57,7 @@ from hepph_paper_miner.eval.agree import AgreeError, judged
 from hepph_paper_miner.eval.grade import RIGHT, Record, grade_answer
 from hepph_paper_miner.eval.judge import JudgeError
 from hepph_paper_miner.eval.questions import Question, QuestionFileError, load_questions
-from hepph_paper_miner.eval.run import Attempt, State
+from hepph_paper_miner.eval.run import LAYOUTS, Attempt, State
 from hepph_paper_miner.eval.sheet import (
     KEY_COLUMNS,
     HandGrade,
@@ -196,7 +196,12 @@ def verdicts_of_the_judge(
 
 
 def read_answers(
-    questions_file: Path, runs: Path, sheet: Path, key: Path, record: Path
+    questions_file: Path,
+    runs: Path,
+    sheet: Path,
+    key: Path,
+    record: Path,
+    layouts: Sequence[str] = LAYOUTS,
 ) -> tuple[list[Answer], list[Attempt], State]:
     """Every answer of the sheet with its two grades, in the order of the sheet; and the
     runs that count with the state of the plan, for the report.
@@ -206,7 +211,8 @@ def read_answers(
     """
     questions = load_questions(questions_file)
     by_id = {question.id: question for question in questions}
-    attempts, state = counted_attempts(questions, runs, file_digest(questions_file), REPEATS)
+    digest = file_digest(questions_file)
+    attempts, state = counted_attempts(questions, runs, digest, REPEATS, layouts)
     waiting = [cell for cell in state.cells if state.to_run(cell)]
     if waiting:
         raise HandError(

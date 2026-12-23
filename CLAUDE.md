@@ -93,8 +93,9 @@ works here follows the rules below.
   records by one digest, and fails when a file under the two folders is in none of its
   lists. Do not mend such a file or run a command over it again, and editing a digest until
   the test passes is not a fix. The texts that are still written on are named there: the
-  READMEs, the Deviations of the two pre-registrations (Section 10 of the first and Section
-  16 of the second; what stands above them is held) and `eval_data/QUESTION_NOTES.md`.
+  READMEs, the Deviations of the three pre-registrations (Section 10 of the first and
+  Section 16 of the other two; what stands above them is held) and
+  `eval_data/QUESTION_NOTES.md`.
 
 ## The survey
 
@@ -228,6 +229,40 @@ works here follows the rules below.
   their titles, which are paper text: the notes stay in `runs_private/` with the sheets
   as they were graded, and the sheets under `results/archives/` are those without their
   notes. A note of a graded sheet is never committed.
+
+## The third evaluation
+
+- It asks about papers of the seven archives outside physics, and is the second of the two
+  steps that the second survey begins. `eval_data/PREREGISTRATION_3.md` says how its
+  questions are made, asked and read, `eval_data/fields_plan.json` which papers it goes
+  through and where an archive stops, and `eval_data/fields_rehearsal_plan.json` which
+  papers the rehearsal takes. The three were committed before any of those papers was
+  listed, and are fixed: `tests/test_kept_files.py` holds the two plans by their SHA-256,
+  and `tests/test_fields_plan.py` Sections 1 to 15 of the pre-registration by theirs. Do
+  not change a sentence of them, and editing a digest until a test passes is not a fix.
+  What turns out otherwise is written under Deviations (Section 16), with its date and
+  reason. One thing is put into Sections 9 and 10 later, by the commit that adds
+  `eval_data/questions_fields.jsonl` and before any run: the SHA-256 of that file, in the
+  place of the words `<SHA-256 of the question file>`.
+- `DRAFTER_VERSION` and `SIFT_VERSION` in `src/hepph_paper_miner/drafting/neutral.py` name
+  the texts that draft and sift these questions, `d4` and `s2`. They are made from `d3` and
+  `s1` by the pairs in that file. Do not change them, the fourth step
+  (`drafting/altered.py`), the rules of `drafting/fields.py` and `drafting/walk.py`, or the
+  lines that `eval/third.py` reads an archive by, unless the owner asks for exactly that.
+  `tests/test_neutral.py` fails when a text changes under an unchanged name.
+- The server, the parser, the prompt of the runs and the judge stay as they are until the
+  last answer of this evaluation has its verdict (`limits-mended`, `j2`).
+- No question is drafted before the outcomes of the second survey are in a commit. The
+  trial of the fourth step and the rehearsal (Section 8 of the pre-registration) come
+  before the evaluation, and nothing is tuned by them. A command that fails there is
+  mended, and the change is listed under Deviations.
+- What `drafting.altered` and `drafting.walk` write to `--out` holds paper text. It goes
+  into `runs_private/fields/` and is never committed. `results/fields/` holds identifiers,
+  kinds, counts and verdicts, and since the runs the sheet of the answers, which shows the
+  questions as the question file has them. No file there holds other text of a paper.
+- An agent does not grade an answer or change a verdict, and it does not leave a question
+  out because it looks poor. An archive that falls short of a line is not asked about
+  again until it passes.
 
 ## Style
 

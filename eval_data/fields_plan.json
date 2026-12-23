@@ -1,0 +1,11 @@
+{
+  "plan": "fields-1",
+  "about": "The papers of the third evaluation: places 1 to 80 of every archive in the order of the second survey's list, and where an archive stops. Written before any of them was listed. PREREGISTRATION_3.md says how their questions are made, asked and read.",
+  "papers": {
+    "survey_plan": {"name": "survey-2", "sha256": "26a717ed29d409ffe70c167d0726b7faf5def744638b19e6d373d2c70c085bbc"},
+    "archives": ["cs", "econ", "eess", "math", "q-bio", "q-fin", "stat"],
+    "first": 1,
+    "last": 80
+  },
+  "stop": {"questions": 10, "usd": 7}
+}

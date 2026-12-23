@@ -28,12 +28,14 @@ from hepph_paper_miner.agent.origin import file_digest
 ROOT = Path(__file__).parent.parent
 
 # The texts under the two folders that are still written on. A README can be mended. A
-# pre-registration gets deviations: what stands above them is held, of the first below and
-# of the second in tests/test_archives_plan.py. A README that begins with a plan gets what
-# came back, and the test of that plan holds the plan. The notes on the questions grow.
+# pre-registration gets deviations: what stands above them is held, of the first below, of
+# the second in tests/test_archives_plan.py and of the third in tests/test_fields_plan.py. A
+# README that begins with a plan gets what came back, and the test of that plan holds the
+# plan. The notes on the questions grow.
 WRITTEN_ON = {
     "eval_data/PREREGISTRATION.md",
     "eval_data/PREREGISTRATION_2.md",
+    "eval_data/PREREGISTRATION_3.md",
     "eval_data/QUESTION_NOTES.md",
     "results/README.md",
     "results/archives/README.md",
@@ -142,6 +144,12 @@ RECORDS = {
 FILES = {
     "eval_data/archives_plan.json": (
         "fdd8388ed4939257bf2d5ace2fd05bbd0874114396a612f0d58dd91655721906"
+    ),
+    "eval_data/fields_plan.json": (
+        "92c2cb6c8c88b3652171f38a9fc47e956074132791892c9fa9684af643ad4b1e"
+    ),
+    "eval_data/fields_rehearsal_plan.json": (
+        "2bd076434389132e309ba897ca818b553df218ce66ce5461e92483a9f0e5394b"
     ),
     "eval_data/judge_controls_dev.csv": (
         "99f5ea75fa545eb3c2626c5956a0ec258c48f13eb020aa057fc85de13b004cdd"
