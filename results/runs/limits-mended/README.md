@@ -112,31 +112,118 @@ graded against it. The search for such an archive is held by a test that asks ar
 Everything above this heading was written before any of it was run, and stands as
 `0f258b2` brought it: `tests/test_limits_mended.py` holds it by its SHA-256.
 
-Of the two things, one has been run. The sample of the survey was split again on
-2026-12-02 (UTC) on the maintainer's computer, by `0f258b2` with no file of the
-repository changed. The development questions have not been run: that day arXiv's API
-refused every request from that computer (below).
+Both things have been run, on the maintainer's computer and with no file of the
+repository changed. The sample of the survey was split again on 2026-12-02 (UTC) by
+`0f258b2`, and the development questions were asked again on 2026-12-23 by `8d5dbfc`. They
+had to wait for arXiv's API in between (below). The server, the parser, the loop with
+its texts, the conditions and the judge are the same files in the two commits. What was
+added to the code in between belongs to the second survey and the third evaluation. It
+also lets the runner and the sheet take one layout alone, which the commands above do
+not ask for. Nothing here is a result of the evaluation.
 
 | here | holds | made (UTC) | code | parser | what was run | how it ended | cost |
 |---|---|---|---|---|---|---|---|
-| `../../survey/outcomes-parser6.jsonl` | a line for each of the 520 papers | 06:09 to 06:10 | `0f258b2` | `6` | the sample of the survey, split again | every paper has an outcome, none is unanswered | none: no model is asked |
+| `dev-after/` | 30 records | 2026-12-23, 15:14 to 15:20 | `8d5dbfc` | `6` | dev-01 to dev-05 with each layout, three times | 30 runs count, all answered | $1.60 |
+| `../../survey/outcomes-parser6.jsonl` | a line for each of the 520 papers | 2026-12-02, 06:09 to 06:10 | `0f258b2` | `6` | the sample of the survey, split again | every paper has an outcome, none is unanswered | none: no model is asked |
 
-## 1. The development questions: not run yet
+| file | what it is |
+|---|---|
+| `dev-sheet.csv`, `dev-key.csv` | the sheet of the 30 answers of `dev-after/` and its key, as `eval.sheet` wrote them. Nobody graded it |
+| `dev-j2.jsonl` | the record of the judge `j2` on that sheet: 90 requests, each of which said `right` ($0.32) |
+| `regress-dev.md` | what `eval.regress --criteria 2` wrote of `dev-after/` held against `../more-sections/dev-after/` |
 
-Before the runs, `uv run pytest -m network` was run on the maintainer's computer. Six of
-its nine tests failed. arXiv's API (`export.arxiv.org/api/query`) answered every one of
-their requests, the searches and the lists alike, with status 403 and a short page in
-HTML, and the same address opened in a browser on that computer was answered so too. A
-download of a paper's source from the same computer (`export.arxiv.org/e-print/`) was
-answered. The three tests that passed read the folder of downloads and ask arXiv
-nothing. The latest answer of the API in that folder was fetched on 2026-11-28 at 12:30
-UTC, so the refusal began after that. Why arXiv refuses that computer is not known.
+The CSV files are kept byte for byte (`.gitattributes`). Neither arXiv nor the API
+spoilt a run, no call came back as an error, and the loop asked for the call in none of
+the thirty. Every record names the conditions of its code (`LIMITS_MENDED` in
+`eval/conditions.py`). Held against those of the runs before (`MORE_SECTIONS`), a record
+differs in the name of its tool texts and in the parser its results name, and in nothing
+else. The cost is worked out from the usage at list prices.
 
-A run of the development questions searches arXiv, and a run in which a tool call ends
-in `upstream_busy` is spoilt (`eval/run.py`). So they are run once the API answers that
-computer again, with the commands above, and what comes back is written below. Until then
-this folder holds no record, and nothing has been seen of the new search for an archive
-that is divided: the test that asks arXiv for it was one of the six.
+## 1. The development questions again: passed
+
+`eval.regress --criteria 2` held the thirty runs of `dev-after/` against the thirty of
+2026-11-25 (`../more-sections/dev-after/`), which `44bca1f` had made with the tool texts
+`staged-6` and `flat-5`, the same prompt and parser `5`. All five criteria of the second
+set hold:
+
+- **1, every run ended with an answer.**
+- **2, the passage was given in every run.**
+- **3, the rule calls no answer wrong.** It calls twelve right and leaves eighteen to a
+  person.
+- **4, no answer left to a person is wrong.** By the judge, since nobody graded the
+  sheet: it called each of the thirty answers right in each of its three requests.
+- **5, in every question the staged runs were given less text than the flat ones.**
+
+As the plan said before the runs, this says nothing of what parser `6`, the new place of
+a marker or the new search for an archive does. What the plan said of the two sides was
+held against the records:
+
+- **What they were given.** 20 calls were made on both sides with the same layout and
+  the same arguments. Five of them asked for an outline or for a whole text of one of
+  the two papers. Each of these came back with the same length on both sides and another
+  SHA-256, and what a record keeps of its first line differs in the parser, `5` or `6`,
+  and in nothing else. The 15 others, 14 reads of a section and one search, came back
+  with the same SHA-256.
+- **The maintainer's paper is split alike.** Its source is kept in this repository. Every
+  read of one of its sections, 37 before and 39 after, is character for character
+  what the code writes now from that source.
+- **No search named a category**, so no run saw the new search for an archive that is
+  divided.
+
+What else the records show, none of which decides anything:
+
+- **One search asked arXiv.** The runs made seven searches. The answers to six of them were
+  on disk, from 2026-11-12 and 2026-11-25, and the one that was sent that day found no paper.
+- **In seven of the ten cells the runs were given as much text as before** (the medians of
+  the three). In two the staged runs were given more: 17,589 characters where they were
+  given 17,167 in dev-03, and 42,382 where they were given 35,177 in dev-05. The flat runs
+  of dev-03 were given less, 56,244 where they were given 198,343. One of them read the
+  whole of the maintainer's paper, where two had before. The other two read its first 3,000
+  characters or none of it, and all three read the whole of the paper that the question is
+  about.
+- **No cell is marked** for its number of responses, which takes a median above every run
+  before. One run alone was above: the third staged run of dev-05 took seven responses,
+  where the three before took five or six.
+- **The cost.** The thirty runs cost $1.60, and the thirty before $1.90.
+
+### Why the runs were made three weeks after the plan
+
+On 2026-12-02 `uv run pytest -m network` was run on the maintainer's computer before the
+runs were to be made. Six of its nine tests failed. arXiv's API
+(`export.arxiv.org/api/query`) answered every one of their requests, the searches and
+the lists alike, with status 403 and a short page in HTML, and the same address opened
+in a browser on that computer was answered so too. A download of a paper's source from
+the same computer (`export.arxiv.org/e-print/`) was answered. The three tests that
+passed read the folder of downloads and ask arXiv nothing. The latest answer of the API
+in that folder was fetched on 2026-11-28 at 12:30 UTC, so the refusal began after that.
+Why arXiv refused that computer is not known.
+
+A run of the development questions searches arXiv, and a run in which a tool call ends in
+`upstream_busy` is spoilt (`eval/run.py`). So the runs waited until the API answered that
+computer again. On 2026-12-23, before the runs, it answered every request of those tests,
+and eight of the nine passed. The ninth searches an archive that is divided. It was
+given papers and failed all the same: it asked that the primary category of each be one
+of astro-ph, and a paper of hep-ph was among them. The answer to `cat:` holds the papers
+that are cross-listed to a category as well. So it was a mistake of the test, which had
+met no answer of arXiv before. The commit that adds these runs mends it: each paper has
+to be listed in one of the categories of the archive. So mended, it passed on that
+computer later the same day.
+
+**Two runs are not counted.** Until these runs were made, this file said that the
+development questions had not been run on 2026-12-02. That was not right. Right behind the
+tests that failed, two runs of dev-01 had been made all the same at 05:46 UTC, one with
+each layout, by `0f258b2` with the same texts and the same parser. Neither searched, and
+both handed in an answer. No record says why the command ended there. As far as the
+maintainer remembers, it had been started unintentionally and was stopped at once. The
+runner does not go on in a folder that holds runs of other code unless it is told to. So
+the maintainer had the two taken out of the folder before the thirty were begun, and all
+thirty were made anew by one commit. The two are kept outside this repository, and no
+count here holds them:
+
+- `20261202T054606Z_dev-01_staged_6051.jsonl` (SHA-256
+  `beebccc040009bd7a7b2c043f73407a68b15ff437da36775c86c2e96399f4586`)
+- `20261202T054616Z_dev-01_flat_d20d.jsonl` (SHA-256
+  `a1816f61784b9362fcf7f7c0eec633d0b6cbb2da3cb1675b8a2e4ce835b61908`)
 
 ## 2. The sample of the survey, split again
 

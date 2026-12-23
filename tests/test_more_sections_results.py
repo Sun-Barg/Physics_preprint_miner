@@ -1159,11 +1159,14 @@ def test_the_pre_registration_lists_the_change_of_the_parser_and_what_was_run_wi
     opening = "\n- **2026-11-25, the parser was changed after the runs, under a new name.**"
     _, found, rest = text.partition(opening)
     entry, _, later = rest.partition("\n- **20")  # as far as the next dated entry
-    # Two entries follow it: what a review found, which tests/test_preregistration.py holds,
-    # and the change that mended it, which tests/test_limits_mended.py holds.
+    # Three entries follow it: what a review found, which tests/test_preregistration.py
+    # holds, the change that mended it, which tests/test_limits_mended.py holds, and what was
+    # run after that change, which tests/test_limits_mended_dev.py holds.
     assert found and later.startswith("26-12-02, found in the maintainer's review")
     _, _, last = later.partition("\n- **20")
     assert last.startswith("26-12-02, the tool texts and the parser were changed after the runs")
+    _, _, last = last.partition("\n- **20")
+    assert last.startswith("26-12-23, the development questions were asked again")
     assert "\n- **20" not in last
     entry = flat(entry)
 

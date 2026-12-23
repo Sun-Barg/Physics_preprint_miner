@@ -68,7 +68,8 @@ works here follows the rules below.
   the prompt that holds the loop's message for a turn that ends without the call;
   `MORE_SECTIONS`: `ASKING_AGAIN` with the parser that begins a section in more places) and
   what the code has now (`LIMITS_MENDED`: `MORE_SECTIONS` with the tool texts and the parser
-  that mend what the owner's review of 2026-12-01 found). Every set names its parser. When the owner has a text or the parser
+  that mend what the owner's review of 2026-12-01 found; the development questions were
+  run under it on 2026-12-23 UTC). Every set names its parser. When the owner has a text or the parser
   changed, its new name goes into a new set of conditions there, never into a set that
   runs were made under: every record stays held against the conditions it was made under.
   Runs made before a change are no runs of what comes after, so the development questions

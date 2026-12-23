@@ -10,6 +10,8 @@ was submitted inside the window that was asked for, and the manual of the API do
 say which version `submittedDate` is about: here the API is asked.
 """
 
+from xml.etree import ElementTree
+
 import pytest
 from test_own_paper import EXPECTED
 
@@ -32,6 +34,15 @@ def fetcher(tmp_path_factory) -> Fetcher:
 @pytest.fixture(scope="module")
 def source(fetcher) -> ArxivSource:
     return ArxivSource(fetcher)
+
+
+def listed_in(answer: bytes) -> list[set[str]]:
+    """For each paper of an answer the categories it is listed in, its primary one among them."""
+    atom = "{http://www.w3.org/2005/Atom}"
+    return [
+        {category.get("term", "") for category in entry.findall(f"{atom}category")}
+        for entry in ElementTree.fromstring(answer).findall(f"{atom}entry")
+    ]
 
 
 def test_search_finds_papers_and_their_identifiers_carry_a_version(source):
@@ -61,11 +72,18 @@ def test_a_search_for_an_archive_that_is_divided_finds_papers_of_its_categories(
     words = SearchQuery('"dark matter" annihilation', category="astro-ph", year_from=2025)
     found = source.search(words)
     assert found.total > 0 and found.papers
-    for paper in found.papers:
-        assert paper.primary_category.split(".")[0] == "astro-ph", paper.primary_category
+    # Each is listed in one of them, and that need not be its primary category: the answer to
+    # `cat:` holds the papers that are cross-listed to a category as well. The first paper of
+    # this search was one of hep-ph on 2026-12-23.
+    params = search_params(words)
+    answer = fetcher.get(API_URL, params)  # what the search was given, not asked for again
+    listed = listed_in(answer.body)
+    assert answer.from_cache and len(listed) == len(found.papers)
+    for paper, categories in zip(found.papers, listed):
+        assert paper.primary_category in categories, paper.arxiv_id
+        assert "astro-ph" in {name.split(".")[0] for name in categories}, paper.arxiv_id
     # What it found before, the name alone as it was sent until then: nothing, as on
     # 2026-11-23. Should arXiv come to answer it, this says so.
-    params = search_params(words)
     sent = params["search_query"].replace(_category_clause("astro-ph"), "cat:astro-ph")
     before = parse_feed(fetcher.get(API_URL, {**params, "search_query": sent}).body)
     assert "cat:astro-ph" in sent and before.total == 0

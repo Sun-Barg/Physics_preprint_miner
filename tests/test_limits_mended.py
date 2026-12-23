@@ -9,7 +9,8 @@ Of the two things the plan names, the sample of the survey was split again on 20
 (UTC), into results/survey/outcomes-parser6.jsonl. These tests hold that file by its
 SHA-256 and against the file of parser 5, apply the reading that the plan fixed, and hold
 what the READMEs and the two pre-registrations say of it. The development questions were
-not run that day: arXiv's API refused the maintainer's computer. No record of them is here.
+asked again on 2026-12-23: tests/test_limits_mended_dev.py holds their records and what is
+said of them.
 
 No network and no LLM. The file holds identifiers, categories and counts, and nothing of
 the text of a paper.
@@ -221,17 +222,17 @@ def test_every_line_came_out_as_the_plan_said_before_the_run():
     assert [sum(pair[n]["subsections"] for pair in split) for n in (0, 1)] == [4_135, 4_135]
 
 
-def test_what_came_back_says_what_the_files_say_and_that_the_development_runs_wait():
+def test_what_came_back_says_of_the_sample_what_the_files_say():
     text = came_back()
     assert (
         f"stands as `{RAN}` brought it: `tests/test_limits_mended.py` holds it by its SHA-256"
         in text
     )
-    assert "Of the two things, one has been run." in text
+    assert f"The sample of the survey was split again on 2026-12-02 (UTC) by `{RAN}`" in text
     assert (
-        "| `../../survey/outcomes-parser6.jsonl` | a line for each of the 520 papers | 06:09 to "
-        f"06:10 | `{RAN}` | `6` | the sample of the survey, split again | every paper has an "
-        "outcome, none is unanswered | none: no model is asked |" in text
+        "| `../../survey/outcomes-parser6.jsonl` | a line for each of the 520 papers | 2026-12-02, "
+        f"06:09 to 06:10 | `{RAN}` | `6` | the sample of the survey, split again | every paper has "
+        "an outcome, none is unanswered | none: no model is asked |" in text
     )
     # The reading of the plan, point by point.
     assert "**Papers that one parser split and the other did not.** None. The same 494" in text
@@ -245,30 +246,21 @@ def test_what_came_back_says_what_the_files_say_and_that_the_development_runs_wa
     assert "Every line came out as the plan said it would" in text
     for arxiv_id in ASKED_AGAIN:
         assert f"`{arxiv_id}`" in text
-    # The development questions: no record, and why.
-    assert "## 1. The development questions: not run yet" in text
+    # Why the development questions had to wait that day.
     assert "Six of its nine tests failed." in text
     assert "with status 403 and a short page in HTML" in text
-    assert "Until then this folder holds no record" in text
-    here = PLAN.parent
-    assert sorted(path.name for path in here.iterdir()) == ["README.md"]
 
 
 def test_the_readmes_and_the_rules_say_what_came_back():
     readme = flat(ROOT / "README.md")
     assert (
         "- [x] The sample of the survey split again by parser `6`, as written down before the "
-        "run: the lines of four papers differ, each as foreseen. The development questions are "
-        "to be run again as well, and wait for arXiv's API, which refused the maintainer's "
-        "computer on 2026-12-02" in readme
+        "run: the lines of four papers differ, each as foreseen." in readme
     )
     assert (
         "The sample of the survey was split again on 2026-12-02, and every line came out as "
         "written down before: the same 494 of the 520 papers were split" in readme
     )
-    assert "Until then no run has been made with the tool texts `staged-7` and `flat-6`" in readme
-    texts = LIMITS_MENDED["toolset_version"]
-    assert (texts["staged"], texts["flat"], LIMITS_MENDED["parser"]) == ("staged-7", "flat-6", "6")
 
     survey = flat(ROOT / "results" / "survey" / "README.md")
     assert (
@@ -301,9 +293,11 @@ def test_the_first_pre_registration_lists_the_change_and_what_was_run_with_it():
     opening = (
         "\n- **2026-12-02, the tool texts and the parser were changed after the runs, under new"
     )
-    _, found, entry = text.partition(opening)
-    # It is the last dated entry of Section 10, the last section.
-    assert found and "\n- **20" not in entry and "\n## " not in entry
+    _, found, rest = text.partition(opening)
+    entry, _, later = rest.partition("\n- **20")  # as far as the next dated entry
+    # One entry follows it: the runs that it leaves for later, which
+    # tests/test_limits_mended_dev.py holds.
+    assert found and later.startswith("26-12-23, the development questions were asked again")
     entry = " ".join(entry.split())
     assert "the records of the evaluation stay held against the conditions of Section 2" in entry
     assert "Commit `4001868` mends six things" in entry

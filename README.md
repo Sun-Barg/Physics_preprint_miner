@@ -36,7 +36,7 @@ This repository is written with AI assistance and reviewed by its maintainer.
 - [x] Parser `5` held beside parser `4`, as written down before the runs: six questions about papers that the two split differently, the development questions again, and the sample of the survey split again
 - [x] A second evaluation: 42 questions that a model drafted about papers that nobody picked, taken from four archives by the rule of the survey. Its plan and its pre-registration (`eval_data/PREREGISTRATION_2.md`) were committed before any of its papers was fetched, and its questions before any run. The 84 runs were made on 2026-11-28: the staged run was given less tool result text in 39 of the 42 questions, and both layouts have all 42 right, so the questions did not tell the two apart
 - [x] What the maintainer's review of the whole repository found, mended under new names: four cases in which the parser lost text or gave a wrong outline, the place of the marker of a subsection whose heading is typed behind other text, and a search for an archive that is divided into categories (tool texts `staged-7` and `flat-6`, parser `6`)
-- [x] The sample of the survey split again by parser `6`, as written down before the run: the lines of four papers differ, each as foreseen. The development questions are to be run again as well, and wait for arXiv's API, which refused the maintainer's computer on 2026-12-02
+- [x] The sample of the survey split again by parser `6`, as written down before the run: the lines of four papers differ, each as foreseen. The development questions asked again on 2026-12-23 and held against the runs of 2026-11-25: all five criteria held
 - [ ] A survey of the seven archives outside physics, 280 papers drawn as those of the first one were: the first of two steps that look at whether the server works in other fields as well. Nothing in the two steps is judged by hand. The plan of the survey is here (`results/survey-2/README.md`), and none of its papers has been listed yet
 - [ ] A third evaluation, the second of those two steps: ten questions about papers of each of the seven archives, drafted by a model, sifted by programs and the model, and with answers that the rule and the judge grade. Its pre-registration (`eval_data/PREREGISTRATION_3.md`), its plan and its code are here, and nothing of it has been run
 
@@ -712,12 +712,14 @@ for the change, and no question of either evaluation is asked again.
 
 The sample of the survey was split again on 2026-12-02, and every line came out as
 written down before: the same 494 of the 520 papers were split, the lines of the four
-papers that the plan names differ by the counts it gives, and no other line differs. The
-development questions have not been run. That day arXiv's API answered every request
-from the maintainer's computer with status 403, in a browser as well, while the
-downloads of sources were answered, and they are run once it answers again. Until then
-no run has been made with the tool texts `staged-7` and `flat-6`, and the new search for
-an archive that is divided has not been seen to find papers.
+papers that the plan names differ by the counts it gives, and no other line differs. That
+day arXiv's API answered every request from the maintainer's computer with status 403,
+and the development questions had to wait. They were asked again on 2026-12-23, when it
+answered: thirty runs, held against the thirty of 2026-11-25 by
+`eval.regress --criteria 2`. **All five criteria held.** That says nothing of what was
+mended: the two papers that these questions read are split alike by both parsers, and no
+run searched for an archive that is divided. That such a search finds papers is seen by a
+test that asks arXiv (`tests/test_network.py`), not by a run.
 
 ## Checking a question file
 

@@ -386,3 +386,14 @@ reads the records, the sheet and the key.
   as the plan had said. The development questions were not run that day: arXiv's API
   refused every request from the maintainer's computer. They are run when it answers
   again, and what comes back is written in that folder.
+- **2026-12-23, the development questions were asked again with those texts.** Nothing
+  above changes: no count of `results/report.md` moves, and no question of the
+  evaluation was asked. arXiv's API answered the maintainer's computer again, and the
+  thirty runs were made by `8d5dbfc`, under the conditions `limits-mended`. Held against
+  the thirty of 2026-11-25, they passed by the five criteria of the second set. That says
+  nothing of what was mended: the papers they read are split alike by both parsers, and
+  no run searched for an archive that is divided.
+- It is said above that the development questions were not run on 2026-12-02. That was
+  not right. Two runs of dev-01 had been made that day all the same, one with each
+  layout. They are not counted: all thirty were made anew
+  (`results/runs/limits-mended/README.md`).

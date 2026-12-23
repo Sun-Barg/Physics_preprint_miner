@@ -98,6 +98,14 @@ RECORDS = {
         120,
         "0114353fee21848760fd8fe12989417f58b77153d36bd043530c44f241af17d4",
     ),
+    "results/runs/limits-mended": (
+        1,
+        "734395725bd540c7ef153d7703a66a133f1fabe3efa3f98bb368dcf8f87fb067",
+    ),
+    "results/runs/limits-mended/dev-after": (
+        30,
+        "e5e92306ea02a90df92a52bbcd994574d71b1533f246861fc42a1bf8b2b35b98",
+    ),
     "results/runs/more-sections": (
         3,
         "46dd7977f75f18729f42c346a0055288d7fa34ed08154a412aff0268601d01c7",
@@ -275,6 +283,15 @@ FILES = {
     ),
     "results/runs/asking-again/replay-dev-02-sheet.csv": (
         "ecf54a3f0fe692033718a2e6ac4cb89c9aff0cbe36f6330d0a0f03cabf58c8ca"
+    ),
+    "results/runs/limits-mended/dev-key.csv": (
+        "607ffda152679e2534a43bdb19f005dc340e1622e8c5247b2772d4dbf14b76f3"
+    ),
+    "results/runs/limits-mended/dev-sheet.csv": (
+        "1280d16e8f645cb0977f821805060f1e00c42ec5ac5c391d7e7f7aaae0bcd0b7"
+    ),
+    "results/runs/limits-mended/regress-dev.md": (
+        "9956f61a3a45e65a14464dcdcdffa3e0cc929f23a23e292b6b03d2fb7c346ce8"
     ),
     "results/runs/more-sections/dev-key.csv": (
         "4c1dfe50766051fe56cd6c805ec4ca1352185f852858760bc86c366bfa1f6344"

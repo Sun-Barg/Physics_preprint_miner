@@ -78,5 +78,8 @@ in the first five folders, `p2-tool` in `diag-3-tool/` and `p2-text` in `diag-3-
 - The runs made after the parser began a section in more places (2026-11-25, parser
   `5`) are in `../more-sections/`, with a README of their own. They are held against
   the runs of `../asking-again/dev-after/`.
+- The runs made after what the review of 2026-12-01 found was mended (2026-12-23, tool
+  texts `staged-7` and `flat-6`, parser `6`) are in `../limits-mended/`, with a README of
+  their own. They are held against the runs of `../more-sections/dev-after/`.
 - A file is named after its run: `<UTC time>_<question id>_<layout>_<four random
   characters>.jsonl`.
