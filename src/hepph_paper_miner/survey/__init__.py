@@ -4,7 +4,8 @@ The evaluation asks its questions of papers that one person had read, all from o
 of physics. That says nothing about the papers the reading tools turn away. The survey
 counts them: it draws papers from every archive of arXiv's physics group, hands each to
 the source the tools use, and writes down whether it came back split into sections, and
-if not, why not. It asks no model anything.
+if not, why not. It asks no model anything. A second plan does the same with the archives
+outside that group (eval_data/survey_plan_2.json).
 
 plan.py      the plan: which papers are the population, how many are drawn, with which seed
 listing.py   the list the sample is drawn from, asked of arXiv piece by piece and checked

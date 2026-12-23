@@ -290,6 +290,24 @@ def test_files_that_cannot_be_read_end_the_command(tmp_path, capsys):
     assert "cannot read what the sheet is made from: outcomes.jsonl" in capsys.readouterr().err
 
 
+def test_a_plan_without_the_check_by_hand_has_no_sheet(tmp_path, capsys):
+    survey = Survey(tmp_path)
+    assert survey.write() == 0
+    survey.fill({})
+    survey.plan.write_text(json.dumps(a_plan(outline_check=...)), encoding="utf-8")
+    capsys.readouterr()
+
+    # Neither written nor read back, whatever else lies there.
+    assert survey.collect() == 2
+    said = capsys.readouterr().err
+    assert "plan.json has no outline_check" in said and "there is no sheet" in said
+    assert not survey.checks.exists()
+    survey.sheet.unlink()
+    assert survey.write() == 2
+    assert "plan.json has no outline_check" in capsys.readouterr().err
+    assert not survey.sheet.exists()
+
+
 # --- reading the sheet back --------------------------------------------------------------------
 
 

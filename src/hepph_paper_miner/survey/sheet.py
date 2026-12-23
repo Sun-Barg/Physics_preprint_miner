@@ -283,6 +283,13 @@ def main(
     except (OSError, PlanError, RecordError) as error:
         print(f"cannot read what the sheet is made from: {error}", file=sys.stderr)
         return 2
+    if plan.outline_per_archive is None:
+        print(
+            f"{arguments.plan.name} has no outline_check: under this plan no outline is held "
+            "against its paper, so there is no sheet",
+            file=sys.stderr,
+        )
+        return 2
     writing = arguments.checks is None
     target = arguments.sheet if writing else arguments.checks
     if target.exists():

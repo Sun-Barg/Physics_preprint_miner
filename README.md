@@ -37,6 +37,7 @@ This repository is written with AI assistance and reviewed by its maintainer.
 - [x] A second evaluation: 42 questions that a model drafted about papers that nobody picked, taken from four archives by the rule of the survey. Its plan and its pre-registration (`eval_data/PREREGISTRATION_2.md`) were committed before any of its papers was fetched, and its questions before any run. The 84 runs were made on 2026-11-28: the staged run was given less tool result text in 39 of the 42 questions, and both layouts have all 42 right, so the questions did not tell the two apart
 - [x] What the maintainer's review of the whole repository found, mended under new names: four cases in which the parser lost text or gave a wrong outline, the place of the marker of a subsection whose heading is typed behind other text, and a search for an archive that is divided into categories (tool texts `staged-7` and `flat-6`, parser `6`)
 - [x] The sample of the survey split again by parser `6`, as written down before the run: the lines of four papers differ, each as foreseen. The development questions are to be run again as well, and wait for arXiv's API, which refused the maintainer's computer on 2026-12-02
+- [ ] A survey of the seven archives outside physics, 280 papers drawn as those of the first one were: the first of two steps that look at whether the server works in other fields as well. Nothing in the two steps is judged by hand. The plan of the survey is here (`results/survey-2/README.md`), and none of its papers has been listed yet
 
 ## The two tool layouts
 
@@ -1020,7 +1021,9 @@ the API does not say which version `submittedDate` is about, and the plan takes 
 be the first.
 
 `--only hep-lat,nucl-ex` is for a first try: it asks for these categories, says what
-came back, under which primary categories and after how long, and writes nothing.
+came back, under which primary categories and after how long, and writes nothing. The name
+of an archive stands for all its categories. What arXiv answered stays on disk, so a long
+list can also be asked for in parts, on several days, and `--refresh` asks for a part again.
 `--page-size` sets how many papers one request asks for (1,000 unless told otherwise,
 2,000 at the most).
 
@@ -1286,6 +1289,25 @@ months of 2026. And 40 papers of an archive leave a share uncertain by about 15
 percentage points either way where it is widest (the 95% interval of a share near one
 half).
 
+### The archives outside physics: planned, and not run
+
+The server was built on papers of physics. Whether it works in other fields as well is
+looked at in two steps. The first is a second survey, of the seven archives outside the
+physics group: cs, econ, eess, math, q-bio, q-fin and stat, 98 categories in all. The
+three months and the 40 papers of every archive are those of the first survey, so 280
+papers. `eval_data/survey_plan_2.json` holds the plan in the form that the commands
+read. `results/survey-2/README.md` says how it is run, how each thing is read, what the
+parser is expected to get wrong, and what the survey cannot show. **None of the papers
+has been listed yet, so nothing is known of them.**
+
+The second step will ask questions about papers of all seven archives, and gets a
+pre-registration of its own. No person judges anything in the two steps: papers of seven
+fields are more than one person can check. So no outline of this survey is held against
+its paper, and the questions will be sifted and the answers graded by programs and a
+model. The survey has one line, written down before it: the server is said to read the
+papers of an archive when section headings are found in at least 80% of those that have
+a TeX source.
+
 ## A second evaluation: papers that nobody picked
 
 The evaluation above asked about thirteen papers that the maintainer had read, and the
@@ -1463,11 +1485,12 @@ by which the grader finds the passage: the seven question files under `eval_data
 91 such anchors (80 different ones, 4,284 characters in all, none longer than 108).
 Nine questions of the second evaluation and of its rehearsal name their paper by its
 title. And the sheets under `results/` show the answers as the runs gave them, so an
-answer that quotes its paper stands there with what it quotes. The files of the survey
-under `results/survey/` hold identifiers, categories, dates, counts, the sentences of
-the parser and the notes of the check of the outlines, and no title, abstract or text
-of a paper. The notes that were written when answers of the second evaluation were
-graded name sections of the papers by their titles, and are kept out.
+answer that quotes its paper stands there with what it quotes. The files of the two
+surveys under `results/survey/` and `results/survey-2/` hold identifiers, categories,
+dates, counts, the sentences of the parser and the notes of the check of the outlines,
+and no title, abstract or text of a paper. The notes that were written when answers of
+the second evaluation were graded name sections of the papers by their titles, and are
+kept out.
 
 The folder has no expiry. An answer of arXiv that could be used is kept for good, and
 the same request is not sent again. That holds for a search too: a search that listed

@@ -307,6 +307,7 @@ def test_a_plan_that_is_not_in_order_ends_the_command_before_any_request(tmp_pat
         (["--page-size", "2001"], "--page-size: from 1 to 2000"),
         (["--only", "hep-ex"], "--only: no category hep-ex in the plan"),
         (["--only", " , "], "--only: name a category"),
+        (["--refresh"], "--refresh: say with --only which categories to ask for again"),
     ],
 )
 def test_arguments_that_cannot_be_used_end_the_command_before_any_request(
@@ -356,6 +357,136 @@ def test_a_first_try_asks_for_some_categories_and_writes_nothing(tmp_path, capsy
     )
     assert "a first try with hep-ph, astro-ph.CO: 9 paper(s)" in printed
     assert "Nothing was drawn and nothing was written." in printed
+
+
+def asked(arxiv: ListingArxiv) -> list[str]:
+    """The categories arXiv was asked for, each once, in their order."""
+    return list(dict.fromkeys(url.params["search_query"].split()[0] for url in arxiv.requests))
+
+
+def test_the_name_of_an_archive_stands_for_its_categories(tmp_path):
+    arxiv = ListingArxiv(MANY)
+    assert run(tmp_path, arxiv=arxiv, extra=["--only", "astro-ph"])[0] == 0
+    assert asked(arxiv) == ["cat:astro-ph.GA", "cat:astro-ph.CO"]
+
+
+def test_a_list_asked_for_in_parts_is_the_list_and_what_is_on_disk_is_not_asked_again(tmp_path):
+    arxiv = ListingArxiv(MANY)
+    assert run(tmp_path, arxiv=arxiv, extra=["--only", "hep-ph"])[0] == 0
+    assert run(tmp_path, arxiv=arxiv, extra=["--only", "astro-ph.GA"])[0] == 0
+    assert asked(arxiv) == ["cat:hep-ph", "cat:astro-ph.GA"]
+    arxiv.requests.clear()
+
+    code, _, drawn = run(tmp_path, arxiv=arxiv)
+
+    assert code == 0
+    # astro-ph.GA had nothing in August, and "nothing" is never kept on disk.
+    assert {url.params["search_query"].split(" TO ")[0] for url in arxiv.requests} == {
+        "cat:astro-ph.GA AND submittedDate:[202608010000",
+        "cat:astro-ph.CO AND submittedDate:[202608010000",
+        "cat:astro-ph.CO AND submittedDate:[202609010000",
+    }
+    whole = run(tmp_path / "at-once")[2]
+    assert read_sample(drawn).papers == read_sample(whole).papers
+
+
+def test_a_paper_that_changed_its_primary_category_between_two_days_is_asked_for_again(
+    tmp_path, capsys
+):
+    arxiv = ListingArxiv(MANY)
+    assert run(tmp_path, arxiv=arxiv, extra=["--only", "hep-ph"])[0] == 0
+    # The next day the first paper of hep-ph has astro-ph.CO as its primary category.
+    moved = ("2608.00001v1", "astro-ph.CO", MANY[0][2], ("hep-ph",))
+    assert MANY[0][:2] == ("2608.00001v1", "hep-ph")
+    arxiv.papers[0] = moved
+
+    code, population, drawn = run(tmp_path, arxiv=arxiv)
+    assert code == 1 and not population.exists() and not drawn.exists()
+    said = capsys.readouterr().err
+    assert "2608.00001 is a paper of hep-ph 202608010000-202608312359 and of astro-ph.CO" in said
+    assert "One of the two is out of date: ask for both again with --only and --refresh" in said
+    # The old answer is on disk: run again, the command says the same.
+    assert run(tmp_path, arxiv=arxiv)[0] == 1
+
+    arxiv.requests.clear()
+    again = ["--only", "hep-ph,astro-ph.CO", "--refresh"]
+    assert run(tmp_path, arxiv=arxiv, extra=again)[0] == 0
+    assert asked(arxiv) == ["cat:hep-ph", "cat:astro-ph.CO"]
+    code, population, _ = run(tmp_path, arxiv=arxiv)
+    assert code == 0
+    listed = {line["id"]: line["primary"] for line in lines_of(population) if "id" in line}
+    assert listed["2608.00001v1"] == "astro-ph.CO"
+
+
+NOT_KEPT = "papers of these archives that could not be kept: "
+
+
+def test_the_command_names_the_categories_that_the_plan_leaves_out(tmp_path, capsys):
+    # A paper of hep-th is in MANY already: of an archive that the plan is not about.
+    assert run(tmp_path / "whole")[0] == 0
+    assert f"{NOT_KEPT}none\n" in capsys.readouterr().out
+
+    more = [
+        # Listed under two categories of the plan, and one paper all the same.
+        paper(31, "astro-ph.HE", "2026-08-09T10:00:00Z", "hep-ph", "astro-ph.CO"),
+        paper(32, "astro-ph.HE", "2026-09-09T10:00:00Z", "astro-ph.GA"),
+        paper(33, "astro-ph", "2026-09-10T10:00:00Z", "astro-ph.GA"),
+    ]
+    code, population, _ = run(tmp_path / "left-out", arxiv=ListingArxiv([*MANY, *more]))
+    assert code == 0
+    assert (
+        f"{NOT_KEPT}3\n"
+        "  2 with the primary category astro-ph.HE, which the plan does not name\n"
+        "  1 with the primary category astro-ph, which the plan does not name\n"
+    ) in capsys.readouterr().out
+    # They are named and not taken in: the population is what the plan says.
+    assert not {each[0] for each in more} & {each.get("id") for each in lines_of(population)}
+
+
+def test_a_paper_that_dropped_out_of_the_list_between_two_days_is_named(tmp_path, capsys):
+    # The first of astro-ph.GA is cross-listed to hep-ph. It is a paper of astro-ph.GA on the
+    # day hep-ph is asked for, and one of hep-ph on the day astro-ph.GA is.
+    at = next(at for at, each in enumerate(MANY) if each[1] == "astro-ph.GA")
+    name, _, when, _ = MANY[at]
+    base = name.removesuffix("v1")
+    arxiv = ListingArxiv(MANY)
+    assert run(tmp_path, arxiv=arxiv, extra=["--only", "hep-ph"])[0] == 0
+    arxiv.papers[at] = (name, "hep-ph", when, ("astro-ph.GA",))
+    capsys.readouterr()
+
+    code, population, _ = run(tmp_path, arxiv=arxiv)
+    assert code == 0
+    assert name not in {each.get("id") for each in lines_of(population)}
+    assert (
+        f"{NOT_KEPT}1\n  {base} is a paper of astro-ph.GA by the answer for hep-ph, of hep-ph "
+        "by the answer for astro-ph.GA: ask for these again with --only and --refresh\n"
+    ) in capsys.readouterr().out
+
+    again = ["--only", "hep-ph,astro-ph.GA", "--refresh"]
+    assert run(tmp_path, arxiv=arxiv, extra=again)[0] == 0
+    for written in (tmp_path / "out").iterdir():
+        written.unlink()
+    capsys.readouterr()
+    code, population, _ = run(tmp_path, arxiv=arxiv)
+    assert code == 0 and f"{NOT_KEPT}none\n" in capsys.readouterr().out
+    assert name in {each.get("id") for each in lines_of(population)}
+
+
+def test_a_paper_that_an_older_answer_puts_elsewhere_is_kept_where_it_is(tmp_path, capsys):
+    # Listed under hep-ph while it was a paper of astro-ph.GA, and then moved to astro-ph.CO:
+    # both of these are asked for later, so it is in the list once and nothing is amiss.
+    at = next(at for at, each in enumerate(MANY) if each[1] == "astro-ph.GA")
+    name, _, when, others = MANY[at]
+    arxiv = ListingArxiv(MANY)
+    assert run(tmp_path, arxiv=arxiv, extra=["--only", "hep-ph"])[0] == 0
+    arxiv.papers[at] = (name, "astro-ph.CO", when, others)
+    capsys.readouterr()
+
+    code, population, _ = run(tmp_path, arxiv=arxiv)
+    assert code == 0 and f"{NOT_KEPT}none\n" in capsys.readouterr().out
+    assert {"astro-ph.CO"} == {
+        each["primary"] for each in lines_of(population) if each.get("id") == name
+    }
 
 
 def test_a_list_that_is_not_whole_leaves_no_file(tmp_path, capsys):

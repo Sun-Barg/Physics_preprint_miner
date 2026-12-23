@@ -1,10 +1,11 @@
 """The plan of the survey: which papers it is about, and how some of them are drawn.
 
-The plan is a file (eval_data/survey_plan.json). It is committed before the first paper
-is drawn, so that the history of the repository shows that the rule came first and the
-papers second: a sample chosen after a look at the papers can be made to say anything.
+The plan is a file (eval_data/survey_plan.json, and eval_data/survey_plan_2.json for the
+archives outside physics). It is committed before the first paper is drawn, so that the
+history of the repository shows that the rule came first and the papers second: a sample
+chosen after a look at the papers can be made to say anything.
 
-It names three things.
+It names two things, and a third where a person looks at some of the papers.
 
     The population. A paper belongs to it when its primary category is one of the
     categories listed, and when arXiv's API returns it for one of the windows of time
@@ -20,6 +21,7 @@ It names three things.
 
     The check by hand. Of the papers of every archive that were split, so many from the
     front of the same order have their outline held against the paper itself (sheet.py).
+    The plan of the archives outside physics leaves it out: nobody reads its papers.
 
 A plan with a key this module does not know is refused: a number under a misspelt name
 would otherwise be left out without a word, and the default used in its place.
@@ -30,7 +32,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -79,7 +81,7 @@ class Plan:
     windows: tuple[Window, ...]
     per_archive: int
     seed: int
-    outline_per_archive: int
+    outline_per_archive: int | None  # None: no outline is held against its paper
     sha256: str  # of the file, as it lies on the disk
 
     @property
@@ -94,11 +96,13 @@ class Plan:
         return None
 
 
-def _keys(found: Any, where: str, *known: str) -> dict[str, Any]:
-    """`found` as a mapping with exactly the keys named."""
+def _keys(
+    found: Any, where: str, *known: str, can_be_left_out: Collection[str] = ()
+) -> dict[str, Any]:
+    """`found` as a mapping with the keys named, and no other but those that can be left out."""
     if not isinstance(found, dict):
         raise PlanError(f"{where}: an object with the keys {', '.join(known)}")
-    unknown = sorted(set(found) - set(known))
+    unknown = sorted(set(found) - set(known) - set(can_be_left_out))
     if unknown:
         raise PlanError(f"{where}: unknown key(s) {', '.join(unknown)}")
     missing = [key for key in known if key not in found]
@@ -169,7 +173,12 @@ def read_plan(text: str, sha256: str = "") -> Plan:
         found = json.loads(text)
     except json.JSONDecodeError as error:
         raise PlanError(f"not JSON: {error}") from error
-    top = _keys(found, "the plan", "plan", "about", "population", "sample", "outline_check")
+    top = _keys(
+        found,
+        "the plan",
+        *("plan", "about", "population", "sample"),
+        can_be_left_out=("outline_check",),
+    )
     if not isinstance(top["plan"], str) or not top["plan"]:
         raise PlanError("plan: a name")
     population = _keys(
@@ -187,14 +196,16 @@ def read_plan(text: str, sha256: str = "") -> Plan:
         raise PlanError(f"sample.order: this code draws by {ORDER!r}, not by {sample['order']!r}")
     if isinstance(sample["seed"], bool) or not isinstance(sample["seed"], int):
         raise PlanError(f"sample.seed: a whole number, not {sample['seed']!r}")
-    outline = _keys(top["outline_check"], "outline_check", "per_archive")
     per_archive = _count(sample["per_archive"], "sample.per_archive")
-    outline_per_archive = _count(outline["per_archive"], "outline_check.per_archive")
-    if outline_per_archive > per_archive:
-        raise PlanError(
-            f"outline_check.per_archive: {outline_per_archive} papers of an archive are checked "
-            f"and only {per_archive} are drawn"
-        )
+    outline_per_archive = None
+    if "outline_check" in top:
+        outline = _keys(top["outline_check"], "outline_check", "per_archive")
+        outline_per_archive = _count(outline["per_archive"], "outline_check.per_archive")
+        if outline_per_archive > per_archive:
+            raise PlanError(
+                f"outline_check.per_archive: {outline_per_archive} papers of an archive are "
+                f"checked and only {per_archive} are drawn"
+            )
     return Plan(
         name=top["plan"],
         archives=_archives(population["archives"]),

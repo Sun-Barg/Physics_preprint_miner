@@ -843,7 +843,7 @@ def read_jsonl(path: Path) -> list[dict]:
 
 def test_the_readme_ticks_the_second_evaluation_and_says_who_ran_and_who_graded():
     readme = flat(README)
-    assert readme.count("- [ ]") == 0
+    assert "- [x] A second evaluation: " in readme and "- [ ] A second evaluation" not in readme
     assert (
         "The 84 runs were made on 2026-11-28: the staged run was given less tool result text in "
         "39 of the 42 questions, and both layouts have all 42 right, so the questions did not "

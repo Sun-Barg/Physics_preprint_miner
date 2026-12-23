@@ -137,6 +137,21 @@ works here follows the rules below.
 - `unanswered` is not an outcome of the survey. A number about the papers that were read
   is given with the papers that are still unanswered beside it, never with them counted
   as failures or left out without a word.
+- The second survey, of the seven archives outside physics, has a plan in two forms:
+  `eval_data/survey_plan_2.json`, and in words the first part of
+  `results/survey-2/README.md`. Both are fixed since the commit that brought them:
+  `tests/test_kept_files.py` holds the first by its SHA-256, and
+  `tests/test_survey_2_plan.py` the second, up to the heading "What came back". Do not
+  change a sentence or a number of them. What is found later is written below the plan.
+- No person judges anything in that survey or in the questions that follow it. The owner
+  decided so on 2026-12-23: papers of seven fields are more than one person can check. An
+  agent does not ask the owner for a verdict or a grade there, and does not write that a
+  person has checked an outline, a question or an answer of these two steps.
+- The papers of that plan are listed and fetched on the owner's computer and nowhere else.
+  While arXiv refuses that computer, the survey waits. An agent does not ask from another
+  network, under another User-Agent or through another interface of arXiv.
+- The parser stays as it is from the day that sample is drawn until the last question
+  about its papers has its answer.
 
 ## The second evaluation
 

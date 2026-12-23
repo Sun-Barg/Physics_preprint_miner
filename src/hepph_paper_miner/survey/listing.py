@@ -250,8 +250,9 @@ def list_piece(
     window: Window,
     page_size: int = PAGE_SIZE,
     say: Callable[[str], None] = print,
+    fresh: bool = False,
 ) -> Piece:
-    """One category in one window, whole, or ListingError."""
+    """One category in one window, whole, or ListingError. `fresh` reads nothing from disk."""
     if not 1 <= page_size <= MAX_PAGE_SIZE:
         # A page of no papers would be asked for again and again, without end.
         raise ValueError(f"page_size: from 1 to {MAX_PAGE_SIZE}, not {page_size}")
@@ -261,7 +262,7 @@ def list_piece(
         try:
             # After a failed try nothing is read from disk: a page kept by an earlier
             # run may be the very one that no longer fits the others.
-            piece = _ask(fetcher, category, window, page_size, fresh=attempt > 1)
+            piece = _ask(fetcher, category, window, page_size, fresh=fresh or attempt > 1)
         except _Unsteady as error:
             why = str(error)
             say(f"{where} | try {attempt} of {TRIES}: {why}")
@@ -297,18 +298,20 @@ def list_population(
     say: Callable[[str], None] = print,
     only: Sequence[str] | None = None,
     clock: Callable[[], float] = monotonic,
+    fresh: bool = False,
 ) -> Population:
     """Every piece of the plan, and from them every paper once. Raises ListingError.
 
-    `only` asks for some categories and leaves the rest out: for a first try, never
-    for a sample.
+    `only` asks for some categories and leaves the rest out: for a first try, or for a part
+    of a long list on a day of its own, never for a sample. `fresh` asks arXiv for them
+    although their answers are on disk, and what comes takes the place of those.
     """
     wanted = [category for category in plan.categories if only is None or category in only]
     todo = [(category, window) for category in wanted for window in plan.windows]
     pieces = []
     for at, (category, window) in enumerate(todo, start=1):
         began = clock()
-        piece = list_piece(fetcher, category, window, page_size, say)
+        piece = list_piece(fetcher, category, window, page_size, say, fresh)
         pieces.append(piece)
         cached = f", {piece.from_cache} from disk" if piece.from_cache else ""
         say(
@@ -324,7 +327,8 @@ def every_paper_once(pieces: Iterable[Piece]) -> tuple[Listed, ...]:
 
     A paper has one primary category and one first version, so it can stand in one
     piece only. Found in two, something moved while the list was being asked for (a
-    paper given another primary category, say), and the list is not one list.
+    paper given another primary category, say), and the list is not one list. The answers
+    are on disk by then, so running the command again would say the same.
     """
     found: dict[str, tuple[Listed, Piece]] = {}
     for piece in pieces:
@@ -334,7 +338,8 @@ def every_paper_once(pieces: Iterable[Piece]) -> tuple[Listed, ...]:
                 other = found[base][1]
                 raise ListingError(
                     f"{base} is a paper of {other.category} {other.window} "
-                    f"and of {piece.category} {piece.window}"
+                    f"and of {piece.category} {piece.window}. One of the two is out of date: "
+                    "ask for both again with --only and --refresh"
                 )
             found[base] = (paper, piece)
     return tuple(found[base][0] for base in sorted(found))

@@ -29,7 +29,8 @@ ROOT = Path(__file__).parent.parent
 
 # The texts under the two folders that are still written on. A README can be mended. A
 # pre-registration gets deviations: what stands above them is held, of the first below and
-# of the second in tests/test_archives_plan.py. The notes on the questions grow.
+# of the second in tests/test_archives_plan.py. A README that begins with a plan gets what
+# came back, and the test of that plan holds the plan. The notes on the questions grow.
 WRITTEN_ON = {
     "eval_data/PREREGISTRATION.md",
     "eval_data/PREREGISTRATION_2.md",
@@ -42,6 +43,7 @@ WRITTEN_ON = {
     "results/runs/more-sections/README.md",
     "results/runs/regress/README.md",
     "results/survey/README.md",
+    "results/survey-2/README.md",
 }
 
 # Folder: how many records it holds, and their digest.
@@ -170,6 +172,9 @@ FILES = {
     ),
     "eval_data/survey_plan.json": (
         "64cedd39dc4b2901cea3b4dc310a0eff264be2ccf151897e1b7af08ef751a95b"
+    ),
+    "eval_data/survey_plan_2.json": (
+        "26a717ed29d409ffe70c167d0726b7faf5def744638b19e6d373d2c70c085bbc"
     ),
     "eval_data/target_papers.txt": (
         "c3313f35c181bfc19e70c2c01a8e80e156781c888583c4109f51ac9510d567cd"

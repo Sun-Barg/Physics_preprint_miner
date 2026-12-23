@@ -117,6 +117,15 @@ def test_a_category_is_looked_up_under_the_archive_that_lists_it():
     assert plan.categories == ("hep-ph", "astro-ph.GA", "astro-ph.CO")
 
 
+def test_a_plan_can_leave_out_the_check_by_hand_and_nothing_else():
+    assert read_plan(json.dumps(a_plan())).outline_per_archive == 2
+    without = a_plan(outline_check=...)
+    assert read_plan(json.dumps(without)).outline_per_archive is None
+    for name in without:
+        with pytest.raises(PlanError, match=f"the plan: no {name}"):
+            read_plan(json.dumps({key: value for key, value in without.items() if key != name}))
+
+
 def test_a_window_holds_its_last_minute_to_the_second_and_nothing_after():
     window = Window("202608010000", "202608312359")
 
@@ -137,7 +146,12 @@ def test_a_window_holds_its_last_minute_to_the_second_and_nothing_after():
     [
         ({"sample.per_archve": 40}, "unknown key(s) per_archve"),
         ({"sample.seed": ...}, "sample: no seed"),
-        ({"outline_check": ...}, "the plan: no outline_check"),
+        ({"sample": ...}, "the plan: no sample"),
+        ({"outlines_check": {"per_archive": 2}}, "the plan: unknown key(s) outlines_check"),
+        # Left out it is no check by hand. There and empty, it is a mistake.
+        ({"outline_check": None}, "outline_check: an object with the keys per_archive"),
+        ({"outline_check": {}}, "outline_check: no per_archive"),
+        ({"outline_check.per_archive": 0}, "outline_check.per_archive: a whole number from 1 on"),
         ({"sample.per_archive": 0}, "sample.per_archive: a whole number from 1 on"),
         ({"sample.per_archive": True}, "sample.per_archive: a whole number from 1 on"),
         ({"sample.per_archive": "40"}, "sample.per_archive: a whole number from 1 on"),

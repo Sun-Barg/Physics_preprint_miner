@@ -4,10 +4,11 @@
         --population results/survey/population.jsonl --sample results/survey/sample.jsonl
 
 The command asks arXiv for every piece of the plan (listing.py: a request every three
-seconds and 153 pieces for the plan of the repository, so eight minutes at the least
+seconds and 153 pieces for the plan of the first survey, so eight minutes at the least
 the first time, and nothing once the answers are on disk), keeps the papers that have a
 category of the plan as their primary one, and draws from every archive the number of
-papers the plan names.
+papers the plan names. It says as well which papers of these archives it saw and could not
+keep (left_out()).
 
 The order of the draw. Every paper gets the SHA-256 of "<seed>:<its identifier without
 the version>", and the papers of an archive are taken from the smallest value up. No
@@ -30,7 +31,16 @@ changed: the plan has to be in a commit before the papers are drawn, or nothing 
 that the rule came first.
 
     --only hep-lat,nucl-ex    a first try: ask for these categories, say what came back
-                              and under which primary categories, write nothing
+                              and under which primary categories, write nothing. The name of
+                              an archive stands for all its categories
+    --refresh                 with --only: ask arXiv for them although their answers are on
+                              disk, and keep what comes in their place
+
+What --only asked for is on disk like everything else. So a long list can be asked for in
+parts, on several days, and the command without --only then asks for what is left. A paper
+that is given another primary category between two of the days can be a paper of both
+answers, and then the command stops; or of neither, and then it is one of those that could
+not be kept. The command names the categories, and --refresh asks for them again.
 """
 
 from __future__ import annotations
@@ -121,6 +131,48 @@ def counts_by_archive(
     for paper in drawn:
         counts[paper.archive]["drawn"] += 1
     return counts
+
+
+def left_out(population: Population, plan: Plan) -> dict[str, dict[str, str]]:
+    """The papers of the list that belong to an archive of the plan and are not in the
+    population all the same: by identifier, every category they were listed under, with the
+    primary category they had there.
+
+    Nothing else would show them, and there are two ways to it. The plan writes its categories
+    out one by one: arXiv may have added one since, or file a paper under a name that the plan
+    takes for another name of a category it has (cs.NA for math.NA). And a list that is asked
+    for over several days loses a paper that moves in between, out of a category still to be
+    asked for and into one that has been. Only papers that are cross-listed to a category of
+    the plan can be seen here.
+    """
+    held = {parse_arxiv_id(paper.arxiv_id).base for paper in population.papers}
+    found: dict[str, dict[str, str]] = {}
+    for piece in population.pieces:
+        for paper in piece.papers:
+            base = parse_arxiv_id(paper.arxiv_id).base
+            if base not in held and paper.primary.split(".")[0] in plan.archives:
+                found.setdefault(base, {})[piece.category] = paper.primary
+    return found
+
+
+def _said_of(found: Mapping[str, Mapping[str, str]], plan: Plan) -> list[str]:
+    """What the command says of the papers left out: a line for each that dropped out of the
+    list, and for the others a line for each category that the plan does not name."""
+    lines = [f"papers of these archives that could not be kept: {len(found) or 'none'}"]
+    not_named: Counter[str] = Counter()
+    for base, primaries in found.items():
+        if set(primaries.values()) & set(plan.categories):
+            told = ", of ".join(f"{name} by the answer for {at}" for at, name in primaries.items())
+            lines.append(
+                f"  {base} is a paper of {told}: ask for these again with --only and --refresh"
+            )
+        else:
+            not_named[next(iter(primaries.values()))] += 1
+    lines += [
+        f"  {number} with the primary category {name}, which the plan does not name"
+        for name, number in not_named.most_common()
+    ]
+    return lines
 
 
 def population_lines(
@@ -305,7 +357,14 @@ def main(
         help=f"papers asked for in one request, at most {MAX_PAGE_SIZE} (default: %(default)s)",
     )
     parser.add_argument(
-        "--only", help="a first try: ask for these categories only (commas between), write nothing"
+        "--only",
+        help="a first try: ask for these categories only, or for those of these archives (commas "
+        "between), and write nothing",
+    )
+    parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help="with --only: ask arXiv for them although their answers are on disk",
     )
     arguments = parser.parse_args(argv)
 
@@ -323,12 +382,16 @@ def main(
 
     only = None
     if arguments.only is not None:
-        only = [name.strip() for name in arguments.only.split(",") if name.strip()]
+        named = [name.strip() for name in arguments.only.split(",") if name.strip()]
+        only = [category for name in named for category in plan.archives.get(name, (name,))]
         unknown = [name for name in only if name not in plan.categories]
         if unknown or not only:
             what = f"no category {', '.join(unknown)} in the plan" if unknown else "name a category"
             print(f"--only: {what}", file=sys.stderr)
             return 2
+    elif arguments.refresh:
+        print("--refresh: say with --only which categories to ask for again", file=sys.stderr)
+        return 2
     elif arguments.population is None or arguments.sample is None:
         print("--population and --sample: where to write the list and the sample", file=sys.stderr)
         return 2
@@ -362,7 +425,9 @@ def main(
     if fetcher is None:
         fetcher = Fetcher(default_cache_dir(), user_agent=USER_AGENT)
     try:
-        population = list_population(fetcher, plan, arguments.page_size, only=only)
+        population = list_population(
+            fetcher, plan, arguments.page_size, only=only, fresh=arguments.refresh
+        )
     except ListingError as error:
         print(f"stopped: {error}", file=sys.stderr)
         return 1
@@ -396,6 +461,8 @@ def main(
     named = {"file": arguments.population.name, "sha256": digest, "papers": len(population.papers)}
     write_lines(arguments.sample, sample_lines(drawn, counts, plan, plan_stamp, code, named))
     for line in _table(counts, plan):
+        print(line)
+    for line in _said_of(left_out(population, plan), plan):
         print(line)
     print(
         f"{len(drawn)} paper(s) drawn from {len(population.papers)} with seed {plan.seed}: "

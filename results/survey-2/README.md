@@ -1,0 +1,184 @@
+# The survey beyond physics: what will be run, and how it will be read
+
+The server of this repository was built on papers of physics, and all that has been
+measured of it so far was measured on such papers. Whether it works in other fields as
+well is looked at in two steps, and this survey is the first. It counts which papers of
+the seven archives outside arXiv's physics group (cs, econ, eess, math, q-bio, q-fin and
+stat) the server can read, in the same way as the first survey counted them in physics
+("A survey of which papers can be read" in the README of the repository). In the survey
+no model is asked anything, and nothing is graded. The second step asks questions about
+the same papers. Section 4 says what of it is settled here.
+
+No person judges anything in the two steps. In the first survey and in the two
+evaluations a person held outlines against papers, went through drafts of questions and
+graded answers. To do that for papers of seven other fields is more than one person can
+do, so programs and a model take that part. Section 6 says what this survey loses by it.
+
+This file says what will be run and how each thing will be read. The population and the
+sample stand in `eval_data/survey_plan_2.json` as well, in the form that the commands
+read. The commit that brings the two files holds no list of these papers, no sample and
+no outcome. What comes back will be added to this folder under a heading of its own,
+with this text left as it is. The maintainer decided what the two steps are to show and
+that nothing in them is judged by hand. A Claude session proposed the number of papers,
+the line of Section 3 and what is done while arXiv refuses, and the maintainer settled
+them. All of this came before any of these papers was listed.
+
+## 1. Which papers
+
+| | |
+|---|---|
+| Population | the papers whose primary category is one of 98 categories (cs 38, econ 3, eess 4, math 30, q-bio 10, q-fin 8, stat 5; arXiv's taxonomy as read on 2026-12-23), and that arXiv's API returns for `submittedDate` from 2026-08-01 00:00 to 2026-10-31 23:59 GMT, asked month by month |
+| Sample | 40 papers of every archive, 280 in all |
+| Order | that of the first survey: the SHA-256 of `<seed>:<the identifier without its version>`, from the smallest value up. The seed is 20261223, the day the plan was written |
+
+The months and the number of papers of an archive are those of the first survey, so that
+the two can be set side by side. The months are also later than June 2026, up to where
+`claude-sonnet-5-5`, the model of both evaluations, knows the world, so it has not read
+these papers in training.
+
+The taxonomy lists six more names in these archives: cs.NA, cs.SY, math.IT, math.MP,
+q-fin.EC and stat.TH. It gives each of them as another name of a category that is asked
+for here (math.NA, eess.SY, cs.IT, econ.GN, math.ST) or was in the first survey
+(math-ph), so they are not asked for. No category is in both plans, so a paper can be in
+both surveys only if its primary category was changed in between.
+
+## 2. How it is run
+
+On the maintainer's computer, by the code of `main` with parser `6`. The list is asked
+for on three days, a part of the categories on each:
+
+```
+uv run python -m hepph_paper_miner.survey.sample --plan eval_data/survey_plan_2.json --only "econ,eess,q-bio,q-fin,stat"
+uv run python -m hepph_paper_miner.survey.sample --plan eval_data/survey_plan_2.json --only "math"
+uv run python -m hepph_paper_miner.survey.sample --plan eval_data/survey_plan_2.json --population results/survey-2/population.jsonl --sample results/survey-2/sample.jsonl
+```
+
+The first two say what came back and write nothing. What arXiv answered stays in the
+folder of downloads, so the third, which is for the whole plan, asks only for what is
+left, the categories of cs, and draws the sample. The whole list takes 294 requests at
+the least, one for each category and month, three seconds apart, and more where a
+category has more than 1,000 papers in a month: 300 to 450 are expected. On 2026-12-02
+arXiv's API refused every request from that computer
+(`../runs/limits-mended/README.md`), and why is not known. It may have been the number
+of requests, so no day gets all of them.
+
+A paper can be given another primary category between two of the days. If two of the
+answers then have it as a paper of their own, the command stops and names both. If none
+has, it is named among the papers that could not be kept, as long as it is cross-listed
+to one of the 98 categories. Either way the categories in question are asked for again
+(`--only` with `--refresh`), and the list and the sample are made anew before they are
+committed. The command also says how many papers have a primary category of these
+archives that the plan does not name, one of the six above or one that arXiv has added
+since. They stay outside the population.
+
+If arXiv refuses, the survey waits. No request is sent from another network or under
+another name. If arXiv still refuses a week after it was first asked, the maintainer
+asks whether another of its official interfaces may be used from the same computer. A
+list had in such a way would be another plan, in a file of its own.
+
+Then, with the sample committed:
+
+```
+uv run python -m hepph_paper_miner.survey.run --sample results/survey-2/sample.jsonl --out results/survey-2/outcomes.jsonl
+```
+
+It is run again while a paper is `unanswered`, which is no outcome; a paper that stays so
+however often it is asked for is reported beside the numbers. The outcomes are committed
+before a question about any of the papers is drafted.
+
+## 3. What is read from the outcomes
+
+- **How many papers of each archive were split into sections**, how many have no TeX
+  source, how many the parser turned away and with what sentence, and whether anything
+  came back that nobody foresaw. No number for these fields was found beforehand, so
+  nothing is expected of them here.
+- **The line.** The server is said to read the papers of an archive when section
+  headings were found in at least 80% of its papers that have a TeX source: of those
+  that were split, those that the parser turned away and those that came back in a way
+  nobody foresaw. A paper without a TeX source does not count against its archive here,
+  because the server cannot read it whatever the parser does. How many there are is said
+  beside it, every time.
+- **The two shapes** among those that were split: the papers without any section
+  heading, and the papers with a piece of more than 20,000 characters.
+- **One share for the whole list.** The archives are drawn at very different rates, so
+  the share of the 280 is no share of the papers of the list. It is worked out archive
+  by archive, weighted by the number of papers that each has in the list, with its
+  standard error, as `../survey/README.md` does it ("The weighted share"), and the
+  unweighted one is given beside it. cs is expected to be most of the list, so the
+  weighted share will rest mostly on forty papers. In the first survey this share was
+  decided on after the outcomes had been seen. Here it is said before.
+- **Beside the thirteen archives of physics**, as parser `6` split them
+  (`../survey/outcomes-parser6.jsonl`): 494 of 520 papers split, 26 without a TeX
+  source, and section headings in 485 of the 494, archive by archive from 33 of 37
+  (nucl-ex) to all. The numbers are set side by side, and no test is made between
+  archives or between the two surveys.
+
+**Why 80%.** Under parser `6` section headings were found in 89% (nucl-ex) to all of the
+papers with a source, in every archive of physics. With 36 such papers, an archive in
+which headings would be found in 90% of all papers passes with a probability of 98%.
+Where they would be found in 80% it is 57%, and where in 70% it is 11%. So the line
+tells the first from the last, and an archive in between passes or falls short partly by
+chance.
+
+## 4. What comes after
+
+The second step asks questions about the papers. How they are made, sifted, asked and
+graded, and how many of them an archive has to have answered right, is for a
+pre-registration of its own, committed before the first question is drafted. Three
+things are settled here, before any of the papers is listed, so that nothing the survey
+finds can decide them:
+
+1. All seven archives are asked about, whatever the survey finds in them. It is said
+   that the server works in a field only where the line of Section 3 and that of the
+   pre-registration are both reached. An archive that falls short of the first is asked
+   about all the same.
+2. The questions are about the papers of the sample, in its order. Where they leave too
+   few questions, the papers that follow in the same order are taken. So one rule draws
+   the papers of both steps, and nobody picks them. The parser is not changed between the
+   sample and the last answer: a paper is asked about as it was counted. What the papers
+   show of the parser is mended afterwards, under a new name, and what a mended parser
+   makes of the same sample goes into a file of its own.
+3. No person goes through the questions or grades the answers.
+
+## 5. What is expected of the parser
+
+On 2026-12-23, before this was written, parser `6` was given thirteen made-up sources in
+the ways that other fields write papers. The sections of those in the form of ICML,
+acmart, amsart, imsart and elsarticle came back as they were typed. Beside the limits
+that the top of `src/hepph_paper_miner/sources/arxiv_latex.py` names, four things came
+back otherwise than a reader of the paper sees them:
+
+- **`\appendices`**, a command of IEEEtran. The sections behind it go on with the
+  numbers of the paper: behind three sections they are 4 and 5, where the page has A and
+  B. `\appendix` and `\begin{appendices}` are followed.
+- **`\appendix[Proof of the theorem]`**, with which IEEEtran gives a single appendix its
+  title. The title is taken for text, and the outline has the row "(text after
+  \appendix, without a section heading)".
+- **`\chapter`** begins no section, and no row of the outline has the title of a
+  chapter. The title stays, as it was typed, in the text of the section before it. In
+  front of the first section it is left out when hardly any text stands beside it. A
+  paper that has chapters and no sections comes back as one without section headings.
+- **A percent sign in a listing** that is typed in `minted`, `listing` or `alltt`. The
+  rest of its line is lost. `lstlisting`, `verbatim` and `Verbatim` keep it.
+
+How many papers of the sample have one of these is not known. None of the four keeps a
+paper from being split, so the outcomes do not name them. The sources stay in the folder
+of downloads, and a program can count in them afterwards how often each of the four was
+typed. What a class prints over an environment that the parser does not know, such as
+`funding` and `supplement` of imsart, was not looked at. The text in it comes back as
+part of the section in front of it, so a heading that is printed over it has no row in
+the outline.
+
+## 6. What it cannot show
+
+- Whether the tools lead a model to right answers about such papers. That takes
+  questions, and is the second step.
+- Whether an outline is the outline of its paper. A paper counts as split when the
+  parser returned sections, and nobody holds them against the paper. In the first survey
+  a person did so for 65 papers, and 23 of the outlines differed, 15 of them by a
+  missing row for the acknowledgements ("What the check found" in the README of the
+  repository). That was parser `4`. No outline of parser `6` has been held against a
+  paper in this way, of physics or of another field.
+- What the papers of other years are like. These are three months of 2026.
+- An exact share. Forty papers leave a share uncertain by about 15 points either way
+  where that is widest (the 95% interval of a share near one half).
