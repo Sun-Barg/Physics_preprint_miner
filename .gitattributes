@@ -12,3 +12,5 @@ results/runs/more-sections/*.csv -text
 results/runs/limits-mended/*.csv -text
 results/archives/*.csv -text
 results/archives/rehearsal/*.csv -text
+results/fields/*.csv -text
+results/fields/rehearsal/*.csv -text

@@ -37,7 +37,7 @@ This repository is written with AI assistance and reviewed by its maintainer.
 - [x] A second evaluation: 42 questions that a model drafted about papers that nobody picked, taken from four archives by the rule of the survey. Its plan and its pre-registration (`eval_data/PREREGISTRATION_2.md`) were committed before any of its papers was fetched, and its questions before any run. The 84 runs were made on 2026-11-28: the staged run was given less tool result text in 39 of the 42 questions, and both layouts have all 42 right, so the questions did not tell the two apart
 - [x] What the maintainer's review of the whole repository found, mended under new names: four cases in which the parser lost text or gave a wrong outline, the place of the marker of a subsection whose heading is typed behind other text, and a search for an archive that is divided into categories (tool texts `staged-7` and `flat-6`, parser `6`)
 - [x] The sample of the survey split again by parser `6`, as written down before the run: the lines of four papers differ, each as foreseen. The development questions asked again on 2026-12-23 and held against the runs of 2026-11-25: all five criteria held
-- [ ] A survey of the seven archives outside physics, 280 papers drawn as those of the first one were: the first of two steps that look at whether the server works in other fields as well. Nothing in the two steps is judged by hand. The plan of the survey is here (`results/survey-2/README.md`), and none of its papers has been listed yet
+- [ ] A survey of the seven archives outside physics, 280 papers drawn as those of the first one were: the first of two steps that look at whether the server works in other fields as well. Nothing in the two steps is judged by hand. The plan of the survey is here (`results/survey-2/README.md`), and below it the list of the papers and the sample, drawn on 2026-12-26. None of the 280 papers has been fetched yet
 - [ ] A third evaluation, the second of those two steps: ten questions about papers of each of the seven archives, drafted by a model, sifted by programs and the model, and with answers that the rule and the judge grade. Its pre-registration (`eval_data/PREREGISTRATION_3.md`), its plan and its code are here, and nothing of it has been run
 
 ## The two tool layouts
@@ -1292,7 +1292,7 @@ months of 2026. And 40 papers of an archive leave a share uncertain by about 15
 percentage points either way where it is widest (the 95% interval of a share near one
 half).
 
-### The archives outside physics: planned, and not run
+### The archives outside physics: the sample drawn, the survey not run
 
 The server was built on papers of physics. Whether it works in other fields as well is
 looked at in two steps. The first is a second survey, of the seven archives outside the
@@ -1300,8 +1300,13 @@ physics group: cs, econ, eess, math, q-bio, q-fin and stat, 98 categories in all
 three months and the 40 papers of every archive are those of the first survey, so 280
 papers. `eval_data/survey_plan_2.json` holds the plan in the form that the commands
 read. `results/survey-2/README.md` says how it is run, how each thing is read, what the
-parser is expected to get wrong, and what the survey cannot show. **None of the papers
-has been listed yet, so nothing is known of them.**
+parser is expected to get wrong, and what the survey cannot show.
+
+The list was asked for on 2026-12-24, 2026-12-25 and 2026-12-26 (UTC), and the sample
+was drawn on the last of the three days: 85,182 papers have one of the 98 categories as
+their primary category, 53,012 of them in cs, and 280 were drawn
+(`results/survey-2/README.md`, "What came back"). **None of the 280 papers has been
+fetched yet, so nothing is known of how the server reads them.**
 
 The second step will ask questions about papers of all seven archives, ten for each. It
 is a third evaluation, with a pre-registration of its own
@@ -1455,10 +1460,12 @@ commit but the first names the model that worked on it in its last line.
 - **Read first.** Before the loop was written he read the tool runner of the
   `anthropic` SDK. [Why the loop is written by hand](#why-the-loop-is-written-by-hand)
   says where the loop differs from it.
-- **Ran.** Every run in `results/` was made by him on his own computer, where the API
-  key is: the runs on the development questions, the 120 runs of the evaluation, the
-  judge, the runs after each change, the survey, the commands that fetched the papers
+- **Ran.** Every run in `results/` but one was made by him on his own computer, where
+  the API key is: the runs on the development questions, the 120 runs of the evaluation,
+  the judge, the runs after each change, the survey, the commands that fetched the papers
   of the second evaluation and drafted its questions, and its 84 runs with their judge.
+  The one is the list of the second survey, which asks no model anything: a Claude
+  session that he had let in ran its commands on the same computer.
 - **Graded.** He wrote every grade himself: of the 118 answers of the evaluation, of the
   twenty answers that were handed in when asked, of the six answers about the letter
   that parser `4` left out, of forty answers of the second evaluation and of the fourteen

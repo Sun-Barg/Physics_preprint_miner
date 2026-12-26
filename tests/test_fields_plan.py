@@ -21,7 +21,7 @@ import json
 import math
 import re
 import shlex
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 
@@ -427,6 +427,17 @@ def test_the_other_texts_say_what_is_planned_and_that_nothing_has_been_run(plan)
     assert ("its plan and its code are here, and nothing of it has been run" in readme) is not (
         RESULTS / "fields"
     ).exists()
+
+
+def test_the_sheets_that_will_come_are_kept_byte_for_byte():
+    # eval.sheet ends a row with CRLF, and the record of the judge names the sheet by its
+    # SHA-256. Without these lines a checkout would have LF, and eval.third would refuse it.
+    attributes = (ROOT / ".gitattributes").read_text(encoding="utf-8").splitlines()
+    sheets = {part for _, argv in commands(8) + commands(10) for part in argv if ".csv" in part}
+    folders = {str(PurePosixPath(sheet).parent) for sheet in sheets}
+    assert folders == {"results/fields"}
+    for folder in (*folders, "results/fields/rehearsal"):
+        assert f"{folder}/*.csv -text" in attributes
 
 
 # --- what the text says of the second evaluation and of the graders -------------------------

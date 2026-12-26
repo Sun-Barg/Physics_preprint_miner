@@ -182,3 +182,60 @@ the outline.
 - What the papers of other years are like. These are three months of 2026.
 - An exact share. Forty papers leave a share uncertain by about 15 points either way
   where that is widest (the 95% interval of a share near one half).
+
+# What came back
+
+## The list and the sample
+
+The list was asked for on the maintainer's computer on three days, as Section 2 says, by
+`b194b74` with no file of the repository changed. The maintainer let a Claude session
+run the three commands there; none of them asks a model anything.
+
+| Day (UTC) | Asked for | Pieces | Answers |
+|---|---|---|---|
+| 2026-12-24 | econ, eess, q-bio, q-fin, stat | 90 | 90 |
+| 2026-12-25 | math | 90 | 98 |
+| 2026-12-26 | cs | 114 | 173 |
+
+The 294 pieces, one for each category and month, came in 361 answers (Section 2 expects
+300 to 450), the first on 2026-12-24 at 03:12 and the last on 2026-12-26 at 03:30 UTC.
+The list holds these two times. Which archives were asked for on which day, and that
+arXiv refused none of the requests, is what the commands said; their output is not kept
+here.
+
+Two pieces hold nothing, those of cs.OH for September and October: the command asks once
+more when an answer is empty, and the second answers were empty too. No entry carried a
+first version from outside the month it was returned for, or the command would have
+stopped. The command named no paper of these archives that could not be kept, neither
+one whose primary category changed between two of the days nor one with a primary
+category that the plan does not name. No paper is in this list and in the one of the
+first survey.
+
+| Archive | Listed | Papers of the archive | Drawn |
+|---|---|---|---|
+| cs | 88,567 | 53,012 | 40 |
+| econ | 1,135 | 837 | 40 |
+| eess | 6,227 | 3,938 | 40 |
+| math | 35,540 | 23,306 | 40 |
+| q-bio | 1,483 | 800 | 40 |
+| q-fin | 943 | 464 | 40 |
+| stat | 5,436 | 2,825 | 40 |
+| all | 139,331 | 85,182 | 280 |
+
+"Listed" counts a cross-listed paper once for every category it is listed in. The third
+column counts every paper once, under its primary category, and the sample is drawn from
+those.
+
+`population.jsonl` is the list: what arXiv said each piece holds, and for every paper
+its identifier, its primary category and the time of its first version. `sample.jsonl`
+holds the 280 papers in their order. Both are the files as the command wrote them.
+`tests/test_survey_results.py` holds them by their SHA-256, and draws the sample again
+from the list.
+
+As expected, cs is most of the list (62% of the papers), so the weighted share of
+Section 3 will rest mostly on forty papers. Forty papers are one in 12 of q-fin (464
+papers) and one in 1,325 of cs (53,012). The papers are drawn by archive and not by
+category: 57 of the 98 categories have a paper among them.
+
+None of the 280 papers has been fetched yet, so nothing is known of how the server reads
+them.

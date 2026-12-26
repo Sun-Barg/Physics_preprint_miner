@@ -152,7 +152,12 @@ works here follows the rules below.
 - The papers of that plan are listed and fetched on the owner's computer and nowhere else.
   While arXiv refuses that computer, the survey waits. An agent does not ask from another
   network, under another User-Agent or through another interface of arXiv.
-- The parser stays as it is from the day that sample is drawn until the last question
+- The list was asked for on 2026-12-24, 2026-12-25 and 2026-12-26 (UTC), and the sample
+  was drawn on the last of the three days. `results/survey-2/population.jsonl` and
+  `results/survey-2/sample.jsonl` are fixed: `tests/test_survey_results.py` holds each
+  by its SHA-256 and draws the sample again from the list. `survey.sample` is not run
+  over them again unless the owner asks for exactly that.
+- The parser stays as it is from the day that sample was drawn until the last question
   about its papers has its answer.
 
 ## The second evaluation
