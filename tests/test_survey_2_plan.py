@@ -290,10 +290,9 @@ def test_every_command_names_the_files_of_the_one_before_it(capsys):
 
 
 def test_no_sheet_of_outlines_is_written_under_this_plan(tmp_path, capsys):
-    # The files of the first survey stand for those that are not here yet.
-    first = ROOT / "results" / "survey"
-    argv = ["--plan", PLAN, "--sample", first / "sample.jsonl"]
-    argv += ["--outcomes", first / "outcomes-parser6.jsonl", "--sheet", tmp_path / "sheet.csv"]
+    here = WORDS.parent
+    argv = ["--plan", PLAN, "--sample", here / "sample.jsonl"]
+    argv += ["--outcomes", here / "outcomes.jsonl", "--sheet", tmp_path / "sheet.csv"]
     assert sheet.main([str(each) for each in argv]) == 2
     said = capsys.readouterr().err
     assert "survey_plan_2.json has no outline_check" in said and "there is no sheet" in said

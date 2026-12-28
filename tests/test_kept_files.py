@@ -365,6 +365,9 @@ FILES = {
     "results/survey-2/sample.jsonl": (
         "f87f2b6977e272eca6cf2ec1d0208d1067671056eefede83cd0351079b8811f5"
     ),
+    "results/survey-2/outcomes.jsonl": (
+        "8d0114ac671d34f5d9f6815aa9696618359b825e46befa7077fdb6e59646901f"
+    ),
 }
 
 # Sections 1 to 9 of the first pre-registration: all that stands above its deviations.

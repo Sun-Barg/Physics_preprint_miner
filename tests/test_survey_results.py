@@ -428,26 +428,29 @@ def test_what_the_other_texts_say_of_the_second_sample_is_what_the_files_say():
         '(`results/survey-2/README.md`, "What came back").' in readme
     )
     assert (
-        "The plan of the survey is here (`results/survey-2/README.md`), and below it the list of "
-        f"the papers and the sample, drawn on {last}." in readme
+        "The plan of the survey was here before any of its papers was listed "
+        "(`results/survey-2/README.md`)" in readme
     )
     assert f"{first} 부터 {last} 까지 사흘에 나눠 받았고(UTC)" in korean
     assert f"{many}편 가운데 {drawn}편을 뽑았다" in korean
-    assert f"the sample of {drawn} drawn from it on {last}." in index
+    assert f"the sample of {drawn} drawn from it on {last}, and how" in index
     assert days in rules
     assert (
         "`results/survey-2/population.jsonl` and `results/survey-2/sample.jsonl` are fixed: "
         "`tests/test_survey_results.py` holds each by its SHA-256" in rules
     )
 
-    # Neither file of the survey says who ran the commands. The texts that do have to agree.
+    # No file of the survey says who ran the commands. The texts that do have to agree.
     assert "The maintainer let a Claude session run the three commands there" in flat(
         "results/survey-2/README.md"
     )
-    assert "Every run in `results/` but one was made by him on his own computer" in readme
-    assert "The one is the list of the second survey, which asks no model anything" in readme
-    assert "`results/` 의 실행은 하나만 빼고 모두 관리자가 자기 컴퓨터에서 돌렸다." in korean
-    assert "그 하나는 둘째 조사의 논문 목록이다. 관리자가 허락한 Claude 세션이" in korean
+    assert "The maintainer let a Claude session run the command there." in flat(
+        "results/survey-2/README.md"
+    )
+    assert "Every run in `results/` but two was made by him on his own computer" in readme
+    assert "The two are the list of the second survey and the fetching of its papers." in readme
+    assert "`results/` 의 실행은 둘만 빼고 모두 관리자가 자기 컴퓨터에서 돌렸다." in korean
+    assert "그 둘은 둘째 조사의 논문 목록을 받은 것과 그 논문을 받은 것이다. 관리자가" in korean
 
     # Once the outcomes are here, these sentences are no longer true.
     run = (SECOND.here / "outcomes.jsonl").exists()

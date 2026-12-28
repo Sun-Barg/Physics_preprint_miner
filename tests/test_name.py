@@ -61,13 +61,18 @@ def test_what_the_name_rests_on_is_what_the_files_count():
     asked = papers(ROOT / "results" / "archives" / "outcomes.jsonl")
     assert len(survey) == 520 and len({line["archive"] for line in survey}) == 13
     assert len({line["archive"] for line in asked}) == 4
+    beyond = papers(ROOT / "results" / "survey-2" / "outcomes.jsonl")
+    assert len(beyond) == 280 and len({line["archive"] for line in beyond}) == 7
     assert (
         "The reading tools were surveyed on 520 papers from the thirteen archives of arXiv's "
         "physics group, and a second evaluation asked questions about papers from four of them. "
-        "Nothing has been measured on papers of other fields." in said
+        "Of papers of other fields one thing has been measured: how 280 papers of seven other "
+        "archives are split into sections." in said
     )
     assert "열세 아카이브(읽기의 조사)와 네 아카이브(둘째 평가의 질문)" in flat(KOREAN)
-    assert "다른 분야의 논문에서는 잰 것이 없다." in flat(KOREAN)
+    assert "다른 분야의 논문에서는 일곱 아카이브의 280편이 절로 어떻게 나뉘는지만 쟀다." in flat(
+        KOREAN
+    )
 
 
 def test_the_readme_thanks_arxiv_and_says_that_it_is_not_arxivs():

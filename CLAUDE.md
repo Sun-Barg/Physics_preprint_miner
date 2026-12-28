@@ -157,6 +157,11 @@ works here follows the rules below.
   `results/survey-2/sample.jsonl` are fixed: `tests/test_survey_results.py` holds each
   by its SHA-256 and draws the sample again from the list. `survey.sample` is not run
   over them again unless the owner asks for exactly that.
+- The survey was run on 2026-12-27 UTC, and `results/survey-2/outcomes.jsonl` is fixed
+  as well: `tests/test_survey_2_outcomes.py` holds it by its SHA-256, and the record of
+  the walk that makes the questions of the third evaluation names it by that.
+  `survey.run` is not run over it again unless the owner asks for exactly that. Another
+  parser gets a file of its own under another name.
 - The parser stays as it is from the day that sample was drawn until the last question
   about its papers has its answer.
 

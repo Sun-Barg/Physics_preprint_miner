@@ -237,5 +237,115 @@ Section 3 will rest mostly on forty papers. Forty papers are one in 12 of q-fin 
 papers) and one in 1,325 of cs (53,012). The papers are drawn by archive and not by
 category: 57 of the 98 categories have a paper among them.
 
-None of the 280 papers has been fetched yet, so nothing is known of how the server reads
-them.
+## How the papers came back
+
+The papers were asked for on the maintainer's computer on 2026-12-27 (UTC), by `d805996`
+with no file of the repository changed and with parser `6`, as the first line of
+`outcomes.jsonl` says. The maintainer let a Claude session run the command there. It
+began at 14:23 and ended at 15:02 UTC, and left no paper unanswered.
+
+| Archive | Papers | Split into sections | No TeX source | Turned away by the parser |
+|---|---|---|---|---|
+| cs | 40 | 39 | 1 | 0 |
+| econ | 40 | 36 | 4 | 0 |
+| eess | 40 | 39 | 1 | 0 |
+| math | 40 | 38 | 0 | 2 |
+| q-bio | 40 | 30 | 9 | 1 |
+| q-fin | 40 | 38 | 2 | 0 |
+| stat | 40 | 35 | 5 | 0 |
+| all | 280 | 255 | 22 | 3 |
+
+None was missing from arXiv (`not_found`), and none came back in a way nobody foresaw
+(`unexpected`). All 22 papers without a TeX source are a PDF, PostScript or DVI file on
+arXiv (`not_tex`).
+
+The parser turned away three papers. This is its sentence for each:
+
+| Paper | What the parser said |
+|---|---|
+| `2610.27187v1` (math) | `text is missing, 7 file(s) could not be read: 1-introduction-preliminar (\import), 3-isometries-of-H (\import), 4-general-results (\import), 5-parabolic-case (\import), 6-rotatinal-case (\import) ...` |
+| `2610.37653v1` (math) | `text is missing, 1 file(s) could not be read: bounds` |
+| `2610.31454v1` (q-bio) | `text is missing, 1 file(s) could not be read: Introduction` |
+
+The first reads its files with `\import`, which the parser does not follow
+(`unfollowed_command`). The other two name a file that the parser did not find in the
+download (`missing_file`). Why it did not was not looked at.
+
+`outcomes.jsonl` has a line for each of the 280 papers, with identifiers, counts and the
+sentences of the parser, and nothing of the text of a paper.
+`tests/test_survey_2_outcomes.py` holds it by its SHA-256, and holds what is said here
+against it.
+
+## Section headings, and the line
+
+| Archive | With a TeX source | Section headings found | Share | Without a TeX source |
+|---|---|---|---|---|
+| cs | 39 | 39 | 100% | 1 of 40 |
+| econ | 36 | 36 | 100% | 4 of 40 |
+| eess | 39 | 39 | 100% | 1 of 40 |
+| math | 40 | 37 | 92.5% | 0 of 40 |
+| q-bio | 31 | 30 | 96.8% | 9 of 40 |
+| q-fin | 38 | 38 | 100% | 2 of 40 |
+| stat | 35 | 35 | 100% | 5 of 40 |
+| all | 258 | 254 | 98.4% | 22 of 280 |
+
+All seven archives reach the line of 80% (Section 3), so the server is said to read the
+papers of each of them. That is the first of the two lines. Whether the server works in
+an archive is said only with the second, that of the answers (Section 4).
+
+## The two shapes
+
+| Archive | Split | Without a section heading | With a piece of more than 20,000 characters |
+|---|---|---|---|
+| cs | 39 | 0 | 9 |
+| econ | 36 | 0 | 10 |
+| eess | 39 | 0 | 3 |
+| math | 38 | 1 | 17 |
+| q-bio | 30 | 0 | 2 |
+| q-fin | 38 | 0 | 10 |
+| stat | 35 | 0 | 7 |
+| all | 255 | 1 | 58 |
+
+One paper is both: `2608.27523v1` (math) came back as one piece of 43,025 characters.
+
+## A paper that was split without its text
+
+`2609.06422v1` (q-fin) counts as split, and nearly all of its text is missing. It came
+back with 1,580 characters in four sections, where the shortest paper after it has
+15,709. Its sections stand in eight files, and it reads them through a macro,
+`\paperinput`. The parser does not follow a macro that reads a file, and does not notice
+one either: this is the first of the limits that the top of
+`src/hepph_paper_miner/sources/arxiv_latex.py` lists under "Read wrongly, and nothing
+shows it". So the lines that name the eight files came back, and nothing of what the
+files hold. The parser turns a paper away for too little text only below 1,000
+characters.
+
+The outcome stays as the command wrote it: the paper is among the 255 that were split,
+and among the 38 of q-fin in which section headings were found. Counted as a paper in
+which none were found, it would leave q-fin at 37 of 38, which reaches the line as well.
+
+This was found afterwards. The size of the paper stood out in the outcomes, and what
+came back of it was then read with the tools of the server, on the maintainer's
+computer. A paper that loses only a part of its text in this way does not stand out, and
+how many there are is not known. A program can look for them in the sources, which stay
+in the folder of downloads, and count the four things of Section 5 there as well. Neither
+has been done.
+
+## The weighted share
+
+Weighted by the number of papers that each archive has in the list, the share of the
+papers that were split is 96.2%, with a standard error of 1.8 points. The unweighted
+count gives 91.1% (255 of 280). cs has 62% of the weight and math 27%, so the weighted
+share rests mostly on the eighty papers of these two archives.
+
+## Beside the archives of physics
+
+|  | Papers | Split into sections | No TeX source | Section headings found, of those with a TeX source |
+|---|---|---|---|---|
+| these seven archives | 280 | 255 (91%) | 22 (8%) | 254 of 258 (98%) |
+| the thirteen archives of physics | 520 | 494 (95%) | 26 (5%) | 485 of 494 (98%) |
+
+Both rows are of parser `6`, and neither is weighted. Archive by archive the headings
+were found in 37 of 40 (math) to all of the papers with a TeX source here, and in 33 of
+37 (nucl-ex) to all in physics. No test is made between archives or between the two
+surveys.

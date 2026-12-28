@@ -89,14 +89,14 @@ def flat(path: Path) -> str:
     return " ".join(path.read_text(encoding="utf-8").split())
 
 
-def weighted_share():
+def weighted_share(sample_file=SAMPLE, outcomes_file=LAST_RUN):
     """The share that was split with each archive weighted by its papers in the list.
 
     And the standard error of that share: the archives are drawn apart, each without
     putting a paper back, so the variances of their shares add up with the squares of
     the weights, each with the correction for an archive that is not endless.
     """
-    sample, (_, papers) = read_sample(SAMPLE), outcomes()
+    sample, (_, papers) = read_sample(sample_file), outcomes(outcomes_file)
     size = {archive: count["primary"] for archive, count in sample.counts.items()}
     listed = sum(size.values())
     share = variance = 0.0
