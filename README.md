@@ -39,7 +39,7 @@ This repository is written with AI assistance and reviewed by its maintainer.
 - [x] What the maintainer's review of the whole repository found, mended under new names: four cases in which the parser lost text or gave a wrong outline, the place of the marker of a subsection whose heading is typed behind other text, and a search for an archive that is divided into categories (tool texts `staged-7` and `flat-6`, parser `6`)
 - [x] The sample of the survey split again by parser `6`, as written down before the run: the lines of four papers differ, each as foreseen. The development questions asked again on 2026-12-23 and held against the runs of 2026-11-25: all five criteria held
 - [x] A survey of the seven archives outside physics, 280 papers drawn as those of the first one were: the first of two steps that look at whether the server works in other fields as well. Nothing in the two steps is judged by hand. The plan of the survey was here before any of its papers was listed (`results/survey-2/README.md`), and the papers were fetched and counted on 2026-12-27: 255 of the 280 papers were split into sections, 22 have no TeX source, and the parser turned away 3. In each of the seven archives section headings were found in at least 80% of the papers that have a TeX source, the line that was written down before
-- [ ] A third evaluation, the second of those two steps: ten questions about papers of each of the seven archives, drafted by a model, sifted by programs and the model, and with answers that the rule and the judge grade. Its pre-registration (`eval_data/PREREGISTRATION_3.md`), its plan and its code are here, and nothing of it has been run
+- [ ] A third evaluation, the second of those two steps: ten questions about papers of each of the seven archives, drafted by a model, sifted by programs and the model, and with answers that the rule and the judge grade. Its pre-registration (`eval_data/PREREGISTRATION_3.md`), its plan and its code are here. The step that stands in the place of a review was tried on 2026-12-30 on the 82 drafts that the maintainer had judged for the second evaluation: all of them pass, the 34 that were turned down as well. None of its questions has been drafted
 
 ## The two tool layouts
 
@@ -1348,9 +1348,23 @@ and a model.
   what they say of physics (`d4` and `s2`, `drafting/neutral.py`).
 - In the place of the review stands one step more: the rule and the judge both have to
   call an answer from the passage right, and wrong once a program has altered it
-  (`drafting/altered.py`). It takes over a part of the review, not all of it.
+  (`drafting/altered.py`). It was made to take over a part of the review. In its trial it
+  took over none of it (below).
 - An answer counts as right only when the rule and the judge both call it right.
 - The server, its parser, the prompt of the runs and the judge stay as they are.
+
+The step in the place of the review was tried on 2026-12-30, before any of these questions
+was drafted, on the 82 drafts of the second evaluation that the maintainer had judged. All
+82 pass. None of the 48 accepted drafts is dropped, so the step is used as it is: that was
+written down before for any number up to 10. But none of the 34 that were turned down is
+dropped either, not even the 15 whose key or note did not fit the reference answer, for
+which the step was made. In 12 of the 15 the note accepts a form of the answer that the
+rule refuses. The step cannot see that, because the answer that it sends to the judge is
+one that the rule has called right already. With the step in the place of the review all
+34 would have been kept. So questions of the sorts that the maintainer turned down can be
+among those of the third evaluation, and its results have to be read with that.
+`results/fields/README.md` has the numbers, and says which way such questions can move the
+count of an archive.
 
 Each step has one line for an archive, written down before it. That of the survey is this:
 the server is said to read the papers of an archive when section headings are found in at
@@ -1493,9 +1507,9 @@ commit but the first names the model that worked on it in its last line.
   the API key is: the runs on the development questions, the 120 runs of the evaluation,
   the judge, the runs after each change, the first survey, the commands that fetched the
   papers of the second evaluation and drafted its questions, and its 84 runs with their
-  judge. The two are the list of the second survey and the fetching of its papers.
-  Neither asks a model anything, and a Claude session that he had let in ran their
-  commands on the same computer.
+  judge, and the trial of a step of the third. The two are the list of the second survey
+  and the fetching of its papers. Neither asks a model anything, and a Claude session that
+  he had let in ran their commands on the same computer.
 - **Graded.** He wrote every grade himself: of the 118 answers of the evaluation, of the
   twenty answers that were handed in when asked, of the six answers about the letter
   that parser `4` left out, of forty answers of the second evaluation and of the fourteen

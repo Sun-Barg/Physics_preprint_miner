@@ -311,4 +311,19 @@ step dropped, what stopped the archive, and the cost. No hypothesis is tested.
 
 ## 16. Deviations
 
-None so far.
+- **2026-12-30, Section 7: what the fourth step takes over.** Nothing was done otherwise.
+  Section 7 says that the step takes over the part of the review in which 15 of the 82
+  drafts were turned down because the key or the note did not fit the reference answer.
+  Its trial (Section 8) does not bear that out: all 82 drafts pass, the 34 that were
+  turned down among them, and so those 15. None of the 48 accepted drafts is dropped, so
+  the step is used as it is, and nothing in it is changed.
+  - The reason lies in how the step is made. The answer that it sends to the judge is one
+    that the rule has called right already. So the step cannot see a note that accepts a
+    form of the answer that the rule refuses, and that is what was wrong with 12 of the
+    15. The three others are of other sorts, which it does not see either.
+  - What it changes: Section 15 names two sorts of poor questions that the step is not
+    made to see, 19 of the 34. These 15 are a third. An answer in a form that the note
+    accepts and the rule refuses does not count as right (Section 11), which can make a
+    count lower. One of the 15 has a key and a note that both leave out a part of what the
+    question asks for, and that can make a count higher. `results/fields/README.md` has the
+    numbers.

@@ -39,6 +39,7 @@ WRITTEN_ON = {
     "eval_data/QUESTION_NOTES.md",
     "results/README.md",
     "results/archives/README.md",
+    "results/fields/README.md",
     "results/runs/asking-again/README.md",
     "results/runs/dev/README.md",
     "results/runs/limits-mended/README.md",
@@ -367,6 +368,9 @@ FILES = {
     ),
     "results/survey-2/outcomes.jsonl": (
         "8d0114ac671d34f5d9f6815aa9696618359b825e46befa7077fdb6e59646901f"
+    ),
+    "results/fields/trial.jsonl": (
+        "85988b273ed52fcf1eb6775e358329b6a0f5c22b4483091e1aa5ee537dde9dd7"
     ),
 }
 

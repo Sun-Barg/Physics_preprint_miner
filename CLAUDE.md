@@ -267,6 +267,11 @@ works here follows the rules below.
   trial of the fourth step and the rehearsal (Section 8 of the pre-registration) come
   before the evaluation, and nothing is tuned by them. A command that fails there is
   mended, and the change is listed under Deviations.
+- The trial was run on 2026-12-30 UTC, and `results/fields/trial.jsonl` is fixed:
+  `tests/test_fields_trial.py` holds it by its SHA-256. `drafting.altered` is not run
+  again to write it unless the owner asks for exactly that. All 82 drafts passed, the 34
+  that the owner had turned down among them. Section 8 has the step used as it is all the
+  same, so it is not mended for this.
 - What `drafting.altered` and `drafting.walk` write to `--out` holds paper text. It goes
   into `runs_private/fields/` and is never committed. `results/fields/` holds identifiers,
   kinds, counts and verdicts, and since the runs the sheet of the answers, which shows the

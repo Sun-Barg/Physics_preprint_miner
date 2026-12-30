@@ -394,7 +394,7 @@ def test_the_chances_are_those_of_the_binomial():
 # --- what the other texts say of it ---------------------------------------------------------
 
 
-def test_the_other_texts_say_what_is_planned_and_that_nothing_has_been_run(plan):
+def test_the_other_texts_say_what_is_planned_and_that_no_question_is_drafted(plan):
     readme, korean, rules = (
         " ".join((ROOT / name).read_text(encoding="utf-8").split())
         for name in ("README.md", "README.ko.md", "CLAUDE.md")
@@ -422,11 +422,10 @@ def test_the_other_texts_say_what_is_planned_and_that_nothing_has_been_run(plan)
         f"{passes(0.7, 10):.0%}."
     ) in readme
 
-    # The results of the trial of the fourth step are the first that come, and then this
-    # sentence is no longer true.
-    assert ("its plan and its code are here, and nothing of it has been run" in readme) is not (
-        RESULTS / "fields"
-    ).exists()
+    # What is said of the trial of the fourth step is held in tests/test_fields_trial.py. Once
+    # the questions are here, the second of these sentences is no longer true.
+    assert "its plan and its code are here." in readme
+    assert ("None of its questions has been drafted" in readme) is not QUESTIONS.exists()
 
 
 def test_the_sheets_that_will_come_are_kept_byte_for_byte():
