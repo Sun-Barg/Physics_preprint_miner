@@ -395,13 +395,15 @@ def test_an_answer_without_a_verdict_of_the_judge_is_not_right():
 # --- from the papers to the report ----------------------------------------------------------
 
 
-def test_the_commands_fit_each_other_from_the_papers_to_the_report(monkeypatch, tmp_path, capsys):
+def asked_and_judged(monkeypatch, folder):
+    """Papers in memory, the sixteen questions that the walk makes of them, the runs that ask
+    them through the server, and the verdicts: the world, and the files of a report."""
     monkeypatch.setenv("ANTHROPIC_API_KEY", "not-a-real-key")
     monkeypatch.setattr(loop, "code_version", lambda: dict(CODE))
     monkeypatch.setattr(origin, "code_version", lambda: dict(CODE))
-    world = World(tmp_path, cs=12, qbio=9, questions=8)
+    world = World(folder, cs=12, qbio=9, questions=8)
     assert world.walk() == 0
-    questions = tmp_path / "walk-questions.jsonl"
+    questions = folder / "walk-questions.jsonl"
 
     class Scripted_(ClaudeModel):
         """Reads the one section of a paper and hands in its value; twice a wrong one."""
@@ -423,17 +425,22 @@ def test_the_commands_fit_each_other_from_the_papers_to_the_report(monkeypatch, 
     monkeypatch.setattr(command, "ClaudeModel", Scripted_)
     monkeypatch.setattr(command, "Fetcher", lambda *args, **kwargs: None)
     monkeypatch.setattr(command, "ArxivSource", lambda fetcher: world.source)
-    runs, private = tmp_path / "runs", tmp_path / "p"
+    runs, private = folder / "runs", folder / "p"
     once = ["--repeats", "1", "--layouts", "staged"]
     argv = ["--questions", str(questions), "--out", str(runs), "--private", str(private), *once]
     assert run.main(argv, launch=command.main) == 0
     files = {"questions": questions, "runs": runs}
-    files |= {"sheet": tmp_path / "answers.csv", "key": tmp_path / "answers-key.csv"}
+    files |= {"sheet": folder / "answers.csv", "key": folder / "answers-key.csv"}
     argv = [*arguments(files), *once]
     assert sheet.main(argv) == 0
     wrong = {f"41.0 square metres ({who}).": (WRONG,) * 3 for who in ("cs-2", "q-bio-5", "q-bio-6")}
-    files["judge"] = judged_by(questions, files["sheet"], tmp_path / "judge.jsonl", wrong)
-    files |= {"made": tmp_path / "walk-summary.jsonl", "outcomes": world.outcomes}
+    files["judge"] = judged_by(questions, files["sheet"], folder / "judge.jsonl", wrong)
+    files |= {"made": folder / "walk-summary.jsonl", "outcomes": world.outcomes}
+    return world, files
+
+
+def test_the_commands_fit_each_other_from_the_papers_to_the_report(monkeypatch, tmp_path, capsys):
+    world, files = asked_and_judged(monkeypatch, tmp_path)
     capsys.readouterr()
     assert third.main(arguments(files), source=world.source) == 0
     text = capsys.readouterr().out

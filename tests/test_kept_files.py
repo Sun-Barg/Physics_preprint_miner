@@ -31,8 +31,10 @@ ROOT = Path(__file__).parent.parent
 # pre-registration gets deviations: what stands above them is held, of the first below, of
 # the second in tests/test_archives_plan.py and of the third in tests/test_fields_plan.py. A
 # README that begins with a plan gets what came back, and the test of that plan holds the
-# plan. The notes on the questions grow.
+# plan. The plan of the marks ends with what came later (tests/test_marks_plan.py). The notes
+# on the questions grow.
 WRITTEN_ON = {
+    "eval_data/MARKS_PLAN.md",
     "eval_data/PREREGISTRATION.md",
     "eval_data/PREREGISTRATION_2.md",
     "eval_data/PREREGISTRATION_3.md",

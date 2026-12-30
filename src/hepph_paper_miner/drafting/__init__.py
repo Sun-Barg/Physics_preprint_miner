@@ -42,6 +42,10 @@ checks.py, sift.py and ask.py, and with these:
                 the place that a paper is given when nobody knows how many there will be
     walk.py     the command: one paper after another through all steps, until an archive has
                 its questions
+    reread.py   two checks that mark a question and drop none (eval_data/MARKS_PLAN.md): the
+                judge reads the answer without the paper, and another model reads the question
+                again; and the command that tries both on the drafts a person has reviewed
+    marks.py    the command that marks the questions, before any of them is asked
 
-Its report is written by eval/third.py.
+Its report is written by eval/third.py, and that on the marked questions by eval/marked.py.
 """

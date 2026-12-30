@@ -58,6 +58,11 @@ works here follows the rules below.
   reads all three, so a change to any of them is another judge. `tests/test_judge.py` fails
   when one of them changes under an unchanged version: raise the version first, then pin the
   digest the failure prints.
+- `READER_VERSION` in `src/hepph_paper_miner/drafting/reread.py`: raise it whenever the
+  system prompt of the reader, the layout of a request or the form of a reply changes. The
+  reader reads all three, so a change to any of them is another reader.
+  `tests/test_reread.py` fails when one of them changes under an unchanged version: raise
+  the version first, then pin the digest the failure prints.
 - `src/hepph_paper_miner/eval/conditions.py` names the versions the evaluation uses, with the
   model, its settings and the limits of a run (`EVALUATION`). They are fixed. Do not change
   that file, a version it names or a default it covers unless the owner asks for exactly that.
@@ -95,7 +100,8 @@ works here follows the rules below.
   lists. Do not mend such a file or run a command over it again, and editing a digest until
   the test passes is not a fix. The texts that are still written on are named there: the
   READMEs, the Deviations of the three pre-registrations (Section 10 of the first and
-  Section 16 of the other two; what stands above them is held) and
+  Section 16 of the other two; what stands above them is held), Section 9 of
+  `eval_data/MARKS_PLAN.md` (what stands above it is held) and
   `eval_data/QUESTION_NOTES.md`.
 
 ## The survey
@@ -272,10 +278,25 @@ works here follows the rules below.
   again to write it unless the owner asks for exactly that. All 82 drafts passed, the 34
   that the owner had turned down among them. Section 8 has the step used as it is all the
   same, so it is not mended for this.
-- What `drafting.altered` and `drafting.walk` write to `--out` holds paper text. It goes
-  into `runs_private/fields/` and is never committed. `results/fields/` holds identifiers,
-  kinds, counts and verdicts, and since the runs the sheet of the answers, which shows the
-  questions as the question file has them. No file there holds other text of a paper.
+- Two checks mark questions of this evaluation and drop none (`drafting/reread.py`,
+  `drafting/marks.py`, `eval/marked.py`). `eval_data/MARKS_PLAN.md` says how they are made,
+  tried and read. It was committed before either was asked about anything, and its
+  Sections 1 to 8 are fixed: `tests/test_marks_plan.py` holds them by their SHA-256. What is
+  found later is written in its Section 9. Do not change the texts, the rules and the
+  settings of the reader (`r1`), the two numbers of the line of its trial or the way the
+  marks are read, unless the owner asks for exactly that, and not for what the trial or the
+  rehearsal shows.
+- The order is: the trial of these two checks, the rehearsal, the questions, their marks,
+  the runs. The rehearsal is not run before the commit that holds that plan. The marks are
+  committed with the question file, before the first run, and are not made again after it.
+  A mark drops no question, changes no grade and moves nothing that is said of an archive.
+  An agent does not write that a marked question is poor, or that one without a mark is
+  good.
+- What `drafting.altered`, `drafting.walk`, `drafting.reread` and `drafting.marks` write to
+  `--out` holds paper text or can quote it. It goes into `runs_private/fields/` and is never
+  committed. `results/fields/` holds identifiers, kinds, counts, verdicts and the names of
+  rules, and since the runs the sheet of the answers, which shows the questions as the
+  question file has them. No file there holds other text of a paper.
 - An agent does not grade an answer or change a verdict, and it does not leave a question
   out because it looks poor. An archive that falls short of a line is not asked about
   again until it passes.

@@ -62,6 +62,14 @@ PRICES: dict[str, dict[str, float]] = {
         "cache_read": 0.10,
         "output": 10.00,
     },
+    # The reader of drafting/reread.py. The same page, read 2026-12-30.
+    "claude-opus-5-6": {
+        "input": 4.00,
+        "cache_write_5m": 5.00,
+        "cache_write_1h": 8.00,
+        "cache_read": 0.20,
+        "output": 20.00,
+    },
 }
 
 RIGHT, WRONG = "right", "wrong"

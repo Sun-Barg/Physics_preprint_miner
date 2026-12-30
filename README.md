@@ -39,7 +39,7 @@ This repository is written with AI assistance and reviewed by its maintainer.
 - [x] What the maintainer's review of the whole repository found, mended under new names: four cases in which the parser lost text or gave a wrong outline, the place of the marker of a subsection whose heading is typed behind other text, and a search for an archive that is divided into categories (tool texts `staged-7` and `flat-6`, parser `6`)
 - [x] The sample of the survey split again by parser `6`, as written down before the run: the lines of four papers differ, each as foreseen. The development questions asked again on 2026-12-23 and held against the runs of 2026-11-25: all five criteria held
 - [x] A survey of the seven archives outside physics, 280 papers drawn as those of the first one were: the first of two steps that look at whether the server works in other fields as well. Nothing in the two steps is judged by hand. The plan of the survey was here before any of its papers was listed (`results/survey-2/README.md`), and the papers were fetched and counted on 2026-12-27: 255 of the 280 papers were split into sections, 22 have no TeX source, and the parser turned away 3. In each of the seven archives section headings were found in at least 80% of the papers that have a TeX source, the line that was written down before
-- [ ] A third evaluation, the second of those two steps: ten questions about papers of each of the seven archives, drafted by a model, sifted by programs and the model, and with answers that the rule and the judge grade. Its pre-registration (`eval_data/PREREGISTRATION_3.md`), its plan and its code are here. The step that stands in the place of a review was tried on 2026-12-30 on the 82 drafts that the maintainer had judged for the second evaluation: all of them pass, the 34 that were turned down as well. None of its questions has been drafted
+- [ ] A third evaluation, the second of those two steps: ten questions about papers of each of the seven archives, drafted by a model, sifted by programs and the model, and with answers that the rule and the judge grade. Its pre-registration (`eval_data/PREREGISTRATION_3.md`), its plan and its code are here. The step that stands in the place of a review was tried on 2026-12-30 on the 82 drafts that the maintainer had judged for the second evaluation: all of them pass, the 34 that were turned down as well. So two checks were added that look for questions of that sort, mark what they find and drop none (`eval_data/MARKS_PLAN.md`); neither has been tried yet. None of its questions has been drafted
 
 ## The two tool layouts
 
@@ -1366,6 +1366,24 @@ among those of the third evaluation, and its results have to be read with that.
 `results/fields/README.md` has the numbers, and says which way such questions can move the
 count of an archive.
 
+How the questions are made and what is said of an archive is not changed for that. What is
+added is a second look at the same answers. Two checks mark the questions that they find
+something against, before any question is asked, and a marked question stays and counts like
+the others:
+
+- the judge reads the answer that the model gave without the paper, which until then only
+  the rule has read. The question is marked when the judge calls that answer right;
+- another model (`claude-opus-5-6`) reads the question again, with what the maintainer was
+  shown of a draft and by the rules that such a question has to keep. The question is
+  marked when it names a rule that is broken.
+
+Beside the report it is then said how many of the marked and of the unmarked questions were
+answered right. If that is fewer than 80% of the unmarked ones, it is said here as well, right
+beside the number of archives in which the server works. Whether the other model finds what a
+person turned down is not known. It is first tried on the same 82 drafts, and is used only if
+it marks at least 17 of the 34 and at most 10 of the 48. `eval_data/MARKS_PLAN.md` was
+committed before any of this was run.
+
 Each step has one line for an archive, written down before it. That of the survey is this:
 the server is said to read the papers of an archive when section headings are found in at
 least 80% of those that have a TeX source. It is said to work in an archive when at least
@@ -1473,8 +1491,8 @@ sentence covers a lot, so here is what it stands for.
 
 **Claude sessions wrote the code and the texts.** All the code under `src/`, `tests/`
 and `scripts/` is theirs. So are this README, the READMEs under `results/`, the three
-pre-registrations and the commit messages, with what they say the records show. Every
-commit but the first names the model that worked on it in its last line.
+pre-registrations, the plan of the marks and the commit messages, with what they say the
+records show. Every commit but the first names the model that worked on it in its last line.
 
 **The maintainer decided, reviewed, ran and graded.**
 

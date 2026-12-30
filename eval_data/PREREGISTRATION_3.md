@@ -327,3 +327,17 @@ step dropped, what stopped the archive, and the cost. No hypothesis is tested.
     count lower. One of the 15 has a key and a note that both leave out a part of what the
     question asks for, and that can make a count higher. `results/fields/README.md` has the
     numbers.
+- **2026-12-30, after Section 7: two checks that mark a question and drop none.** Nothing
+  in Sections 1 to 15 is done otherwise. After the trial of the fourth step the maintainer
+  decided that two more checks look at every question that `drafting.walk` has made, and
+  mark those that they find something against. They are no part of the sifting: a marked
+  question is asked, graded and counted like the others, and Section 12 is read without
+  the marks. They look at the questions before the first run, and which of them are marked
+  is committed with the question file. Beside the report it is then said how many of the
+  marked and of the unmarked questions were answered right.
+  - `eval_data/MARKS_PLAN.md` says how the two checks are made, how they are tried first on
+    the 82 drafts of Section 8, and how the marks are read. It was committed before either
+    check was asked about anything, before the rehearsal and before the first question of
+    this evaluation was drafted.
+  - The rehearsal of Section 8 tries the two commands of that plan as well, and what the
+    checks cost counts towards the limit of Section 14.

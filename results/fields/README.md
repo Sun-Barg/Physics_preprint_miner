@@ -105,3 +105,13 @@ fields: the 82 drafts are about papers of physics and were made with the texts `
 `s1`, and the questions to come are made with `d4` and `s2`. And the verdicts that the
 step is held against are one person's, who had the passage and not the paper, from a
 draft by a model (`../archives/README.md`, "The review").
+
+## What is added after it
+
+Questions of the sorts that the maintainer turned down can be among those of the third
+evaluation, and no step of its sifting is made to see them. Two checks will look for them
+and mark what they find, and no question is dropped or counted otherwise for a mark.
+`eval_data/MARKS_PLAN.md` says how the checks are made and how the marks are read. Both are
+first tried on the same 82 drafts. The summary of that trial (`reread-trial.jsonl`), the
+marks of the questions (`marks.jsonl`) and a report on how the marked and the unmarked
+questions were answered (`marked.md`) will stand here. None of them is here yet.
