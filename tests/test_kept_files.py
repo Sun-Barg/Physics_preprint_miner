@@ -374,6 +374,9 @@ FILES = {
     "results/fields/trial.jsonl": (
         "85988b273ed52fcf1eb6775e358329b6a0f5c22b4483091e1aa5ee537dde9dd7"
     ),
+    "results/fields/reread-trial.jsonl": (
+        "43cc4311b7f1aec0628c324ff1cea36304be60d2940af8d03fb5368a20e9d612"
+    ),
 }
 
 # Sections 1 to 9 of the first pre-registration: all that stands above its deviations.

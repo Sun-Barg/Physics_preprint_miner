@@ -420,9 +420,9 @@ def test_the_readmes_say_what_the_plan_says():
     assert f"another model {model} reads the question again" in readme
     assert f"If that is fewer than {share}% of the unmarked ones, it is said here as well" in readme
     assert (
-        f"is used only if it marks at least {least} of the 34 and at most {most} of the 48."
-        in readme
-    )
+        "the other model was to be used only if it marked at least "
+        f"{least} of the 34 and at most {most} of the 48."
+    ) in readme
     assert f"문항을 쓰지 않은 모델{model}이 문항을 다시 읽고" in korean
     assert f"표시되지 않은 문항 가운데 맞은 것이 {share}% 에 못 미치면" in korean
     assert (
@@ -430,7 +430,7 @@ def test_the_readmes_say_what_the_plan_says():
         in korean
     )
     assert "no question is dropped or counted otherwise for a mark" in folder
-    assert "It is first tried on the same 82 drafts, and is used only if" in readme
+    assert "So both checks were first tried on the same 82 drafts," in readme
     assert "같은 초안 82개로 먼저 시험해" in korean
     assert "Both are first tried on the same 82 drafts." in folder
     for text in (readme, korean, folder):

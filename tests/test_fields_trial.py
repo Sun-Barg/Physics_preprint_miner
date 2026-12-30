@@ -590,7 +590,7 @@ def test_what_the_readmes_say_of_the_trial_is_what_the_file_says():
         in section
     )
     who = said_in("README.md", "## Who wrote what")
-    assert "runs with their judge, and the trial of a step of the third." in who
+    assert "runs with their judge, and for the third the trials of a step and of two" in who
 
     assert (
         f"사람의 검수 자리에 두는 검사는 {DAY} 에 둘째 평가의 초안 {len(lines)}개로 시험했다. "

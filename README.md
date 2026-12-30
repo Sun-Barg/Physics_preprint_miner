@@ -39,7 +39,7 @@ This repository is written with AI assistance and reviewed by its maintainer.
 - [x] What the maintainer's review of the whole repository found, mended under new names: four cases in which the parser lost text or gave a wrong outline, the place of the marker of a subsection whose heading is typed behind other text, and a search for an archive that is divided into categories (tool texts `staged-7` and `flat-6`, parser `6`)
 - [x] The sample of the survey split again by parser `6`, as written down before the run: the lines of four papers differ, each as foreseen. The development questions asked again on 2026-12-23 and held against the runs of 2026-11-25: all five criteria held
 - [x] A survey of the seven archives outside physics, 280 papers drawn as those of the first one were: the first of two steps that look at whether the server works in other fields as well. Nothing in the two steps is judged by hand. The plan of the survey was here before any of its papers was listed (`results/survey-2/README.md`), and the papers were fetched and counted on 2026-12-27: 255 of the 280 papers were split into sections, 22 have no TeX source, and the parser turned away 3. In each of the seven archives section headings were found in at least 80% of the papers that have a TeX source, the line that was written down before
-- [ ] A third evaluation, the second of those two steps: ten questions about papers of each of the seven archives, drafted by a model, sifted by programs and the model, and with answers that the rule and the judge grade. Its pre-registration (`eval_data/PREREGISTRATION_3.md`), its plan and its code are here. The step that stands in the place of a review was tried on 2026-12-30 on the 82 drafts that the maintainer had judged for the second evaluation: all of them pass, the 34 that were turned down as well. So two checks were added that look for questions of that sort, mark what they find and drop none (`eval_data/MARKS_PLAN.md`); neither has been tried yet. None of its questions has been drafted
+- [ ] A third evaluation, the second of those two steps: ten questions about papers of each of the seven archives, drafted by a model, sifted by programs and the model, and with answers that the rule and the judge grade. Its pre-registration (`eval_data/PREREGISTRATION_3.md`), its plan and its code are here. The step that stands in the place of a review was tried on 2026-12-30 on the 82 drafts that the maintainer had judged for the second evaluation: all of them pass, the 34 that were turned down as well. So two checks were added that look for questions of that sort, mark what they find and drop none (`eval_data/MARKS_PLAN.md`). Tried on the same 82 drafts that day, they mark 29 of the 34 and 6 of the 48 that were accepted, and both are used. None of its questions has been drafted
 
 ## The two tool layouts
 
@@ -1379,10 +1379,15 @@ the others:
 
 Beside the report it is then said how many of the marked and of the unmarked questions were
 answered right. If that is fewer than 80% of the unmarked ones, it is said here as well, right
-beside the number of archives in which the server works. Whether the other model finds what a
-person turned down is not known. It is first tried on the same 82 drafts, and is used only if
-it marks at least 17 of the 34 and at most 10 of the 48. `eval_data/MARKS_PLAN.md` was
+beside the number of archives in which the server works. `eval_data/MARKS_PLAN.md` was
 committed before any of this was run.
+
+Whether the other model finds what a person turned down was not known. So both checks were
+first tried on the same 82 drafts, and the other model was to be used only if it marked at
+least 17 of the 34 and at most 10 of the 48. On 2026-12-30 it marked 29 and 5, so it is used.
+The judge marked 7 and 1. How well the two do in other fields is not known: the 82 drafts are
+about papers of physics, and the verdicts on them began as drafts of an earlier model of the
+same maker, which the maintainer checked (`results/fields/README.md`).
 
 Each step has one line for an archive, written down before it. That of the survey is this:
 the server is said to read the papers of an archive when section headings are found in at
@@ -1525,9 +1530,9 @@ records show. Every commit but the first names the model that worked on it in it
   the API key is: the runs on the development questions, the 120 runs of the evaluation,
   the judge, the runs after each change, the first survey, the commands that fetched the
   papers of the second evaluation and drafted its questions, and its 84 runs with their
-  judge, and the trial of a step of the third. The two are the list of the second survey
-  and the fetching of its papers. Neither asks a model anything, and a Claude session that
-  he had let in ran their commands on the same computer.
+  judge, and for the third the trials of a step and of two checks. The two are the list of
+  the second survey and the fetching of its papers. Neither asks a model anything, and a
+  Claude session that he had let in ran their commands on the same computer.
 - **Graded.** He wrote every grade himself: of the 118 answers of the evaluation, of the
   twenty answers that were handed in when asked, of the six answers about the letter
   that parser `4` left out, of forty answers of the second evaluation and of the fourteen

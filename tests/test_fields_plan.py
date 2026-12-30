@@ -529,3 +529,18 @@ def test_what_is_known_of_the_two_graders_is_in_the_records():
         f"agrees with the rule on all {len(by_rule)} answers that the rule can grade by itself, "
         f"and it calls all {len(controls)} answers wrong that were made up to be wrong."
     ) in flat(11)
+
+
+# --- what is written under Deviations -------------------------------------------------------
+
+
+def test_the_papers_that_were_asked_for_by_mistake_are_in_no_list_sample_or_question():
+    _, found, entry = flat(16).partition("Section 14: four answers of arXiv that came to another")
+    papers = re.findall(r"`(\d{4}\.\d{5})v\d+`", entry)
+    assert found and len(set(papers)) == 2
+    assert "Neither paper is in a list, a sample or a question of this repository" in entry
+    files = [*RESULTS.rglob("*.jsonl"), *EVAL_DATA.glob("*.json*"), EVAL_DATA / "target_papers.txt"]
+    assert RESULTS / "survey-2" / "population.jsonl" in files
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        assert not [paper for paper in papers if paper in text], path

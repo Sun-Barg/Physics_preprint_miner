@@ -286,6 +286,10 @@ works here follows the rules below.
   settings of the reader (`r1`), the two numbers of the line of its trial or the way the
   marks are read, unless the owner asks for exactly that, and not for what the trial or the
   rehearsal shows.
+- Their trial was run on 2026-12-30 UTC as well, and `results/fields/reread-trial.jsonl` is
+  fixed: `tests/test_reread_trial.py` holds it by its SHA-256, and `drafting.marks` reads in
+  it whether the reader is used. `drafting.reread` is not run again to write it unless the
+  owner asks for exactly that. The reader reached its line, so both checks mark questions.
 - The order is: the trial of these two checks, the rehearsal, the questions, their marks,
   the runs. The rehearsal is not run before the commit that holds that plan. The marks are
   committed with the question file, before the first run, and are not made again after it.

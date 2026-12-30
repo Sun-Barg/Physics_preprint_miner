@@ -251,4 +251,11 @@ tokens of input and 20 of output, read on 2026-12-30.
 
 ## 9. What came later
 
-Nothing yet.
+- **2026-12-30: the trial of Section 4.** The maintainer ran it once, by `274502e`, the
+  commit that brought this plan, and all 328 requests came back with a reply that can be
+  read. The reader marks 29 of the 34 and 5 of the 48, so the line is reached and the reader
+  is used. The first check marks 7 of the 34 and 1 of the 48. `results/fields/README.md` has
+  the numbers, and says what they do not show. Nothing was done otherwise than Sections 1 to
+  8 have it, and nothing is changed for what came out.
+  - The trial cost $2.38, where Section 7 has $5. A request to the reader came to $0.020 on
+    average, where Section 7 has about $0.05, and one to the judge to $0.003, as it says.

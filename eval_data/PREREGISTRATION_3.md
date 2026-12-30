@@ -341,3 +341,14 @@ step dropped, what stopped the archive, and the cost. No hypothesis is tested.
     this evaluation was drafted.
   - The rehearsal of Section 8 tries the two commands of that plan as well, and what the
     checks cost counts towards the limit of Section 14.
+- **2026-12-30, Section 14: four answers of arXiv that came to another network.** Nothing
+  was asked for the evaluation. Section 14 says that no request is sent from another
+  network than that of the maintainer's computer. From 07:33 to 07:36 UTC a Claude session
+  that works on this repository tried a new test on made-up files, in a container in the
+  cloud. It ran the test from outside the repository, where the setting that leaves out the
+  tests that ask arXiv does not hold. So arXiv was asked about two papers that the made-up
+  questions happened to name, `2608.00009v1` and `2608.00012v1`, and sent the entry and the
+  source of each. How many tries went unanswered was not recorded. The session stopped the
+  test when it saw this, and deleted what had come.
+  - Neither paper is in a list, a sample or a question of this repository, so no number
+    here rests on them. The session has run such tests without a network since.

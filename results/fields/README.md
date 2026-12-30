@@ -2,17 +2,20 @@
 
 What the third evaluation leaves behind. `eval_data/PREREGISTRATION_3.md` says how its
 questions are made, asked and read, and was committed before any of its papers was
-listed. So far one thing is here, the trial of the fourth step of the sifting (Section 8
-there). None of its questions has been drafted, and nothing here is a result about the
-seven archives.
+listed. So far two things are here: the trial of the fourth step of the sifting (Section 8
+there), and the trial of two checks that mark a question and drop none
+(`eval_data/MARKS_PLAN.md`). None of its questions has been drafted, and nothing here is a
+result about the seven archives.
 
 | here | what it is |
 |---|---|
 | `trial.jsonl` | what the fourth step says of the 82 drafts of the second evaluation that the maintainer judged, as `drafting.altered` wrote it on 2026-12-30: for each draft the verdict of the review, what the judge and the rule say of its two answers, and whether it passes; then the counts, the usage and the cost |
+| `reread-trial.jsonl` | what the two checks say of the same 82 drafts, as `drafting.reread` wrote it on 2026-12-30: for each draft the verdict of the review, the verdict of the judge on the answer that was given without the paper, the rules that the reader names and which of the two checks mark the draft; then the counts, the line of the reader, the usage and the cost |
 
 No file here holds a question, an answer or other text of a paper.
-`tests/test_fields_trial.py` holds the file by its SHA-256 and against the verdicts of
-the review, and holds what is said below against the file. All times are UTC.
+`tests/test_fields_trial.py` holds the first by its SHA-256 and against the verdicts of
+the review, and holds what is said of it below against the file. `tests/test_reread_trial.py`
+does the same for the second. All times are UTC.
 
 ## The trial of the fourth step
 
@@ -112,6 +115,82 @@ Questions of the sorts that the maintainer turned down can be among those of the
 evaluation, and no step of its sifting is made to see them. Two checks will look for them
 and mark what they find, and no question is dropped or counted otherwise for a mark.
 `eval_data/MARKS_PLAN.md` says how the checks are made and how the marks are read. Both are
-first tried on the same 82 drafts. The summary of that trial (`reread-trial.jsonl`), the
-marks of the questions (`marks.jsonl`) and a report on how the marked and the unmarked
-questions were answered (`marked.md`) will stand here. None of them is here yet.
+first tried on the same 82 drafts. The summary of that trial (`reread-trial.jsonl`) is
+here. The marks of the questions (`marks.jsonl`) and a report on how the marked and the
+unmarked questions were answered (`marked.md`) will stand beside it.
+
+## The trial of the two checks
+
+The first check, `without`, has the judge read the answer that a model gave without the
+paper, and marks a draft when the judge calls that answer right. The second, `reader`, has
+`claude-opus-5-6` read the question again beside its passage, and marks a draft when it
+names a rule that is broken. The plan has both tried on the 82 drafts before they look at a
+question of the third evaluation, and it was committed before either had looked at a draft.
+
+The maintainer ran the command of the plan on 2026-12-30, from 07:09 to 07:13, by `274502e`
+with no file of the repository changed. The reader, with the texts `r1`, was asked once
+about each draft, and the judge, `j2`, three times about each answer: 328 requests in all.
+Every one came back with a reply that can be read. The reader declined none, and no two
+verdicts on the same answer differ. The record of the replies can quote a paper, so it is
+not in this repository. The reader took 212,633 input tokens and 40,642 output tokens, the
+judge 261,690 and 19,646: $1.66 and $0.72, worked out at the list prices of
+`eval/report.py` and not read from the Console. With the trial of the fourth step the third
+evaluation has cost $3.75 so far.
+
+| What the review said | Drafts | Marked | by the reader | by the judge | Not marked |
+|---|---|---|---|---|---|
+| accepted | 48 | 6 | 5 | 1 | 42 |
+| rejected | 34 | 29 | 29 | 7 | 5 |
+| rejected: the key or the note does not fit the reference answer (`key_or_note`) | 15 | 13 | 13 | 2 | 2 |
+| rejected: the passage is no running text (`not_running_text`) | 1 | 1 | 1 | 0 | 0 |
+| rejected: another reason, given in a note (`other`) | 18 | 15 | 15 | 5 | 3 |
+| all | 82 | 35 | 34 | 8 | 47 |
+
+**By the line of the plan the reader is used.** It was to be used if it marked at least 17
+of the 34 rejected drafts and at most 10 of the 48 accepted ones, and it marks 29 and 5. So
+both checks look at the questions of the third evaluation. The judge has no line. It marks
+no rejected draft that the reader does not mark as well. Nothing is changed for what the
+trial shows, no text, no rule and no number.
+
+Of the 47 drafts that neither marks the maintainer had turned down 5, which is 11%, where it
+is 41% of all 82. A question without a mark is still one in which nothing was found, and no
+more than that.
+
+### What the reader names
+
+| rule | accepted | rejected |
+|---|---|---|
+| `key_and_note_fit` | 2 | 13 |
+| `own_fact` | 0 | 12 |
+| `needs_the_paper` | 0 | 7 |
+| `no_stronger` | 3 | 0 |
+
+It names two rules for 3 of the drafts, and the four other rules for none.
+
+What was wrong with each of the 34 stands in the notes of the review, which are not in this
+repository. A Claude session that works on this repository held the replies of the reader
+beside those notes afterwards, on 2026-12-30. The plan does not ask for that, nobody has
+looked a second time, and the session was of the same model as the reader.
+
+- For 25 of the 29 the reader names what the note gives as the reason.
+- For the 4 others it names something else, which the note has as a remark beside the reason.
+- The 5 that neither check marks are of five sorts: a constant of nature is asked for; the
+  paper takes the two values over from a work that it cites; the note accepts a form of the
+  value that the rule refuses; the key lets a wrong answer through; the value is a round
+  number.
+- Of the 5 accepted drafts that the reader marks, the review had seen the same thing in 2 and
+  let it pass.
+
+### What this trial says, and what it does not
+
+It says that on these 82 drafts the reader marks most of those that the maintainer had
+turned down and few of those that they had accepted, and mostly for the same reason. It does
+not say that it would do as well beside a person who judges alone: Claude Opus 5.5 had
+drafted the verdicts and the notes, the maintainer checked each against its passage, and how
+many they changed was not counted (`../archives/README.md`, "The review"). The reader is a
+later model of the same maker, and how much of the agreement comes from that cannot be told
+from this trial.
+
+It says nothing of other fields. The 82 drafts are about papers of physics and were made
+with the texts `d3` and `s1`; the questions to come are made with `d4` and `s2`. How often
+the reader declines a question about cs, math or q-bio does not show here either.
