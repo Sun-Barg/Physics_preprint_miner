@@ -242,9 +242,9 @@ def test_the_readme_says_what_the_file_is_and_how_it_was_made():
         "the reader, the usage and the cost |" in readme
     )
     assert (
-        "`tests/test_fields_trial.py` holds the first by its SHA-256 and against the verdicts of "
-        "the review, and holds what is said of it below against the file. "
-        "`tests/test_reread_trial.py` does the same for the second. All times are UTC." in readme
+        "`tests/test_fields_trial.py` holds the first file by its SHA-256 and against the "
+        "verdicts of the review, and holds what is said of it below against the file. "
+        "`tests/test_reread_trial.py` does the same for the second," in readme
     )
 
     said = said_in(README, "## The trial of the two checks")
@@ -272,7 +272,7 @@ def test_the_readme_says_what_the_file_is_and_how_it_was_made():
         f"{judged['output_tokens']:,}: ${end['cost'][reread.BY_READER]:.2f} and "
         f"${end['cost'][reread.WITHOUT]:.2f}, worked out at the list prices of `eval/report.py` "
         "and not read from the Console. With the trial of the fourth step the third evaluation "
-        f"has cost ${first[-1]['cost'] + end['cost']['all']:.2f} so far." in said
+        f"had cost ${first[-1]['cost'] + end['cost']['all']:.2f} by then." in said
     )
 
 
@@ -464,7 +464,7 @@ def test_what_the_readmes_say_of_the_trial_is_what_the_file_says():
         f"(`{README}`)." in section
     )
     who = said_in("README.md", "## Who wrote what")
-    assert "for the third the trials of a step and of two checks." in who
+    assert "for the third the trials of a step and of two checks, and" in who
     assert (
         f"{DAY} 의 시험에서 {rejected['reader']}개와 {accepted['reader']}개에 표시했으므로 쓴다. "
         f"논문 없이 낸 답을 읽는 검사는 {rejected['without']}개와 {accepted['without']}개에 "
@@ -473,7 +473,7 @@ def test_what_the_readmes_say_of_the_trial_is_what_the_file_says():
         in korean
     )
     assert (
-        "The other is the trial of the two checks that mark a question, made that day from 07:09 "
+        "Another is the trial of the two checks that mark a question, made that day from 07:09 "
         f"to 07:13 UTC by `{RAN}`: what they say of the same drafts." in index
     )
 
@@ -506,5 +506,3 @@ def test_what_a_later_step_makes_untrue_is_said_until_then_and_no_longer():
     )
     there = (HERE / "marks.jsonl").exists() or (HERE / "marked.md").exists()
     assert (named in said_in(README, "## What is added after it")) is not there
-    cost = "the third evaluation has cost" in flat(README)
-    assert cost is two or not two

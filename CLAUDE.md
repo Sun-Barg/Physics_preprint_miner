@@ -296,6 +296,13 @@ works here follows the rules below.
   A mark drops no question, changes no grade and moves nothing that is said of an archive.
   An agent does not write that a marked question is poor, or that one without a mark is
   good.
+- The rehearsal was run on 2026-12-30 UTC by `274502e`, and no command failed. What it left
+  is fixed: `eval_data/questions_fields_rehearsal.jsonl`, the records in
+  `results/runs/fields-rehearsal/` and the files in `results/fields/rehearsal/`.
+  `tests/test_fields_rehearsal.py` holds each by its SHA-256, and the records by one digest.
+  `drafting.walk`, `drafting.marks`, `eval.run`, `eval.sheet`, `eval.judge`, `eval.third` and
+  `eval.marked` are not run over them again unless the owner asks for exactly that. Its
+  answers and its marks are no result, and an agent does not write of them as one.
 - What `drafting.altered`, `drafting.walk`, `drafting.reread` and `drafting.marks` write to
   `--out` holds paper text or can quote it. It goes into `runs_private/fields/` and is never
   committed. `results/fields/` holds identifiers, kinds, counts, verdicts and the names of

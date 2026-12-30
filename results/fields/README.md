@@ -2,20 +2,34 @@
 
 What the third evaluation leaves behind. `eval_data/PREREGISTRATION_3.md` says how its
 questions are made, asked and read, and was committed before any of its papers was
-listed. So far two things are here: the trial of the fourth step of the sifting (Section 8
-there), and the trial of two checks that mark a question and drop none
-(`eval_data/MARKS_PLAN.md`). None of its questions has been drafted, and nothing here is a
-result about the seven archives.
+listed. None of its questions has been drafted, and nothing here is a result about the
+seven archives. So far three things are here: the trial of the fourth step of the sifting
+(Section 8 there), the trial of two checks that mark a question and drop none
+(`eval_data/MARKS_PLAN.md`), and the rehearsal of every command on papers that the
+evaluation cannot come to (Section 8 there as well).
 
 | here | what it is |
 |---|---|
 | `trial.jsonl` | what the fourth step says of the 82 drafts of the second evaluation that the maintainer judged, as `drafting.altered` wrote it on 2026-12-30: for each draft the verdict of the review, what the judge and the rule say of its two answers, and whether it passes; then the counts, the usage and the cost |
 | `reread-trial.jsonl` | what the two checks say of the same 82 drafts, as `drafting.reread` wrote it on 2026-12-30: for each draft the verdict of the review, the verdict of the judge on the answer that was given without the paper, the rules that the reader names and which of the two checks mark the draft; then the counts, the line of the reader, the usage and the cost |
+| `rehearsal/candidates.jsonl` | what became of the 21 papers of the rehearsal, as `drafting.walk` wrote it on 2026-12-30: for each paper how it was split, the place that it was given, what the generator returned, which step dropped a draft and the question that was left; then the counts by archive, the usage and the cost |
+| `rehearsal/marks.jsonl` | what the two checks say of the seven questions of the rehearsal, as `drafting.marks` wrote it that day |
+| `rehearsal/answers.csv` | the sheet of the seven answers of the rehearsal, as `eval.sheet` wrote it from the records in `../runs/fields-rehearsal/`: under each question, with its reference answer and what is accepted, the answer of its run. It is the sheet the judge was given, and nobody wrote on it |
+| `rehearsal/answers-key.csv` | which run each row of that sheet stands for |
+| `rehearsal/judge.jsonl` | the record of the judge on that sheet: three requests for every answer, 21 in all, each with its verdict and one sentence on why |
+| `rehearsal/report.md` | the report that `eval.third` wrote from all of these. No archive has eight questions there, so it judges none |
+| `rehearsal/marked.md` | how the marked and the unmarked questions of the rehearsal were answered, as `eval.marked` wrote it |
 
-No file here holds a question, an answer or other text of a paper.
-`tests/test_fields_trial.py` holds the first by its SHA-256 and against the verdicts of
+The seven questions of the rehearsal are in `eval_data/questions_fields_rehearsal.jsonl`.
+The sheet shows them as that file has them, two of which name their paper by its title, and
+the answers as the public records of the runs have them, with what an answer quotes of its
+paper. No other file here holds a title, and no file holds an abstract or other text of a
+paper.
+
+`tests/test_fields_trial.py` holds the first file by its SHA-256 and against the verdicts of
 the review, and holds what is said of it below against the file. `tests/test_reread_trial.py`
-does the same for the second. All times are UTC.
+does the same for the second, and `tests/test_fields_rehearsal.py` for the questions, the
+records and the files of the rehearsal. All times are UTC.
 
 ## The trial of the fourth step
 
@@ -135,7 +149,7 @@ verdicts on the same answer differ. The record of the replies can quote a paper,
 not in this repository. The reader took 212,633 input tokens and 40,642 output tokens, the
 judge 261,690 and 19,646: $1.66 and $0.72, worked out at the list prices of
 `eval/report.py` and not read from the Console. With the trial of the fourth step the third
-evaluation has cost $3.75 so far.
+evaluation had cost $3.75 by then.
 
 | What the review said | Drafts | Marked | by the reader | by the judge | Not marked |
 |---|---|---|---|---|---|
@@ -194,3 +208,43 @@ from this trial.
 It says nothing of other fields. The 82 drafts are about papers of physics and were made
 with the texts `d3` and `s1`; the questions to come are made with `d4` and `s2`. How often
 the reader declines a question about cs, math or q-bio does not show here either.
+
+## The rehearsal
+
+Before the first question of the evaluation is drafted, every command is tried from end to
+end on papers that the evaluation cannot come to (Section 8 of the pre-registration, and for
+the two commands of the marks Section 5 of `eval_data/MARKS_PLAN.md`). They are places 81 to
+83 of every archive in the order of the survey, 21 papers in all, and the evaluation goes no
+further than place 80.
+
+The maintainer ran the commands on 2026-12-30, from 08:33 to 08:40, by `274502e` with no file
+of the repository changed: the walk through the 21 papers, the marks of the questions that
+came of it, seven runs, their sheet, the judge with 21 requests, and the two reports. **No
+command failed**, so nothing was mended and nothing is listed under Deviations for it. No
+paper was left without an answer of arXiv, and no run was spoilt. The network tests of the
+repository have to pass on the day of the runs (Section 14). From 07:26 to 07:34 six of the
+nine had failed that day, because arXiv answered every search with status 429 or not in time.
+At 08:08 all nine passed. The question file was not committed before the runs. That is a rule
+for the evaluation, whose answers count.
+
+Of the 21 papers 20 were split into sections, and one (q-fin) has no TeX source. For 11 of the
+20 the reply said that the part holds nothing to ask about, and for each of the 9 others one
+draft was looked at. Two of these were dropped, because the model had the answer right without
+the paper, and seven became questions: two about papers of math, one each about papers of cs,
+econ, eess, q-bio and stat, and none about a paper of q-fin.
+
+**One number is read off the rehearsal**, whether the limits of Section 2 are likely to be
+enough. A third of the papers made a question (7 of 21), and a paper cost $0.1144 on average.
+So an archive could come to min(80, 7 / 0.1144) × 1/3 = 20.4 questions, and ten are wanted.
+Had it been fewer than eight, the maintainer would have been asked whether the limits stay.
+They stay as they are. The number is a mean over all seven archives, and three papers of an
+archive are too few to say what that archive will come to.
+
+Nothing else is read from it. All seven answers came out right by the rule and by the judge,
+and one of the seven questions is marked, by the reader. Neither is a result: the questions are
+seven, no person has checked them, and each was kept because the model had answered it from
+its passage.
+
+The walk cost $2.40, the marks $0.21, the runs $0.23 and the judge $0.06, together $2.91 (added
+up before rounding), worked out at the list prices of `eval/report.py` and not read from the
+Console. With the two trials the third evaluation has cost $6.65 so far.

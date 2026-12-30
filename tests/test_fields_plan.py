@@ -468,7 +468,8 @@ def rows_of(name):
         return list(csv.DictReader(stream))
 
 
-# Every sheet that j2 was run on: its answers, the judge's record and the question file.
+# The sheets that j2 had been run on when Section 11 was written: the answers, the record of
+# the judge and the question file. What it was run on since is not counted there.
 JUDGED = (
     ("grading.csv", "judge/eval-j2.jsonl", "questions_eval"),
     ("archives/answers.csv", "archives/judge.jsonl", "questions_archives"),

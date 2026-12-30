@@ -10,6 +10,7 @@ No network and no LLM.
 
 import json
 import tomllib
+from collections import Counter
 from pathlib import Path
 
 from hepph_paper_miner.eval.questions import load_questions
@@ -111,14 +112,19 @@ def test_the_readme_counts_the_words_of_other_papers_as_the_question_files_hold_
         if item.anchor and item.arxiv_id != own
     ]
     titled = [name for name, question in asked if 'the paper titled "' in question.question.lower()]
-    assert (len(files), len(anchors), len(set(anchors))) == (7, 91, 80)
-    assert (sum(map(len, anchors)), max(map(len, anchors)), len(titled)) == (4284, 108, 9)
-    assert set(titled) == {"questions_archives.jsonl", "questions_rehearsal.jsonl"}
+    assert (len(files), len(anchors), len(set(anchors))) == (8, 98, 87)
+    assert (sum(map(len, anchors)), max(map(len, anchors))) == (4833, 108)
+    assert Counter(titled) == {
+        "questions_archives.jsonl": 7,
+        "questions_rehearsal.jsonl": 2,
+        "questions_fields_rehearsal.jsonl": 2,
+    }
     readme = flat(ENGLISH)
     assert (
-        "the seven question files under `eval_data/` hold 91 such anchors (80 different ones, "
-        "4,284 characters in all, none longer than 108). Nine questions of the second evaluation "
-        "and of its rehearsal name their paper by its title." in readme
+        "the eight question files under `eval_data/` hold 98 such anchors (87 different ones, "
+        "4,833 characters in all, none longer than 108). Nine questions of the second evaluation "
+        "and of its rehearsal, and two of the rehearsal of the third, name their paper by its "
+        "title." in readme
     )
 
 

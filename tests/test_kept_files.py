@@ -101,6 +101,10 @@ RECORDS = {
         120,
         "0114353fee21848760fd8fe12989417f58b77153d36bd043530c44f241af17d4",
     ),
+    "results/runs/fields-rehearsal": (
+        7,
+        "f9342539b47ec71805176615b62e3f9a83a8edcb774108648601b2375517724a",
+    ),
     "results/runs/limits-mended": (
         1,
         "734395725bd540c7ef153d7703a66a133f1fabe3efa3f98bb368dcf8f87fb067",
@@ -176,6 +180,9 @@ FILES = {
     ),
     "eval_data/questions_eval.jsonl": (
         "67f83aa79c513843d7c105e20a788979783683e70aeaaca5157896bb2dc98281"
+    ),
+    "eval_data/questions_fields_rehearsal.jsonl": (
+        "a42a46d8a59f86af15784704a129bd2e0150e12e6417106669ae8142695fecff"
     ),
     "eval_data/questions_rehearsal.jsonl": (
         "8007581ee1aa0d47b47e7bfe1149fa8161a6d6ba16526d3f357b9b56f68141f8"
@@ -376,6 +383,27 @@ FILES = {
     ),
     "results/fields/reread-trial.jsonl": (
         "43cc4311b7f1aec0628c324ff1cea36304be60d2940af8d03fb5368a20e9d612"
+    ),
+    "results/fields/rehearsal/answers-key.csv": (
+        "dbea979cabfefab1e2863a515a9b4e706ec1ad5659879d33476add2e039477d2"
+    ),
+    "results/fields/rehearsal/answers.csv": (
+        "5af2b5675f0281a380b629a19a3742c4091c338299fafc785a0f5ff29e070720"
+    ),
+    "results/fields/rehearsal/candidates.jsonl": (
+        "8378257e5482da4dc8a6de030b305f83a23ac5b9f2ac3e09e55fa51b735e7365"
+    ),
+    "results/fields/rehearsal/judge.jsonl": (
+        "c0c93e4b95b341cde3128d05151a71a1b2757686333e5f12dad84bbfd3918900"
+    ),
+    "results/fields/rehearsal/marked.md": (
+        "ea5069f3429a1bc0516f07111a417fead316cd4ca1314022143e75569498173b"
+    ),
+    "results/fields/rehearsal/marks.jsonl": (
+        "ccd1c0722e655815d1879e163fbc61fabfc8de401479198ab1d93f6bc0c3354e"
+    ),
+    "results/fields/rehearsal/report.md": (
+        "11e8b0ba617396691a1de7d616fb3991d5531ca7fec0099083fec8599811483a"
     ),
 }
 
