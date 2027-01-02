@@ -168,8 +168,8 @@ works here follows the rules below.
   the walk that makes the questions of the third evaluation names it by that.
   `survey.run` is not run over it again unless the owner asks for exactly that. Another
   parser gets a file of its own under another name.
-- The parser stays as it is from the day that sample was drawn until the last question
-  about its papers has its answer.
+- The parser stayed as it was from the day that sample was drawn until the last question
+  about its papers had its answer, on 2027-01-02 UTC.
 
 ## The second evaluation
 
@@ -268,8 +268,10 @@ works here follows the rules below.
   (`drafting/altered.py`), the rules of `drafting/fields.py` and `drafting/walk.py`, or the
   lines that `eval/third.py` reads an archive by, unless the owner asks for exactly that.
   `tests/test_neutral.py` fails when a text changes under an unchanged name.
-- The server, the parser, the prompt of the runs and the judge stay as they are until the
-  last answer of this evaluation has its verdict (`limits-mended`, `j2`).
+- The server, the parser, the prompt of the runs and the judge stayed as they were until the
+  last answer of this evaluation had its verdict, on 2027-01-02 UTC (`limits-mended`, `j2`).
+  Whatever is changed from then on gets a new name (Version markers), and nothing of this
+  evaluation is said of it.
 - No question is drafted before the outcomes of the second survey are in a commit. The
   trial of the fourth step and the rehearsal (Section 8 of the pre-registration) come
   before the evaluation, and nothing is tuned by them. A command that fails there is
@@ -313,6 +315,17 @@ works here follows the rules below.
 - math has four questions and econ eight, because their requests had cost $7 first. Neither
   gets another paper or another question. math is not judged by its answers (Section 12), and
   an agent writes that it has too few questions, not that the server fails or works there.
+- The runs were made on 2027-01-02 UTC by `febbc20`, the commit that brought the questions and
+  their marks. Their public records (`results/runs/fields/`) are fixed, and so is what was made
+  of them in `results/fields/`: the sheet of the answers, its key, the record of the judge,
+  `report.md` and `marked.md`. `tests/test_fields_runs.py` holds each by its SHA-256, and the
+  records by one digest. `eval.run`, `eval.sheet`, `eval.judge`, `eval.third` and `eval.marked`
+  are not run over them again unless the owner asks for exactly that.
+- What is said of this evaluation is what the table of its claims in the README of the
+  repository says ("What the third evaluation says, and what it does not"). "The server works in
+  six of the seven archives" stands for the two lines of Section 12 and for nothing beyond them.
+  An agent does not write it without saying that no person has read a question, an answer or a
+  grade, and does not hold the 60 of 62 against the counts of the other two evaluations.
 - What `drafting.altered`, `drafting.walk`, `drafting.reread` and `drafting.marks` write to
   `--out` holds paper text or can quote it. It goes into `runs_private/fields/` and is never
   committed. `results/fields/` holds identifiers, kinds, counts, verdicts and the names of

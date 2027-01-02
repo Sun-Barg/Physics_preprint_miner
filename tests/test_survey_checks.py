@@ -303,11 +303,10 @@ def test_what_the_readme_says_of_the_check_is_what_the_files_say():
     readme = flat(ROOT / "README.md")
     count = len(papers)
 
-    # Where the survey stands. One line under Status is not ticked, and it is not this
-    # survey's: the evaluation that asks about papers of the archives outside physics.
+    # Where the survey stands. Every line under Status is ticked.
     assert "Everything ticked under Status is done" in readme
-    assert readme.count("- [ ]") == 1
-    assert "- [ ] A third evaluation, the second of those two steps" in readme
+    assert readme.count("- [ ]") == 0
+    assert "- [x] A third evaluation, the second of those two steps" in readme
     assert "- [x] A second evaluation: " in readme
     assert (
         f"- [x] A survey of which papers the server can read, in thirteen archives: "

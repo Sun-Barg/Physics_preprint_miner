@@ -291,7 +291,8 @@ against it.
 
 All seven archives reach the line of 80% (Section 3), so the server is said to read the
 papers of each of them. That is the first of the two lines. Whether the server works in
-an archive is said only with the second, that of the answers (Section 4).
+an archive is said only with the second, that of the answers (Section 4). It was read on
+2027-01-02, and `../fields/README.md` says what came of it.
 
 ## The two shapes
 

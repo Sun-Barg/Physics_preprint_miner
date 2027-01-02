@@ -259,3 +259,9 @@ tokens of input and 20 of output, read on 2026-12-30.
   8 have it, and nothing is changed for what came out.
   - The trial cost $2.38, where Section 7 has $5. A request to the reader came to $0.020 on
     average, where Section 7 has about $0.05, and one to the judge to $0.003, as it says.
+- **2027-01-02: the marks and the line of Section 6.** The checks looked at the 62 questions of
+  the evaluation before any was asked, and mark 13. Of these 13 all are answered right, and of
+  the 49 that are not marked 47 (96%). Both checks said something of every question, so the
+  third group is empty. The line is reached. Nothing was done otherwise than Sections 1 to 8
+  have it. `results/fields/README.md` has the numbers.
+  - The marks cost $1.67, and those of the rehearsal $0.21, where Section 7 has $5 for the two.

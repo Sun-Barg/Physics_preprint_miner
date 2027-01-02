@@ -479,8 +479,8 @@ def test_what_the_main_readme_says_of_the_outcomes_is_what_the_file_says():
         "parser does not follow and does not notice. How many others lose a part of theirs in this "
         "way is not known." in said
     )
-    # What was said of papers outside physics before there were any.
-    assert "Of papers outside physics only how they are split has been counted since" in readme
+    # What the second evaluation does not cover, and where it was asked about.
+    assert "Papers outside physics were asked about later ([A third evaluation](#" in readme
 
 
 def test_what_the_other_texts_say_of_the_outcomes_is_what_the_file_says():
@@ -497,8 +497,8 @@ def test_what_the_other_texts_say_of_the_outcomes_is_what_the_file_says():
     short = min(split_papers(), key=itemgetter("chars"))
     assert f"나뉜 것으로 센 논문 가운데 한 편(`{short['id']}`)은" in korean
     assert "글의 일부가 이렇게 빠진 논문이 더 있는지는 모른다." in korean
-    # What was said of papers outside physics before there were any.
-    assert "물리 밖의 논문은 그 뒤에 절로 나뉘는지만 셌다" in korean
+    # What the second evaluation does not cover, and where it was asked about.
+    assert "물리 밖의 논문에 대해서는 그 뒤 셋째 평가에서 물었다." in korean
     assert "arXiv 의 다른 분야" not in korean
 
     assert f"and how the {found.papers} came back on {DAY}." in index

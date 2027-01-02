@@ -101,6 +101,10 @@ RECORDS = {
         120,
         "0114353fee21848760fd8fe12989417f58b77153d36bd043530c44f241af17d4",
     ),
+    "results/runs/fields": (
+        62,
+        "72066283f518aac2a69688c8f3f5b51805aab1c8ee17a4f439ab7a043a3ca580",
+    ),
     "results/runs/fields-rehearsal": (
         7,
         "f9342539b47ec71805176615b62e3f9a83a8edcb774108648601b2375517724a",
@@ -392,6 +396,21 @@ FILES = {
     ),
     "results/fields/marks.jsonl": (
         "6e57b828688e61a2dfbfb31c3d65a1c9dfc028b5b0f48649a063b7f030fbfa67"
+    ),
+    "results/fields/answers.csv": (
+        "cafaa523277b51675aefb64e1072a784dfb8b5b11b98b7c7e676907a7dd509b9"
+    ),
+    "results/fields/answers-key.csv": (
+        "d781f9c25f4c4e19b5b8f08dd1f8d2e476396e42ab5ae34c572c0cba7f4d8988"
+    ),
+    "results/fields/judge.jsonl": (
+        "42f44d1565085db6ad29db19451588db982dd6602024075641ff099632730a9c"
+    ),
+    "results/fields/report.md": (
+        "62f05b1342e6a3e1459bf675eb86023804f5bd2cc15971d2fa6c1840b0252ba0"
+    ),
+    "results/fields/marked.md": (
+        "1d7be935851008ed620685cb5c4eacf60483084e74bc12d6e3c101c8c27ad725"
     ),
     "results/fields/rehearsal/answers-key.csv": (
         "dbea979cabfefab1e2863a515a9b4e706ec1ad5659879d33476add2e039477d2"

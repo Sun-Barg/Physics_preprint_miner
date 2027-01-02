@@ -1,13 +1,16 @@
 # The files of the third evaluation
 
-What the third evaluation leaves behind. `eval_data/PREREGISTRATION_3.md` says how its
+What the third evaluation left behind. `eval_data/PREREGISTRATION_3.md` says how its
 questions are made, asked and read, and was committed before any of its papers was
-listed. Its 62 questions have been made and marked. None has been asked yet, and nothing
-here is a result about the seven archives. So far four things are here: the trial of the
-fourth step of the sifting (Section 8 there), the trial of two checks that mark a question
-and drop none (`eval_data/MARKS_PLAN.md`), the rehearsal of every command on papers that the
-evaluation cannot come to (Section 8 there as well), and what the questions were made of,
-with their marks.
+listed. Its 62 questions were asked on 2027-01-02, each once, and 60 of the answers are
+right. By the two lines of that plan the server works in six of the seven archives outside
+physics, and math has too few questions to be judged
+([What came back](#what-came-back)). No person has read a question, an answer or a grade.
+
+What came before the questions is here as well, and is no result: the trial of the fourth
+step of the sifting (Section 8 of the pre-registration), the trial of two checks that mark a
+question and drop none (`eval_data/MARKS_PLAN.md`), and the rehearsal of every command on
+papers that the evaluation cannot come to (Section 8 again).
 
 | here | what it is |
 |---|---|
@@ -22,19 +25,26 @@ with their marks.
 | `rehearsal/marked.md` | how the marked and the unmarked questions of the rehearsal were answered, as `eval.marked` wrote it |
 | `candidates.jsonl` | what became of the 292 papers that the evaluation took, as `drafting.walk` wrote it on 2027-01-02: for each paper how it was split, the place that it was given, what the generator returned, which step dropped a draft and the question that was left; then the counts by archive, the usage and the cost |
 | `marks.jsonl` | what the two checks say of each of the 62 questions, as `drafting.marks` wrote it that day: the verdict of the judge on the answer that was given without the paper, the rules that the reader names and which of the two checks mark the question; then the counts, the usage and the cost |
+| `answers.csv` | the sheet of the 62 answers, as `eval.sheet` wrote it on 2027-01-02 from the records in `../runs/fields/`: under each question, with its reference answer and what is accepted, the answer of its run. It is the sheet the judge was given, and nobody wrote on it |
+| `answers-key.csv` | which run each row of that sheet stands for |
+| `judge.jsonl` | the record of the judge on that sheet: three requests for every answer, 186 in all, each with its verdict and one sentence on why |
+| `report.md` | the report that `eval.third` wrote from all of these: what is said of each archive, and every question with its two grades |
+| `marked.md` | how the marked and the unmarked questions were answered, as `eval.marked` wrote it |
 
 The 62 questions are in `eval_data/questions_fields.jsonl`, and 19 of them name their paper
 by its title. The seven questions of the rehearsal are in
-`eval_data/questions_fields_rehearsal.jsonl`. The sheet shows them as that file has them, two
-of which name their paper by its title, and the answers as the public records of the runs
-have them, with what an answer quotes of its paper. No other file here holds a title, and no
-file holds an abstract or other text of a paper.
+`eval_data/questions_fields_rehearsal.jsonl`, and two of them name their paper by its title.
+The two sheets show the questions as these files have them, and the answers as the public
+records of the runs have them, with what an answer quotes of its paper. No other file here
+holds a title, and no file holds an abstract or other text of a paper.
 
 `tests/test_fields_trial.py` holds the first file by its SHA-256 and against the verdicts of
 the review, and holds what is said of it below against the file. `tests/test_reread_trial.py`
 does the same for the second, `tests/test_fields_rehearsal.py` for the questions, the records
-and the files of the rehearsal, and `tests/test_fields_questions.py` for the questions of the
-evaluation, `candidates.jsonl` and `marks.jsonl`. All times are UTC.
+and the files of the rehearsal, `tests/test_fields_questions.py` for the questions of the
+evaluation, `candidates.jsonl` and `marks.jsonl`, and `tests/test_fields_runs.py` for the
+records of the runs, the sheet, its key, the record of the judge and the two reports. All
+times are UTC.
 
 ## The trial of the fourth step
 
@@ -134,9 +144,9 @@ Questions of the sorts that the maintainer turned down can be among those of the
 evaluation, and no step of its sifting is made to see them. Two checks look for them and
 mark what they find, and no question is dropped or counted otherwise for a mark.
 `eval_data/MARKS_PLAN.md` says how the checks are made and how the marks are read. Both were
-first tried on the same 82 drafts. The summary of that trial (`reread-trial.jsonl`) and the
-marks of the questions (`marks.jsonl`) are here. A report on how the marked and the unmarked
-questions were answered (`marked.md`) will stand beside them.
+first tried on the same 82 drafts. The summary of that trial (`reread-trial.jsonl`), the
+marks of the questions (`marks.jsonl`) and a report on how the marked and the unmarked
+questions were answered (`marked.md`) are here.
 
 ## The trial of the two checks
 
@@ -278,13 +288,13 @@ than the pre-registration and the plan of the marks say.
 | all | 292 | 262 | 26 | 4 | 62 | | $31.48 |
 
 **math has four questions, so it is not judged by its answers.** That takes eight (Section 12
-of the pre-registration). Of math it will be said that it has too few, and whether it misses
-the line of the headings, which it does not: section headings were found in 37 of its 40
-papers in the survey (`../survey-2/README.md`). So the server can be said to work in six of
-the seven archives at most, whatever the runs answer. econ has eight questions, and seven of
-them have to be right. Where 90% of all such questions would be answered right, that comes
-out with a probability of 81%, and 8 of 10 with 93%. The limits were written down before any
-of the papers was listed, and no further paper is taken for either archive.
+of the pre-registration). Of math it is said that it has too few, and whether it misses the
+line of the headings, which it does not: section headings were found in 37 of its 40 papers
+in the survey (`../survey-2/README.md`). So before the first run the server could be said to
+work in six of the seven archives at most. econ has eight questions, and seven of them had
+to be right. Where 90% of all such questions would be answered right, that comes out with a
+probability of 81%, and 8 of 10 with 93%. The limits were written down before any of the
+papers was listed, and no further paper is taken for either archive.
 
 The papers at places 1 to 40 of an archive are the sample of the survey. 240 of the 292
 papers are of that sample. They came back as they did there, and 54 of the questions are
@@ -378,7 +388,141 @@ questions. So it does not say that they are better.
 
 The walk took 815 requests and cost $31.48, and the marks took 248 and cost $1.67, worked out
 at the list prices of `eval/report.py` and not read from the Console. With the two trials and
-the rehearsal the third evaluation has cost $39.80 so far, and the runs and their judge are
-still to come. The whole had been estimated at $39 (Section 14 of the pre-registration), and
-the two checks that were added after that at $10 (Section 7 of their plan). At $60 nothing
-more is begun before the maintainer has decided.
+the rehearsal it had cost $39.80 by then. The whole had been estimated at $39 (Section 14 of
+the pre-registration), and the two checks that were added after that at $10 (Section 7 of
+their plan). At $60 nothing more is begun before the maintainer has decided.
+
+## The runs
+
+The questions were asked on 2027-01-02, once the commit that holds them and their marks had
+been pushed. The maintainer ran the commands of Section 10, and then the one that counts the
+marked questions, from 11:58 to 12:11, by that commit (`febbc20`) with no file of the
+repository changed: 62 runs, one for each question with the layout `staged`, their sheet, the
+judge with 186 requests, and the two reports. The runs were made under the conditions
+`limits-mended`. The network tests of the repository have to pass on that day (Section 14).
+All ten passed at 11:58, right before the first run.
+
+No run was spoilt, so none was made again and no question was given up. Every run handed in
+an answer, none after the loop had asked again for it, and no tool call ended in an error.
+Every run opened the paper of its question and no other. For the 19 questions that name their
+paper by its title, the search listed that paper first. Nothing was done otherwise than the
+pre-registration and the plan of the marks say.
+
+A run was given 11,246.5 characters of tool results (3,137 to 56,608) and took 16,066.5 input
+tokens (9,392 to 98,155), 3 tool calls (2 to 11) and 4 responses (3 to 8). Each is the median
+of the 62 runs, with the range.
+
+## What came back
+
+An answer is right when the rule and the judge both call it right (Section 11), and what is
+said of an archive is read off two lines (Section 12): section headings in at least 80% of
+its papers that have a TeX source, and at least 80% of its questions answered right.
+
+| Archive | Papers of the survey without a TeX source | Section headings found, of those with one | Answered right | What is said of it |
+|---|---|---|---|---|
+| cs | 1 of 40 | 39 of 39 | 10 of 10 | works |
+| econ | 4 of 40 | 36 of 36 | 8 of 8 | works |
+| eess | 1 of 40 | 39 of 39 | 10 of 10 | works |
+| math | 0 of 40 | 37 of 40 | 4 of 4 | not judged, too few questions |
+| q-bio | 9 of 40 | 30 of 31 | 10 of 10 | works |
+| q-fin | 2 of 40 | 38 of 38 | 8 of 10 | works |
+| stat | 5 of 40 | 35 of 35 | 10 of 10 | works |
+| all | 22 of 280 | 254 of 258 | 60 of 62 | |
+
+**Six of the seven archives reach both lines: cs, econ, eess, q-bio, q-fin and stat.** That is
+what the pre-registration calls "the server works in an archive", and the words stand for the
+two lines and for nothing beyond them. q-fin has 8 of 10, which is the line itself: with one
+right answer fewer it would have fallen short of it.
+
+**math is not judged.** It has four questions, and an archive is judged from eight on. It has
+too few, and it does not miss the line of the headings. That its four answers are right is
+not read as a sign of anything.
+
+The rule and the judge both call 60 answers right, and both call one wrong. On one they
+differ, and it does not count as right. All 186 requests to the judge came back with a
+verdict, and no two verdicts on the same answer differ.
+
+By kind the right answers are 6 of 6 (`later_piece`), 11 of 11 (`appendix`), 11 of 11
+(`own_text`), 18 of 19 (`search_first`) and 14 of 15 (`named_first`). In 60 runs the model was
+given every character of the anchor of its question, and these are the 60 whose answers are
+right.
+
+### The two answers that are not right
+
+Both questions are about papers of q-fin, and neither is marked. In both runs the model had
+opened the right paper and did not read the passage that the question is bound to. It worked
+the numbers out from a table that it had read, and its answer says so.
+
+- **`q-fin-06`** (`search_first`, `2608.28397v1`). The passage stands in section `5.1`, which
+  has 26,528 characters. The run read the first 9,000 of them and did not go on, though the
+  result said that more follows. From a table in that part it worked out 1.10% and 0.338, both
+  at the coarsest grid of that table, where the paper states 0.167% and 0.046. The rule calls
+  the answer wrong, and so does the judge in all three replies.
+- **`q-fin-09`** (`named_first`, `2609.20224v1`). The passage stands in section `5.2`, and the
+  run read `7.1` and `14`. It subtracted the rounded values of a table and came to 0.074 and
+  0.090 bp, where the paper states 0.074 and 0.091. The rule calls the answer wrong. The judge
+  calls it right in all three replies and puts the difference down to rounding.
+
+### Searches for words in a paper
+
+Nobody had asked about this beforehand. In five runs (`cs-03`, `cs-04`, `econ-06`, `q-fin-08`
+and `q-fin-09`) the model already had the outline of its paper when it sent words from the
+question to `search_papers`. That tool looks through the listings of papers and not through
+their text, as its own text says, and each of the five searches came back empty. The server
+has no tool that looks for words in a paper. Four of the five answers are right all the same.
+
+### The marked questions and the others
+
+Section 6 of the plan of the marks takes the questions of the seven archives together, in
+three groups:
+
+| Questions | Answered right |
+|---|---|
+| marked | 13 of 13 |
+| not marked | 47 of 49 |
+| not looked at by every check | 0 of 0 |
+
+**The line of that plan is reached.** At least 80% of the questions that are not marked had to
+be answered right, and 96% are. Had it been missed, the README of the repository would say so
+right beside the number of archives in which the server works.
+
+Both answers that are not right are to questions without a mark. That is a difference of two
+answers, and no hypothesis is tested. Nothing was expected of the marked questions beforehand:
+a question in which a check found something can be answered right all the same, and some of
+what the checks look for makes that more likely. So this does not say that the marks are
+wrong, and it does not say that the 13 are good questions.
+
+### What the answers say, and what they do not
+
+They say that the tools led the model to the passage in 60 of 62 questions about papers of
+these fields, and that it then gave what the passage states.
+
+- **No person has confirmed any of it.** The judge is the model that answered. How its
+  verdicts compare with those of a person is known for papers of physics alone.
+- **Each question was kept because the same model had answered it right from its passage
+  alone.** So what was left to go wrong is mostly the way to the passage. How often the model
+  would answer other questions about such papers is not shown.
+- **Questions that a person would have turned down can be among the 62.** In its trial the step
+  in the place of the review let pass all 34 drafts that the maintainer had turned down. Some
+  faults of a question make a count lower and others make it higher
+  ([What it means for the questions to come](#what-it-means-for-the-questions-to-come)), and how
+  many of either sort there are is not known.
+- **Each asks for a number or a name that running text states once.** Nothing is asked about
+  tables, captions, equations, proofs or code.
+- **A paper without a TeX source cannot be read at all.** In the survey that is 9 of the 40
+  papers of q-bio, and 22 of the 280.
+- **Ten questions say little about one archive.** Where 70% of all such questions would be
+  answered right, 8 of 10 still come out right with a probability of 38%. And each question
+  was asked once.
+- **It is no comparison with physics.** In the second evaluation the layout `staged` has all
+  42 questions right. Those questions were made with other texts and a person went through
+  them, their answers were graded in another way, and the server has changed since. So the two
+  counts are not held against each other.
+
+### What the runs cost
+
+The 62 runs cost $1.91 and the judge $0.53, worked out at the list prices of `eval/report.py`
+and not read from the Console. In all the third evaluation has cost $42.24, added up before
+rounding: the two trials $3.75, the rehearsal $2.91, the questions $31.48, their marks $1.67,
+the runs and their judge. That is less than the $60 of Section 14. The sum in `report.md`,
+$33.91, is that of the questions, the runs and the judge alone.

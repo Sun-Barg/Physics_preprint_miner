@@ -206,7 +206,8 @@ def test_the_rules_for_agents_name_the_two_forms_of_the_plan_and_what_holds_them
         "`tests/test_kept_files.py` holds the first by its SHA-256, and "
         "`tests/test_survey_2_plan.py` the second" in rules
     )
-    assert "until the last question about its papers has its answer." in rules
+    # The last question about its papers was asked on the day of the runs.
+    assert "until the last question about its papers had its answer, on 2027-01-02 UTC." in rules
     assert "The parser is not changed between the sample and the last answer" in flat()
     assert "While arXiv refuses that computer, the survey waits." in rules
     assert "If arXiv refuses, the survey waits. No request is sent from another" in flat()

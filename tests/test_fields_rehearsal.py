@@ -586,14 +586,14 @@ def test_the_readme_says_what_the_files_are():
 
     assert (
         f"The {WORDS[len(asked)]} questions of the rehearsal are in "
-        f"`eval_data/{QUESTIONS.name}`. The sheet shows them as that file has them, "
-        f"{WORDS[len(titles())]} of which name their paper by its title, and the answers as the "
+        f"`eval_data/{QUESTIONS.name}`, and {WORDS[len(titles())]} of them name their paper by its "
+        "title. The two sheets show the questions as these files have them, and the answers as the "
         "public records of the runs have them, with what an answer quotes of its paper. No other "
         "file here holds a title, and no file holds an abstract or other text of a paper." in readme
     )
     assert (
         "`tests/test_fields_rehearsal.py` for the questions, the records and the files of the "
-        "rehearsal, and" in readme
+        "rehearsal," in readme
     )
 
 
@@ -768,7 +768,7 @@ def test_the_other_readmes_say_the_same_of_it():
         f"no result about an archive (`{README}`)." in section
     )
     who = said_in("README.md", "## Who wrote what")
-    assert "for the third the trials of a step and of two checks, its rehearsal, and" in who
+    assert "for the third the trials of a step and of two checks, its rehearsal, the" in who
 
     assert (
         "같은 날 셋째 평가의 명령을 모두 처음부터 끝까지 한 번 돌려 보았다(예행). 평가는 "
@@ -787,7 +787,7 @@ def test_the_other_readmes_say_the_same_of_it():
         f"{WORDS[asked]} answers and its key, the record of the judge and the two reports. The "
         f"questions are in `eval_data/{QUESTIONS.name}`." in index
     )
-    assert "Nothing there is a result about an archive |" in index
+    assert "None of the four is a result about an archive." in index
     first, last = records()[0].run["started_at"], records()[-1].end["ended_at"]
     assert (
         f"| `runs/fields-rehearsal/` | the public records of the {WORDS[len(records())]} runs of "

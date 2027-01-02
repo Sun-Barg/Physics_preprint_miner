@@ -9,14 +9,17 @@ phenomenology (hep-ph), the field of its maintainer: the papers of its first eva
 are ones he had read. It has been tried further since, and its name now says on what:
 preprints of physics. The reading tools were surveyed on 520 papers from the thirteen
 archives of arXiv's physics group, and a second evaluation asked questions about papers
-from four of them. Of papers of other fields one thing has been measured: how 280 papers
-of seven other archives are split into sections. The Python package and its command keep
-the first name (`hepph_paper_miner`, `hepph-paper-miner`): the pre-registrations and the
+from four of them. Papers of other fields came after that: a second survey counted how 280
+papers of seven other archives are split into sections, and a third evaluation asked 62
+questions about papers of these archives. The Python package and its command keep the
+first name (`hepph_paper_miner`, `hepph-paper-miner`): the pre-registrations and the
 records name them.
 
 Everything ticked under Status is done, and the results of the evaluation are below.
 Those of the second evaluation are under
-[A second evaluation: papers that nobody picked](#a-second-evaluation-papers-that-nobody-picked).
+[A second evaluation: papers that nobody picked](#a-second-evaluation-papers-that-nobody-picked),
+and those of the third under
+[A third evaluation: papers of other fields](#a-third-evaluation-papers-of-other-fields).
 
 This repository is written with AI assistance and reviewed by its maintainer.
 [Who wrote what](#who-wrote-what) says who did which part. A summary in Korean is in
@@ -39,7 +42,7 @@ This repository is written with AI assistance and reviewed by its maintainer.
 - [x] What the maintainer's review of the whole repository found, mended under new names: four cases in which the parser lost text or gave a wrong outline, the place of the marker of a subsection whose heading is typed behind other text, and a search for an archive that is divided into categories (tool texts `staged-7` and `flat-6`, parser `6`)
 - [x] The sample of the survey split again by parser `6`, as written down before the run: the lines of four papers differ, each as foreseen. The development questions asked again on 2026-12-23 and held against the runs of 2026-11-25: all five criteria held
 - [x] A survey of the seven archives outside physics, 280 papers drawn as those of the first one were: the first of two steps that look at whether the server works in other fields as well. Nothing in the two steps is judged by hand. The plan of the survey was here before any of its papers was listed (`results/survey-2/README.md`), and the papers were fetched and counted on 2026-12-27: 255 of the 280 papers were split into sections, 22 have no TeX source, and the parser turned away 3. In each of the seven archives section headings were found in at least 80% of the papers that have a TeX source, the line that was written down before
-- [ ] A third evaluation, the second of those two steps: up to ten questions about papers of each of the seven archives, drafted by a model, sifted by programs and the model, and with answers that the rule and the judge grade. Its pre-registration (`eval_data/PREREGISTRATION_3.md`), its plan and its code are here. The step that stands in the place of a review was tried on 2026-12-30 on the 82 drafts that the maintainer had judged for the second evaluation: all of them pass, the 34 that were turned down as well. So two checks were added that look for questions of that sort, mark what they find and drop none (`eval_data/MARKS_PLAN.md`). Tried on the same 82 drafts that day, they mark 29 of the 34 and 6 of the 48 that were accepted, and both are used. Every command of the evaluation was rehearsed that day on 21 papers that it cannot come to, and none failed. Its 62 questions were finished and marked on 2027-01-02: ten each for five of the archives, eight for econ, and four for math, which is too few to judge it. None has been asked yet
+- [x] A third evaluation, the second of those two steps: up to ten questions about papers of each of the seven archives, drafted by a model, sifted by programs and the model, and with answers that the rule and the judge grade. Its pre-registration (`eval_data/PREREGISTRATION_3.md`), its plan and its code are here. The step that stands in the place of a review was tried on 2026-12-30 on the 82 drafts that the maintainer had judged for the second evaluation: all of them pass, the 34 that were turned down as well. So two checks were added that look for questions of that sort, mark what they find and drop none (`eval_data/MARKS_PLAN.md`). Tried on the same 82 drafts that day, they mark 29 of the 34 and 6 of the 48 that were accepted, and both are used. Every command of the evaluation was rehearsed that day on 21 papers that it cannot come to, and none failed. Its 62 questions were finished and marked on 2027-01-02: ten each for five of the archives, eight for econ, and four for math, which is too few to judge it. They were asked that day, each once, and 60 of the 62 answers are right. By the two lines that were written down before, the server works in the six other archives. No person has read a question, an answer or a grade
 
 ## The two tool layouts
 
@@ -1351,7 +1354,8 @@ model.
   (`drafting/altered.py`). It was made to take over a part of the review. In its trial it
   took over none of it (below).
 - An answer counts as right only when the rule and the judge both call it right.
-- The server, its parser, the prompt of the runs and the judge stay as they are.
+- The server, its parser, the prompt of the runs and the judge stayed as they were until the
+  last answer had its verdict.
 
 The step in the place of the review was tried on 2026-12-30, before any of these questions
 was drafted, on the 82 drafts of the second evaluation that the maintainer had judged. All
@@ -1402,10 +1406,12 @@ The questions of the evaluation were made from 2026-12-30 to 2027-01-02. The sev
 took 292 papers, of which 262 were split into sections, and came to 62 questions: ten each
 for cs, eess, q-bio, q-fin and stat, eight for econ and four for math. In the last two the
 requests had cost $7 before there were ten. An archive with fewer than eight questions is not
-judged by its answers, as was written down before. So of math it will be said that it has too
-few, and the server can be said to work in six of the seven archives at most. Of the eight
-questions of econ seven have to be answered right. The two checks mark 13 of the 62. Nobody
-has checked the questions, and none has been asked yet (`results/fields/README.md`).
+judged by its answers, as was written down before. So of math it is said that it has too few,
+and before the first run the server could be said to work in six of the seven archives at
+most. Of the eight questions of econ seven had to be answered right. The two checks mark 13
+of the 62. Nobody has checked the questions (`results/fields/README.md`). They were asked on
+2027-01-02, and what came back is under
+[A third evaluation: papers of other fields](#a-third-evaluation-papers-of-other-fields).
 
 Each step has one line for an archive, written down before it. That of the survey is this:
 the server is said to read the papers of an archive when section headings are found in at
@@ -1499,13 +1505,78 @@ repository: `results/archives/hand.csv` is the graded sheet without them.
 | Staged answers these questions as well as flat | both layouts have all 42 right, and the reading fixed beforehand is "not worse by more than 10 points, on these questions" | the questions did not tell the layouts apart. A draft became a question only if the same model answered it right from its passage, and every run was given its anchor. Nothing here says how the layouts compare on questions that are harder to find or to answer |
 | The 84 verdicts are right | the rule, the judge and forty grades by hand agree on every answer | the judge is the model that answered, and each grade by hand had a model's note before it. No wrong answer was among the 84, so nothing shows that one would have been caught |
 | Staged is cheaper | only for these 84 runs: $1.33 against $4.06 | worked out from the usage at list prices with the API's cache on, and not read from the Console |
-| The server reads and answers beyond the papers of one field | split into sections: 494 of the 520 papers of the survey, from thirteen archives, and 237 of the 240 papers of this evaluation; answered: these 42 questions, from four archives | papers of other years; a question about a table, a caption or an equation, or one that asks for more than one fact. What the tools make of such papers and questions has not been measured. Of papers outside physics only how they are split has been counted since ([The archives outside physics](#the-archives-outside-physics)) |
+| The server reads and answers beyond the papers of one field | split into sections: 494 of the 520 papers of the survey, from thirteen archives, and 237 of the 240 papers of this evaluation; answered: these 42 questions, from four archives | papers of other years; a question about a table, a caption or an equation, or one that asks for more than one fact. What the tools make of such papers and questions has not been measured. Papers outside physics were asked about later ([A third evaluation](#a-third-evaluation-papers-of-other-fields)) |
 
 This is not "staged answers as well as flat": all 84 answers are right, and an
 evaluation in which nothing goes wrong cannot rank two layouts. It is also not a second
 run of the evaluation above. The tool texts, the prompt and the parser were changed in
 between, the questions were made in another way, and a cell has one run here where it
 has three there, so the two tables are not to be read as one.
+
+## A third evaluation: papers of other fields
+
+This is the second of the two steps that look at whether the server works outside physics.
+62 questions ask about papers of the seven archives outside arXiv's physics group, each
+about a paper of its own: ten each for cs, eess, q-bio, q-fin and stat, eight for econ and
+four for math. A model drafted them, programs and the same model sifted them, and a rule and
+the judge graded the answers. **No person has read a question, an answer or a grade.**
+[The archives outside physics](#the-archives-outside-physics) says how the questions were
+made and why nobody checks them. How an archive is read was written down in
+`eval_data/PREREGISTRATION_3.md` before any of its papers was listed, and the questions were
+committed before any run.
+
+Each question was asked once, with the layout `staged`: 62 runs, made on 2027-01-02 with
+`claude-sonnet-5-5` by `febbc20`, under the conditions that the code has had since
+2026-12-02 (`limits-mended`: tool texts `staged-7`, prompt `p3-tool`, parser `6`). arXiv and
+the API spoilt no run, and every run handed in an answer. The records are in
+`results/runs/fields/`, and the sheet of the answers, the record of the judge and the two
+reports (`report.md`, `marked.md`) in `results/fields/`.
+
+| Archive | Papers of the survey without a TeX source | Section headings found, of those with one | Answered right | What is said of it |
+|---|---|---|---|---|
+| cs | 1 of 40 | 39 of 39 | 10 of 10 | works |
+| econ | 4 of 40 | 36 of 36 | 8 of 8 | works |
+| eess | 1 of 40 | 39 of 39 | 10 of 10 | works |
+| math | 0 of 40 | 37 of 40 | 4 of 4 | not judged, too few questions |
+| q-bio | 9 of 40 | 30 of 31 | 10 of 10 | works |
+| q-fin | 2 of 40 | 38 of 38 | 8 of 10 | works |
+| stat | 5 of 40 | 35 of 35 | 10 of 10 | works |
+| all | 22 of 280 | 254 of 258 | 60 of 62 | |
+
+**By the two lines that were written down before, the server works in six of the seven
+archives: cs, econ, eess, q-bio, q-fin and stat.** In each of them section headings were found
+in at least 80% of the papers that have a TeX source, and at least 80% of the questions are
+answered right. "Works" stands for these two lines here and for nothing beyond them. q-fin
+has 8 of 10, which is the line itself. math has four questions where eight are needed, so it
+is not judged by its answers. It does not miss the line of the headings.
+
+- **Two answers are not right, both about papers of q-fin.** In both runs the model had opened
+  the right paper, did not read the passage that the question is bound to, and worked the
+  numbers out from a table that it had read. The rule and the judge both call one of the two
+  wrong. On the other they differ: it gives 0.090 where the paper states 0.091, and the judge
+  puts that down to rounding. An answer on which the two differ does not count as right.
+- **The 60 other runs were given the passage**, every character of its anchor, and these are
+  the 60 whose answers are right.
+- **The marks.** Two checks had marked 13 of the questions before any was asked. All 13 are
+  answered right, and so are 47 of the 49 without a mark. Both checks said something of every
+  question, so the third group of their plan is empty. The line for the questions without a
+  mark, 80%, is reached. A mark does not say that a question is poor, and a question without
+  one need not be good.
+- **The cost.** The runs came to $1.91 and the judge to $0.53, and the third evaluation to
+  $42.24 in all, worked out from the usage at list prices.
+
+`results/fields/README.md` goes through the two answers, and says what else the records show.
+
+### What the third evaluation says, and what it does not
+
+| Claim | Strength | What it does not cover |
+|---|---|---|
+| The server works in six of the seven archives outside physics | by two lines that were written down before any of the papers was listed, both reached in cs, econ, eess, q-bio, q-fin and stat | math, which has too few questions. Papers without a TeX source, which the server cannot read: 22 of the 280 papers of the survey, 9 of them in q-bio. Ten questions say little about one archive: where 70% of all such questions would be answered right, 8 of 10 still come out right with a probability of 38% |
+| The tools lead the model to the passage that a question is about | in 60 of the 62 runs | each question asks for a number or a name that running text states once, and names its paper by its title or its identifier. Nothing is asked about a table, a caption, an equation, a proof or code. One model, one prompt, one run for a question, and papers of three months |
+| The model answers right when it has the passage | all 60 answers that had it are right | each question was kept because the same model had answered it right from that passage alone. So this does not measure how well it answers |
+| The 62 verdicts are right | the rule and the judge agree on 61 | no person has read an answer. The judge is the model that answered, and how its verdicts compare with those of a person is known for papers of physics alone |
+| The questions are good | not shown | nobody has checked them. In its trial the step in the place of a review let pass all 34 drafts that the maintainer had turned down, so questions of such sorts can be among the 62, and how many is not known |
+| The server does as well in these fields as in physics | not measured | the 42 questions of the second evaluation were made with other texts and reviewed by a person, and their answers were graded in another way. The server has changed since as well |
 
 ## Who wrote what
 
@@ -1548,10 +1619,11 @@ records show. Every commit but the first names the model that worked on it in it
   the API key is: the runs on the development questions, the 120 runs of the evaluation,
   the judge, the runs after each change, the first survey, the commands that fetched the
   papers of the second evaluation and drafted its questions, and its 84 runs with their
-  judge, and for the third the trials of a step and of two checks, its rehearsal, and the
-  commands that made and marked its questions. The two are the list of the second survey
-  and the fetching of its papers. Neither asks a model anything, and a Claude session that
-  he had let in ran their commands on the same computer.
+  judge, and for the third the trials of a step and of two checks, its rehearsal, the
+  commands that made and marked its questions, and its 62 runs with their judge. The two
+  are the list of the second survey and the fetching of its papers. Neither asks a model
+  anything, and a Claude session that he had let in ran their commands on the same
+  computer.
 - **Graded.** He wrote every grade himself: of the 118 answers of the evaluation, of the
   twenty answers that were handed in when asked, of the six answers about the letter
   that parser `4` left out, of forty answers of the second evaluation and of the fourteen
@@ -1561,7 +1633,8 @@ records show. Every commit but the first names the model that worked on it in it
   before he wrote the grade: 10 of the 118 rows have such a note, 5 of the twenty, and
   each of the six. Of the second evaluation and its rehearsal every row was given, and
   every row had a note (the last two rows of the table below). With a draft of the same
-  model before him he held the outlines of 65 papers against the papers.
+  model before him he held the outlines of 65 papers against the papers. The answers of the
+  third evaluation have no grade by a person.
 
 **Most of the questions, and the controls, were drafted by models. He checked them, but for
 the questions of the third evaluation, which nobody has checked.** Each is said where the

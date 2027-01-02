@@ -67,13 +67,18 @@ def test_what_the_name_rests_on_is_what_the_files_count():
     assert (
         "The reading tools were surveyed on 520 papers from the thirteen archives of arXiv's "
         "physics group, and a second evaluation asked questions about papers from four of them. "
-        "Of papers of other fields one thing has been measured: how 280 papers of seven other "
-        "archives are split into sections." in said
+        "Papers of other fields came after that: a second survey counted how 280 papers of seven "
+        "other archives are split into sections, and a third evaluation asked 62 questions about "
+        "papers of these archives." in said
     )
     assert "열세 아카이브(읽기의 조사)와 네 아카이브(둘째 평가의 질문)" in flat(KOREAN)
-    assert "다른 분야의 논문에서는 일곱 아카이브의 280편이 절로 어떻게 나뉘는지만 쟀다." in flat(
-        KOREAN
+    assert (
+        "그다음에는 다른 분야의 논문으로 시험했다. 일곱 아카이브의 280편이 절로 어떻게 나뉘는지 "
+        "셌고, 셋째 평가에서 그 아카이브들의 논문에 대한 질문 62개를 물었다." in flat(KOREAN)
     )
+    fields = load_questions(ROOT / "eval_data" / "questions_fields.jsonl")
+    assert len(fields) == 62
+    assert {question.notes["archive"] for question in fields} == {p["archive"] for p in beyond}
 
 
 def test_the_readme_thanks_arxiv_and_says_that_it_is_not_arxivs():

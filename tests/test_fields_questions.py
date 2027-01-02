@@ -51,7 +51,7 @@ SURVEY_PLAN = EVAL_DATA / "survey_plan_2.json"
 POPULATION = RESULTS / "survey-2" / "population.jsonl"
 OUTCOMES = RESULTS / "survey-2" / "outcomes.jsonl"
 TRIAL = HERE / "reread-trial.jsonl"
-RUNS = RESULTS / "runs" / "fields"  # where the runs will be
+RUNS = RESULTS / "runs" / "fields"  # the runs that asked them (tests/test_fields_runs.py)
 
 QUESTIONS = EVAL_DATA / "questions_fields.jsonl"
 MADE, MARKS = HERE / "candidates.jsonl", HERE / "marks.jsonl"
@@ -470,8 +470,8 @@ def test_the_readme_says_what_the_files_are():
         "name their paper by its title." in readme
     )
     assert (
-        "and `tests/test_fields_questions.py` for the questions of the evaluation, "
-        "`candidates.jsonl` and `marks.jsonl`. All times are UTC." in readme
+        "`tests/test_fields_questions.py` for the questions of the evaluation, "
+        "`candidates.jsonl` and `marks.jsonl`, and" in readme
     )
 
 
@@ -563,14 +563,14 @@ def test_the_readme_says_which_archive_has_too_few_questions():
     assert len(with_source) == len(counted) == 40
     assert 100 * len(headings) >= third.HEADINGS_LINE * len(with_source)
     assert (
-        "Of math it will be said that it has too few, and whether it misses the line of the "
+        "Of math it is said that it has too few, and whether it misses the line of the "
         f"headings, which it does not: section headings were found in {len(headings)} of its "
-        f"{len(counted)} papers in the survey (`../survey-2/README.md`). So the server can be said "
-        "to work in six of the seven archives at most, whatever the runs answer." in said
+        f"{len(counted)} papers in the survey (`../survey-2/README.md`). So before the first run "
+        "the server could be said to work in six of the seven archives at most." in said
     )
     assert right_needed(short()["econ"]) == 7 and right_needed(10) == 8
     assert (
-        "econ has eight questions, and seven of them have to be right. Where 90% of all such "
+        "econ has eight questions, and seven of them had to be right. Where 90% of all such "
         "questions would be answered right, that comes out with a probability of "
         f"{passes(0.9, 8):.0%}, and 8 of 10 with {passes(0.9, 10):.0%}. The limits were written "
         "down before any of the papers was listed, and no further paper is taken for either "
@@ -745,10 +745,9 @@ def test_the_readme_adds_up_what_it_cost():
     assert (
         f"The walk took {requests} requests and cost ${walk:.2f}, and the marks took "
         f"{of_the_marks} and cost ${marking:.2f}, worked out at the list prices of "
-        "`eval/report.py` and not read from the Console. With the two trials and the rehearsal "
-        f"the third evaluation has cost ${so_far:.2f} so far, and the runs and their judge are "
-        f"still to come. The whole had been estimated at ${estimated} (Section 14 of the "
-        "pre-registration), and the two checks that were added after that at "
+        "`eval/report.py` and not read from the Console. With the two trials and the rehearsal it "
+        f"had cost ${so_far:.2f} by then. The whole had been estimated at ${estimated} (Section 14 "
+        "of the pre-registration), and the two checks that were added after that at "
         f"${sum(map(int, of_the_checks.groups()))} (Section 7 of their plan). At $60 nothing more "
         "is begun before the maintainer has decided." in said
     )
@@ -772,13 +771,13 @@ def test_the_other_readmes_say_the_same_of_it():
         f"{len(asked)} questions: ten each for cs, eess, q-bio, q-fin and stat, eight for econ and "
         "four for math. In the last two the requests had cost $7 before there were ten. An archive "
         "with fewer than eight questions is not judged by its answers, as was written down before. "
-        "So of math it will be said that it has too few, and the server can be said to work in six "
-        "of the seven archives at most. Of the eight questions of econ seven have to be answered "
-        f"right. The two checks mark {marked} of the {len(asked)}."
+        "So of math it is said that it has too few, and before the first run the server could be "
+        "said to work in six of the seven archives at most. Of the eight questions of econ seven "
+        f"had to be answered right. The two checks mark {marked} of the {len(asked)}."
         in said_in("README.md", "### The archives outside physics")
     )
     who = said_in("README.md", "## Who wrote what")
-    assert "its rehearsal, and the commands that made and marked its questions." in who
+    assert "its rehearsal, the commands that made and marked its questions, and" in who
 
     assert (
         f"평가의 문항은 {BEGUN} 부터 {ENDED} 까지 만들었다. 일곱 아카이브에서 논문 {len(papers)}편을 "
@@ -786,15 +785,16 @@ def test_the_other_readmes_say_the_same_of_it():
         "q-fin, stat 은 10개씩이고, econ 과 math 는 요청의 비용이 먼저 $7 에 이르러 "
         f"{short()['econ']}개와 {short()['math']}개에서 멈췄다. 문항이 {third.LEAST_QUESTIONS}개보다 "
         "적은 아카이브는 답으로 판정하지 않는다고 미리 적어 두었다. 그래서 math 는 문항이 "
-        "모자란다고만 적고, 서버가 작동한다고 말할 수 있는 아카이브는 많아야 여섯이다. econ 은 "
-        f"{short()['econ']}개 가운데 {right_needed(short()['econ'])}개가 맞아야 한다. 두 검사는 "
+        "모자란다고만 적고, 서버가 작동한다고 말할 수 있는 아카이브는 실행 전에 이미 많아야 "
+        f"여섯이었다. econ 은 {short()['econ']}개 가운데 {right_needed(short()['econ'])}개가 맞아야 "
+        "했다. 두 검사는 "
         f"{len(asked)}개 가운데 {marked}개에 표시했다." in korean
     )
     assert (
         f"The fourth is what the questions of the evaluation were made of, by `{RAN}` from {BEGUN} "
         f"to {ENDED}: what became of the {len(papers)} papers (`fields/{MADE.name}`), and what the "
         f"two checks say of each question (`fields/{MARKS.name}`). Those questions are in "
-        f"`eval_data/{QUESTIONS.name}`. Nothing there is a result about an archive |" in index
+        f"`eval_data/{QUESTIONS.name}`. None of the four is a result about an archive." in index
     )
 
 
@@ -818,7 +818,7 @@ def test_the_texts_say_that_nobody_has_checked_the_questions():
         "셋째 평가의 62문항과 그 예행의 일곱 문항은 모델이 초안을 쓰고 프로그램과 모델이 걸렀다."
         in korean
     )
-    assert "이 문항들은 아무도 확인하지 않았고" in korean
+    assert "이 문항들은 아무도 확인하지 않았다." in korean
     assert len(load_questions(QUESTIONS)) == 62
 
 

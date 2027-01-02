@@ -550,7 +550,7 @@ def test_a_section_that_is_referred_to_is_the_one_that_is_meant():
         assert len(re.findall(r"Section \d+", text)) == len(mentions)
     readme = flat(README)
     assert "`eval_data/PREREGISTRATION_3.md` says how its questions are made" in readme
-    assert "the trial of the fourth step of the sifting (Section 8 there)" in readme
+    assert "the trial of the fourth step of the sifting (Section 8 of the pre-" in readme
     assert headings["8"].startswith("Before the questions: a trial")
 
 
