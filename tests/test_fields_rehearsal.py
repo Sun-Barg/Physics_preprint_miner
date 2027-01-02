@@ -592,8 +592,8 @@ def test_the_readme_says_what_the_files_are():
         "file here holds a title, and no file holds an abstract or other text of a paper." in readme
     )
     assert (
-        "and `tests/test_fields_rehearsal.py` for the questions, the records and the files of the "
-        "rehearsal. All times are UTC." in readme
+        "`tests/test_fields_rehearsal.py` for the questions, the records and the files of the "
+        "rehearsal, and" in readme
     )
 
 
@@ -737,7 +737,7 @@ def test_the_readme_adds_up_what_it_cost():
         f"${cost['runs']:.2f} and the judge ${cost['judge']:.2f}, together "
         f"${sum(cost.values()):.2f} (added up before rounding), worked out at the list prices of "
         "`eval/report.py` and not read from the Console. With the two trials the third evaluation "
-        f"has cost ${cost_so_far():.2f} so far." in said_in(README, "## The rehearsal")
+        f"had cost ${cost_so_far():.2f} by then." in said_in(README, "## The rehearsal")
     )
     # Far from the line at which nothing more is begun before the maintainer has decided.
     registered = flat("eval_data/PREREGISTRATION_3.md")
@@ -768,7 +768,7 @@ def test_the_other_readmes_say_the_same_of_it():
         f"no result about an archive (`{README}`)." in section
     )
     who = said_in("README.md", "## Who wrote what")
-    assert "for the third the trials of a step and of two checks, and its rehearsal." in who
+    assert "for the third the trials of a step and of two checks, its rehearsal, and" in who
 
     assert (
         "같은 날 셋째 평가의 명령을 모두 처음부터 끝까지 한 번 돌려 보았다(예행). 평가는 "
@@ -785,9 +785,9 @@ def test_the_other_readmes_say_the_same_of_it():
         "made that day from 08:33 to 08:40 UTC by the same commit (`fields/rehearsal/`): what "
         f"became of the papers, the marks of the {WORDS[asked]} questions, the sheet of the "
         f"{WORDS[asked]} answers and its key, the record of the judge and the two reports. The "
-        f"questions are in `eval_data/{QUESTIONS.name}`. Nothing there is a result about an "
-        "archive |" in index
+        f"questions are in `eval_data/{QUESTIONS.name}`." in index
     )
+    assert "Nothing there is a result about an archive |" in index
     first, last = records()[0].run["started_at"], records()[-1].end["ended_at"]
     assert (
         f"| `runs/fields-rehearsal/` | the public records of the {WORDS[len(records())]} runs of "

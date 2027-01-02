@@ -195,7 +195,7 @@ def test_every_text_says_that_nobody_judges_anything_and_what_the_survey_is_for(
     assert "Whether it works in other fields as well is looked at in two steps." in readme
     # Every archive is asked about, so nothing the survey finds can pick the fields.
     assert "All seven archives are asked about, whatever the survey finds in them." in flat()
-    assert "The second step will ask questions about papers of all seven archives" in readme
+    assert "The second step asks questions about papers of all seven archives" in readme
 
 
 def test_the_rules_for_agents_name_the_two_forms_of_the_plan_and_what_holds_them():

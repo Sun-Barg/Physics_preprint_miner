@@ -123,16 +123,19 @@ def test_the_section_counts_the_questions_of_the_second_evaluation_as_the_files_
 
 
 def test_the_section_says_that_nobody_has_checked_the_questions_of_the_third_evaluation():
-    asked = lines_of(DATA / "questions_fields_rehearsal.jsonl")
+    asked = lines_of(DATA / "questions_fields.jsonl")
+    rehearsal = lines_of(DATA / "questions_fields_rehearsal.jsonl")
     assert (
-        f"| The {WORDS[len(asked)]} questions of the rehearsal of the third evaluation | "
-        "`claude-sonnet-5-5`, asked by `drafting.walk` for a question about a given part of a "
-        "paper; programs and requests to the same model sifted the drafts | nobody has checked "
-        "them, as nobody will check those of the evaluation (third pre-registration, Section "
-        "15). Two checks by models mark a question that they find something against, and drop "
-        "none (`eval_data/MARKS_PLAN.md`) |" in section()
+        f"| The {len(asked)} questions of the third evaluation, and the {WORDS[len(rehearsal)]} of "
+        "its rehearsal | `claude-sonnet-5-5`, asked by `drafting.walk` for questions about a given "
+        "part of a paper; programs and requests to the same model sifted the drafts | nobody has "
+        "checked them, and no person judges anything in this evaluation (third pre-registration, "
+        "Sections 1 and 15). Two checks by models mark a question that they find something "
+        "against, and drop none (`eval_data/MARKS_PLAN.md`) |" in section()
     )
     registered = (DATA / "PREREGISTRATION_3.md").read_text(encoding="utf-8")
+    _, _, aim = registered.partition("\n## 1. What is asked, and why\n")
+    assert "No person judges anything in this evaluation." in aim.partition("\n## 2. ")[0]
     _, _, limits = registered.partition("\n## 15. Known limits, stated before the runs\n")
     assert limits.strip().startswith("- **No person has read a question, an answer or a grade.")
 

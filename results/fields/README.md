@@ -2,11 +2,12 @@
 
 What the third evaluation leaves behind. `eval_data/PREREGISTRATION_3.md` says how its
 questions are made, asked and read, and was committed before any of its papers was
-listed. None of its questions has been drafted, and nothing here is a result about the
-seven archives. So far three things are here: the trial of the fourth step of the sifting
-(Section 8 there), the trial of two checks that mark a question and drop none
-(`eval_data/MARKS_PLAN.md`), and the rehearsal of every command on papers that the
-evaluation cannot come to (Section 8 there as well).
+listed. Its 62 questions have been made and marked. None has been asked yet, and nothing
+here is a result about the seven archives. So far four things are here: the trial of the
+fourth step of the sifting (Section 8 there), the trial of two checks that mark a question
+and drop none (`eval_data/MARKS_PLAN.md`), the rehearsal of every command on papers that the
+evaluation cannot come to (Section 8 there as well), and what the questions were made of,
+with their marks.
 
 | here | what it is |
 |---|---|
@@ -19,17 +20,21 @@ evaluation cannot come to (Section 8 there as well).
 | `rehearsal/judge.jsonl` | the record of the judge on that sheet: three requests for every answer, 21 in all, each with its verdict and one sentence on why |
 | `rehearsal/report.md` | the report that `eval.third` wrote from all of these. No archive has eight questions there, so it judges none |
 | `rehearsal/marked.md` | how the marked and the unmarked questions of the rehearsal were answered, as `eval.marked` wrote it |
+| `candidates.jsonl` | what became of the 292 papers that the evaluation took, as `drafting.walk` wrote it on 2027-01-02: for each paper how it was split, the place that it was given, what the generator returned, which step dropped a draft and the question that was left; then the counts by archive, the usage and the cost |
+| `marks.jsonl` | what the two checks say of each of the 62 questions, as `drafting.marks` wrote it that day: the verdict of the judge on the answer that was given without the paper, the rules that the reader names and which of the two checks mark the question; then the counts, the usage and the cost |
 
-The seven questions of the rehearsal are in `eval_data/questions_fields_rehearsal.jsonl`.
-The sheet shows them as that file has them, two of which name their paper by its title, and
-the answers as the public records of the runs have them, with what an answer quotes of its
-paper. No other file here holds a title, and no file holds an abstract or other text of a
-paper.
+The 62 questions are in `eval_data/questions_fields.jsonl`, and 19 of them name their paper
+by its title. The seven questions of the rehearsal are in
+`eval_data/questions_fields_rehearsal.jsonl`. The sheet shows them as that file has them, two
+of which name their paper by its title, and the answers as the public records of the runs
+have them, with what an answer quotes of its paper. No other file here holds a title, and no
+file holds an abstract or other text of a paper.
 
 `tests/test_fields_trial.py` holds the first file by its SHA-256 and against the verdicts of
 the review, and holds what is said of it below against the file. `tests/test_reread_trial.py`
-does the same for the second, and `tests/test_fields_rehearsal.py` for the questions, the
-records and the files of the rehearsal. All times are UTC.
+does the same for the second, `tests/test_fields_rehearsal.py` for the questions, the records
+and the files of the rehearsal, and `tests/test_fields_questions.py` for the questions of the
+evaluation, `candidates.jsonl` and `marks.jsonl`. All times are UTC.
 
 ## The trial of the fourth step
 
@@ -126,12 +131,12 @@ draft by a model (`../archives/README.md`, "The review").
 ## What is added after it
 
 Questions of the sorts that the maintainer turned down can be among those of the third
-evaluation, and no step of its sifting is made to see them. Two checks will look for them
-and mark what they find, and no question is dropped or counted otherwise for a mark.
-`eval_data/MARKS_PLAN.md` says how the checks are made and how the marks are read. Both are
-first tried on the same 82 drafts. The summary of that trial (`reread-trial.jsonl`) is
-here. The marks of the questions (`marks.jsonl`) and a report on how the marked and the
-unmarked questions were answered (`marked.md`) will stand beside it.
+evaluation, and no step of its sifting is made to see them. Two checks look for them and
+mark what they find, and no question is dropped or counted otherwise for a mark.
+`eval_data/MARKS_PLAN.md` says how the checks are made and how the marks are read. Both were
+first tried on the same 82 drafts. The summary of that trial (`reread-trial.jsonl`) and the
+marks of the questions (`marks.jsonl`) are here. A report on how the marked and the unmarked
+questions were answered (`marked.md`) will stand beside them.
 
 ## The trial of the two checks
 
@@ -247,4 +252,133 @@ its passage.
 
 The walk cost $2.40, the marks $0.21, the runs $0.23 and the judge $0.06, together $2.91 (added
 up before rounding), worked out at the list prices of `eval/report.py` and not read from the
-Console. With the two trials the third evaluation has cost $6.65 so far.
+Console. With the two trials the third evaluation had cost $6.65 by then.
+
+## The questions
+
+`drafting.walk` made the questions, and `drafting.marks` had the two checks mark them. The
+maintainer ran both by `d223eda`, the commit that brought the rehearsal, with no file of the
+repository changed. The first was begun on 2026-12-30 at 11:54. At 12:02 arXiv did not answer
+the search for the title of the 13th paper of cs in time. So cs waited, as Section 2 of the
+pre-registration has it, and the six other archives went on to where they stop. When the
+command was started again the search was answered, cs went on from that paper, and the
+question file was written on 2027-01-02 at 09:17. The marks were made that day, from 09:17 to
+09:20. No paper was left out because arXiv gave no answer, and nothing was done otherwise
+than the pre-registration and the plan of the marks say.
+
+| Archive | Papers taken | Split into sections | No TeX source | Turned away by the parser | Questions | What stopped it | Cost |
+|---|---|---|---|---|---|---|---|
+| cs | 18 | 17 | 1 | 0 | 10 | ten questions | $2.35 |
+| econ | 57 | 51 | 5 | 1 | 8 | $7 spent | $7.15 |
+| eess | 31 | 31 | 0 | 0 | 10 | ten questions | $2.71 |
+| math | 52 | 50 | 0 | 2 | 4 | $7 spent | $7.25 |
+| q-bio | 63 | 48 | 14 | 1 | 10 | ten questions | $4.30 |
+| q-fin | 32 | 31 | 1 | 0 | 10 | ten questions | $3.43 |
+| stat | 39 | 34 | 5 | 0 | 10 | ten questions | $4.29 |
+| all | 292 | 262 | 26 | 4 | 62 | | $31.48 |
+
+**math has four questions, so it is not judged by its answers.** That takes eight (Section 12
+of the pre-registration). Of math it will be said that it has too few, and whether it misses
+the line of the headings, which it does not: section headings were found in 37 of its 40
+papers in the survey (`../survey-2/README.md`). So the server can be said to work in six of
+the seven archives at most, whatever the runs answer. econ has eight questions, and seven of
+them have to be right. Where 90% of all such questions would be answered right, that comes
+out with a probability of 81%, and 8 of 10 with 93%. The limits were written down before any
+of the papers was listed, and no further paper is taken for either archive.
+
+The papers at places 1 to 40 of an archive are the sample of the survey. 240 of the 292
+papers are of that sample. They came back as they did there, and 54 of the questions are
+about them. The 52 others, of econ, math and q-bio, gave 8.
+
+The rehearsal had put the limits at about 20 questions for an archive. By the same
+arithmetic these 292 papers come to 13.8: 62 of them made a question, and a paper cost
+$0.1078 on average. Archive by archive it runs from 3.9 for math to 29.7 for cs, which a mean
+over three papers of each could not show.
+
+### The drafts
+
+One paper of q-fin that was split is not asked about. It is `2609.06422v1`, which is known to
+have lost nearly all of its text (`../survey-2/README.md`), and it holds no place. The
+generator was asked once about each of the 261 others, and the drafts of a paper were looked
+at one after another until one had passed every step.
+
+| Archive | Asked about | Nothing to ask about | With drafts | Drafts looked at | Failed a check | Right without the paper | Questions |
+|---|---|---|---|---|---|---|---|
+| cs | 17 | 7 | 10 | 11 | 1 | 0 | 10 |
+| econ | 51 | 38 | 13 | 19 | 3 | 8 | 8 |
+| eess | 31 | 20 | 11 | 16 | 4 | 2 | 10 |
+| math | 50 | 39 | 11 | 18 | 7 | 7 | 4 |
+| q-bio | 48 | 31 | 17 | 27 | 7 | 10 | 10 |
+| q-fin | 30 | 18 | 12 | 14 | 3 | 1 | 10 |
+| stat | 34 | 23 | 11 | 11 | 0 | 1 | 10 |
+| all | 261 | 176 | 85 | 116 | 25 | 29 | 62 |
+
+- The filter that asks a question with its passage dropped no draft. Neither did the fourth
+  step, as in its trial.
+- 25 drafts failed 33 checks between them, a draft being counted under each check that it
+  failed: a value of the key stands elsewhere in the paper (`not_elsewhere`, 14) or is not
+  written in the anchor (`key_in_anchor`, 8), the question holds what it may not
+  (`question_clean`, 7), a value of the key stands in the title or the abstract
+  (`not_in_listing`, 3), and a number of the key has one digit (`two_digits`, 1).
+- 51 questions are the first draft about their paper, 8 the second and 3 the third. 23 papers
+  had drafts of which none passed.
+
+By kind the questions are these:
+
+| Archive | `later_piece` | `appendix` | `own_text` | `search_first` | `named_first` | All |
+|---|---|---|---|---|---|---|
+| cs | 1 | 2 | 3 | 2 | 2 | 10 |
+| econ | 2 | 1 | 0 | 4 | 1 | 8 |
+| eess | 0 | 1 | 1 | 4 | 4 | 10 |
+| math | 1 | 0 | 0 | 1 | 2 | 4 |
+| q-bio | 1 | 4 | 1 | 2 | 2 | 10 |
+| q-fin | 1 | 2 | 3 | 3 | 1 | 10 |
+| stat | 0 | 1 | 3 | 3 | 3 | 10 |
+| all | 6 | 11 | 11 | 19 | 15 | 62 |
+
+The 19 of `search_first` name their paper by its title, and the 43 others by its identifier.
+arXiv was asked for the titles of 63 papers, and 62 came first in their search. The other one
+was no longer listed in the version that was taken, so it was not asked about by its title.
+
+The SHA-256 of the question file is
+`90be0b137c4bc1aaec345334bd476bca37bd9b531a9356a176a30e8a6fef564f`. The pre-registration
+names the file by it in Sections 9 and 10, where the words for it stood until this file was
+there, and the first lines of `candidates.jsonl` and `marks.jsonl` name it as well.
+
+### The marks
+
+The two checks looked at all 62 questions before any of them was asked. They mark 13. The
+reader names a rule for each of the 13, and for one of them the judge also calls the answer
+right that was given without the paper.
+
+| Archive | Questions | Marked | Not marked |
+|---|---|---|---|
+| cs | 10 | 0 | 10 |
+| econ | 8 | 4 | 4 |
+| eess | 10 | 3 | 7 |
+| math | 4 | 1 | 3 |
+| q-bio | 10 | 1 | 9 |
+| q-fin | 10 | 2 | 8 |
+| stat | 10 | 2 | 8 |
+| all | 62 | 13 | 49 |
+
+The reader names `key_and_note_fit` for 5 questions, `needs_the_paper` for 5, `own_fact` for 3
+and `reads_one_way` for 1, and the four other rules for none. It names two rules for one of
+the 13. Every reply of the reader can be read, those on questions about cs, math and q-bio as
+well, and every answer that was given without the paper has a verdict. So no question stands
+apart as one that not every check has looked at (Section 6 of the plan).
+
+A mark changes nothing for its question, and it does not say that the question is poor. How
+often a mark is right in these fields is not known. In the trial the two checks had marked 35
+of the 82 drafts, a larger share. What makes the difference cannot be told: the fields are
+others, the texts that made the questions are others, and no person has checked these
+questions. So it does not say that they are better.
+
+### What it cost
+
+The walk took 815 requests and cost $31.48, and the marks took 248 and cost $1.67, worked out
+at the list prices of `eval/report.py` and not read from the Console. With the two trials and
+the rehearsal the third evaluation has cost $39.80 so far, and the runs and their judge are
+still to come. The whole had been estimated at $39 (Section 14 of the pre-registration), and
+the two checks that were added after that at $10 (Section 7 of their plan). At $60 nothing
+more is begun before the maintainer has decided.

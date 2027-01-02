@@ -176,7 +176,7 @@ The questions stand archive by archive, in the order in which their papers came,
 `cs-01`, `cs-02` and so on: 70 at most. The mark for the paper becomes
 `arXiv:<identifier>`, and for `search_first` the title that arXiv lists. The file is
 `eval_data/questions_fields.jsonl`. Its SHA-256 is put here by the commit that adds the
-file, before any run: `<SHA-256 of the question file>`. After that no question is
+file, before any run: `90be0b137c4bc1aaec345334bd476bca37bd9b531a9356a176a30e8a6fef564f`. After that no question is
 changed, added or left out.
 
 ## 10. Conditions and runs
@@ -193,7 +193,7 @@ the summary of the first are committed before the second is started.
 
 ```
 uv run python -m hepph_paper_miner.drafting.walk --plan eval_data/fields_plan.json --out runs_private/fields/walk.jsonl --questions eval_data/questions_fields.jsonl --summary results/fields/candidates.jsonl
-uv run python -m hepph_paper_miner.eval.run --questions eval_data/questions_fields.jsonl --out results/runs/fields --repeats 1 --layouts staged --questions-sha256 <SHA-256 of the question file>
+uv run python -m hepph_paper_miner.eval.run --questions eval_data/questions_fields.jsonl --out results/runs/fields --repeats 1 --layouts staged --questions-sha256 90be0b137c4bc1aaec345334bd476bca37bd9b531a9356a176a30e8a6fef564f
 uv run python -m hepph_paper_miner.eval.sheet --questions eval_data/questions_fields.jsonl --runs results/runs/fields --repeats 1 --layouts staged --sheet results/fields/answers.csv --key results/fields/answers-key.csv
 uv run python -m hepph_paper_miner.eval.judge --questions eval_data/questions_fields.jsonl --sheet results/fields/answers.csv --out results/fields/judge.jsonl
 uv run python -m hepph_paper_miner.eval.third --questions eval_data/questions_fields.jsonl --runs results/runs/fields --sheet results/fields/answers.csv --key results/fields/answers-key.csv --judge results/fields/judge.jsonl --made results/fields/candidates.jsonl --outcomes results/survey-2/outcomes.jsonl --out results/fields/report.md

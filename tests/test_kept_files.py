@@ -181,6 +181,9 @@ FILES = {
     "eval_data/questions_eval.jsonl": (
         "67f83aa79c513843d7c105e20a788979783683e70aeaaca5157896bb2dc98281"
     ),
+    "eval_data/questions_fields.jsonl": (
+        "90be0b137c4bc1aaec345334bd476bca37bd9b531a9356a176a30e8a6fef564f"
+    ),
     "eval_data/questions_fields_rehearsal.jsonl": (
         "a42a46d8a59f86af15784704a129bd2e0150e12e6417106669ae8142695fecff"
     ),
@@ -383,6 +386,12 @@ FILES = {
     ),
     "results/fields/reread-trial.jsonl": (
         "43cc4311b7f1aec0628c324ff1cea36304be60d2940af8d03fb5368a20e9d612"
+    ),
+    "results/fields/candidates.jsonl": (
+        "88c9a2d023e38b9d3291466f9776323dccd8015bb0f9f8ee9fa33dd23f2c1908"
+    ),
+    "results/fields/marks.jsonl": (
+        "6e57b828688e61a2dfbfb31c3d65a1c9dfc028b5b0f48649a063b7f030fbfa67"
     ),
     "results/fields/rehearsal/answers-key.csv": (
         "dbea979cabfefab1e2863a515a9b4e706ec1ad5659879d33476add2e039477d2"

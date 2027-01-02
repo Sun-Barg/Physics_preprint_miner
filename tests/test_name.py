@@ -112,18 +112,19 @@ def test_the_readme_counts_the_words_of_other_papers_as_the_question_files_hold_
         if item.anchor and item.arxiv_id != own
     ]
     titled = [name for name, question in asked if 'the paper titled "' in question.question.lower()]
-    assert (len(files), len(anchors), len(set(anchors))) == (8, 98, 87)
-    assert (sum(map(len, anchors)), max(map(len, anchors))) == (4833, 108)
+    assert (len(files), len(anchors), len(set(anchors))) == (9, 160, 149)
+    assert (sum(map(len, anchors)), max(map(len, anchors))) == (9217, 111)
     assert Counter(titled) == {
         "questions_archives.jsonl": 7,
         "questions_rehearsal.jsonl": 2,
+        "questions_fields.jsonl": 19,
         "questions_fields_rehearsal.jsonl": 2,
     }
     readme = flat(ENGLISH)
     assert (
-        "the eight question files under `eval_data/` hold 98 such anchors (87 different ones, "
-        "4,833 characters in all, none longer than 108). Nine questions of the second evaluation "
-        "and of its rehearsal, and two of the rehearsal of the third, name their paper by its "
+        "the nine question files under `eval_data/` hold 160 such anchors (149 different ones, "
+        "9,217 characters in all, none longer than 111). Nine questions of the second evaluation "
+        "and of its rehearsal, and 21 of the third and of its rehearsal, name their paper by its "
         "title." in readme
     )
 

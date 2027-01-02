@@ -39,7 +39,7 @@ This repository is written with AI assistance and reviewed by its maintainer.
 - [x] What the maintainer's review of the whole repository found, mended under new names: four cases in which the parser lost text or gave a wrong outline, the place of the marker of a subsection whose heading is typed behind other text, and a search for an archive that is divided into categories (tool texts `staged-7` and `flat-6`, parser `6`)
 - [x] The sample of the survey split again by parser `6`, as written down before the run: the lines of four papers differ, each as foreseen. The development questions asked again on 2026-12-23 and held against the runs of 2026-11-25: all five criteria held
 - [x] A survey of the seven archives outside physics, 280 papers drawn as those of the first one were: the first of two steps that look at whether the server works in other fields as well. Nothing in the two steps is judged by hand. The plan of the survey was here before any of its papers was listed (`results/survey-2/README.md`), and the papers were fetched and counted on 2026-12-27: 255 of the 280 papers were split into sections, 22 have no TeX source, and the parser turned away 3. In each of the seven archives section headings were found in at least 80% of the papers that have a TeX source, the line that was written down before
-- [ ] A third evaluation, the second of those two steps: ten questions about papers of each of the seven archives, drafted by a model, sifted by programs and the model, and with answers that the rule and the judge grade. Its pre-registration (`eval_data/PREREGISTRATION_3.md`), its plan and its code are here. The step that stands in the place of a review was tried on 2026-12-30 on the 82 drafts that the maintainer had judged for the second evaluation: all of them pass, the 34 that were turned down as well. So two checks were added that look for questions of that sort, mark what they find and drop none (`eval_data/MARKS_PLAN.md`). Tried on the same 82 drafts that day, they mark 29 of the 34 and 6 of the 48 that were accepted, and both are used. Every command of the evaluation was rehearsed that day on 21 papers that it cannot come to, and none failed. None of its questions has been drafted
+- [ ] A third evaluation, the second of those two steps: up to ten questions about papers of each of the seven archives, drafted by a model, sifted by programs and the model, and with answers that the rule and the judge grade. Its pre-registration (`eval_data/PREREGISTRATION_3.md`), its plan and its code are here. The step that stands in the place of a review was tried on 2026-12-30 on the 82 drafts that the maintainer had judged for the second evaluation: all of them pass, the 34 that were turned down as well. So two checks were added that look for questions of that sort, mark what they find and drop none (`eval_data/MARKS_PLAN.md`). Tried on the same 82 drafts that day, they mark 29 of the 34 and 6 of the 48 that were accepted, and both are used. Every command of the evaluation was rehearsed that day on 21 papers that it cannot come to, and none failed. Its 62 questions were finished and marked on 2027-01-02: ten each for five of the archives, eight for econ, and four for math, which is too few to judge it. None has been asked yet
 
 ## The two tool layouts
 
@@ -1337,12 +1337,12 @@ text: `2609.06422v1` (q-fin) reads the files that hold its sections through a ma
 which the parser does not follow and does not notice. How many others lose a part of
 theirs in this way is not known.
 
-The second step will ask questions about papers of all seven archives, ten for each. It
+The second step asks questions about papers of all seven archives, up to ten for each. It
 is a third evaluation, with a pre-registration of its own
 (`eval_data/PREREGISTRATION_3.md`). No person judges anything in the two steps: papers of
 seven fields are more than one person can check. So no outline of this survey is held
-against its paper, and the questions will be sifted and the answers graded by programs
-and a model.
+against its paper, and the questions are sifted and the answers graded by programs and a
+model.
 
 - The texts that draft and sift the questions are those of the second evaluation without
   what they say of physics (`d4` and `s2`, `drafting/neutral.py`).
@@ -1397,6 +1397,15 @@ for an archive, 80 papers and $7 for the requests about them, are likely to be e
 the rate and the cost of these 21 papers they allow about 20 questions, and ten are wanted.
 Nothing else is read from it. Its seven questions and their answers are no result about an
 archive (`results/fields/README.md`).
+
+The questions of the evaluation were made from 2026-12-30 to 2027-01-02. The seven archives
+took 292 papers, of which 262 were split into sections, and came to 62 questions: ten each
+for cs, eess, q-bio, q-fin and stat, eight for econ and four for math. In the last two the
+requests had cost $7 before there were ten. An archive with fewer than eight questions is not
+judged by its answers, as was written down before. So of math it will be said that it has too
+few, and the server can be said to work in six of the seven archives at most. Of the eight
+questions of econ seven have to be answered right. The two checks mark 13 of the 62. Nobody
+has checked the questions, and none has been asked yet (`results/fields/README.md`).
 
 Each step has one line for an archive, written down before it. That of the survey is this:
 the server is said to read the papers of an archive when section headings are found in at
@@ -1539,10 +1548,10 @@ records show. Every commit but the first names the model that worked on it in it
   the API key is: the runs on the development questions, the 120 runs of the evaluation,
   the judge, the runs after each change, the first survey, the commands that fetched the
   papers of the second evaluation and drafted its questions, and its 84 runs with their
-  judge, and for the third the trials of a step and of two checks, and its rehearsal. The
-  two are the list of the second survey and the fetching of its papers. Neither asks a
-  model anything, and a Claude session that he had let in ran their commands on the same
-  computer.
+  judge, and for the third the trials of a step and of two checks, its rehearsal, and the
+  commands that made and marked its questions. The two are the list of the second survey
+  and the fetching of its papers. Neither asks a model anything, and a Claude session that
+  he had let in ran their commands on the same computer.
 - **Graded.** He wrote every grade himself: of the 118 answers of the evaluation, of the
   twenty answers that were handed in when asked, of the six answers about the letter
   that parser `4` left out, of forty answers of the second evaluation and of the fourteen
@@ -1554,8 +1563,9 @@ records show. Every commit but the first names the model that worked on it in it
   every row had a note (the last two rows of the table below). With a draft of the same
   model before him he held the outlines of 65 papers against the papers.
 
-**Most of the questions, and the controls, were drafted by models and checked by him.**
-Each is said where the thing is described. In one place:
+**Most of the questions, and the controls, were drafted by models. He checked them, but for
+the questions of the third evaluation, which nobody has checked.** Each is said where the
+thing is described. In one place:
 
 | What | Drafted by | Then |
 |---|---|---|
@@ -1565,7 +1575,7 @@ Each is said where the thing is described. In one place:
 | The 91 controls of the judge, answers made to be wrong | a Claude session of his research project | a Claude session that works on this repository held them against the rows they were made from, and he reviewed each one (pre-registration, Section 10) |
 | The verdicts on the outlines of 65 papers | a Claude session of his research project (Claude Opus 5.5), from the PDF or HTML pages of the papers | he opened each paper and held the draft against it |
 | The 42 questions of the second evaluation, and the seven of its rehearsal | `claude-sonnet-5-5`, asked by the commands under `src/hepph_paper_miner/drafting/` for questions about a given part of a paper; a program and two filters of the same model sifted the drafts | he reviewed the drafts that were left. Those of the rehearsal he read himself. For the 82 of the evaluation a Claude session of his research project (Claude Opus 5.5) drafted the verdicts first, and he held each of the 82 against its passage (second pre-registration, Sections 8 and 16) |
-| The seven questions of the rehearsal of the third evaluation | `claude-sonnet-5-5`, asked by `drafting.walk` for a question about a given part of a paper; programs and requests to the same model sifted the drafts | nobody has checked them, as nobody will check those of the evaluation (third pre-registration, Section 15). Two checks by models mark a question that they find something against, and drop none (`eval_data/MARKS_PLAN.md`) |
+| The 62 questions of the third evaluation, and the seven of its rehearsal | `claude-sonnet-5-5`, asked by `drafting.walk` for questions about a given part of a paper; programs and requests to the same model sifted the drafts | nobody has checked them, and no person judges anything in this evaluation (third pre-registration, Sections 1 and 15). Two checks by models mark a question that they find something against, and drop none (`eval_data/MARKS_PLAN.md`) |
 | The notes beside grades of the evaluation and of the runs made since: 10 rows of 118, 5 of twenty, and the six about the letter | a Claude session of his research project (Claude Opus 5.5), which was given the rows of the questions that needed judgement, in whole or in part | he reviewed each note and wrote the grade of every row himself (pre-registration, Section 10). The notes are in the sheets |
 | The notes on the answers of the second evaluation that were graded by hand: 40 rows, and the fourteen of its rehearsal | a Claude session of his research project (Claude Opus 5.5), which was given the rows and looked up the papers itself | he reviewed each note and wrote the grade of the row himself (second pre-registration, Section 16). The notes are not in this repository |
 
@@ -1584,10 +1594,10 @@ maintainer of this repository, used to test the section parser.
 
 Of the papers of other authors the repository holds a few words each, in three places.
 A question file gives a piece of evidence its anchor, some words copied from the paper
-by which the grader finds the passage: the eight question files under `eval_data/` hold
-98 such anchors (87 different ones, 4,833 characters in all, none longer than 108).
-Nine questions of the second evaluation and of its rehearsal, and two of the rehearsal
-of the third, name their paper by its title. And the sheets under `results/` show the
+by which the grader finds the passage: the nine question files under `eval_data/` hold
+160 such anchors (149 different ones, 9,217 characters in all, none longer than 111).
+Nine questions of the second evaluation and of its rehearsal, and 21 of the third and of
+its rehearsal, name their paper by its title. And the sheets under `results/` show the
 answers as the runs gave them, so an answer that quotes its paper stands there with what
 it quotes. The files of the two surveys under `results/survey/` and `results/survey-2/`
 hold identifiers, categories, dates, counts, the sentences of the parser and the notes

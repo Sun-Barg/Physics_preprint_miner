@@ -394,15 +394,15 @@ def test_the_chances_are_those_of_the_binomial():
 # --- what the other texts say of it ---------------------------------------------------------
 
 
-def test_the_other_texts_say_what_is_planned_and_that_no_question_is_drafted(plan):
+def test_the_other_texts_say_what_is_planned(plan):
     readme, korean, rules = (
         " ".join((ROOT / name).read_text(encoding="utf-8").split())
         for name in ("README.md", "README.ko.md", "CLAUDE.md")
     )
     assert plan.questions == 10
-    assert "questions about papers of all seven archives, ten for each." in readme
-    assert "ten questions about papers of each of the seven archives" in readme
-    assert f"논문에 대해 문항을 {plan.questions}개씩 묻고" in korean
+    assert "questions about papers of all seven archives, up to ten for each." in readme
+    assert "up to ten questions about papers of each of the seven archives" in readme
+    assert f"논문에 대해 문항을 {plan.questions}개까지 묻고" in korean
     assert (
         "An answer counts as right only when the rule and the judge both call it right." in readme
     )

@@ -258,9 +258,10 @@ works here follows the rules below.
   and `tests/test_fields_plan.py` Sections 1 to 15 of the pre-registration by theirs. Do
   not change a sentence of them, and editing a digest until a test passes is not a fix.
   What turns out otherwise is written under Deviations (Section 16), with its date and
-  reason. One thing is put into Sections 9 and 10 later, by the commit that adds
+  reason. One thing was put into Sections 9 and 10 afterwards, by the commit that added
   `eval_data/questions_fields.jsonl` and before any run: the SHA-256 of that file, in the
-  place of the words `<SHA-256 of the question file>`.
+  place of the words `<SHA-256 of the question file>`. The test reads the digest as those
+  words, so it passes with it and with nothing else.
 - `DRAFTER_VERSION` and `SIFT_VERSION` in `src/hepph_paper_miner/drafting/neutral.py` name
   the texts that draft and sift these questions, `d4` and `s2`. They are made from `d3` and
   `s1` by the pairs in that file. Do not change them, the fourth step
@@ -303,6 +304,15 @@ works here follows the rules below.
   `drafting.walk`, `drafting.marks`, `eval.run`, `eval.sheet`, `eval.judge`, `eval.third` and
   `eval.marked` are not run over them again unless the owner asks for exactly that. Its
   answers and its marks are no result, and an agent does not write of them as one.
+- The questions were made from 2026-12-30 to 2027-01-02 UTC by `d223eda`, and marked on the
+  last of these days. `eval_data/questions_fields.jsonl`, `results/fields/candidates.jsonl`
+  and `results/fields/marks.jsonl` are fixed: `tests/test_fields_questions.py` holds each by
+  its SHA-256. Do not change a question, an answer, a key, an anchor or a note, and do not run
+  `drafting.walk` or `drafting.marks` over them again. No question is left out or added
+  (Section 9).
+- math has four questions and econ eight, because their requests had cost $7 first. Neither
+  gets another paper or another question. math is not judged by its answers (Section 12), and
+  an agent writes that it has too few questions, not that the server fails or works there.
 - What `drafting.altered`, `drafting.walk`, `drafting.reread` and `drafting.marks` write to
   `--out` holds paper text or can quote it. It goes into `runs_private/fields/` and is never
   committed. `results/fields/` holds identifiers, kinds, counts, verdicts and the names of

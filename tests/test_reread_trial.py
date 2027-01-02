@@ -464,7 +464,7 @@ def test_what_the_readmes_say_of_the_trial_is_what_the_file_says():
         f"(`{README}`)." in section
     )
     who = said_in("README.md", "## Who wrote what")
-    assert "for the third the trials of a step and of two checks, and" in who
+    assert "for the third the trials of a step and of two checks," in who
     assert (
         f"{DAY} 의 시험에서 {rejected['reader']}개와 {accepted['reader']}개에 표시했으므로 쓴다. "
         f"논문 없이 낸 답을 읽는 검사는 {rejected['without']}개와 {accepted['without']}개에 "

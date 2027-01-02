@@ -429,10 +429,13 @@ def test_the_readmes_say_what_the_plan_says():
         f"돌려보낸 34개 가운데 {least}개 이상에 표시하고 통과시킨 48개 가운데 {most}개까지만 표시할 때"
         in korean
     )
-    assert "no question is dropped or counted otherwise for a mark" in folder
+    assert (
+        "Two checks look for them and mark what they find, and no question is dropped or counted "
+        "otherwise for a mark." in folder
+    )
     assert "So both checks were first tried on the same 82 drafts," in readme
     assert "같은 초안 82개로 먼저 시험해" in korean
-    assert "Both are first tried on the same 82 drafts." in folder
+    assert "Both were first tried on the same 82 drafts." in folder
     for text in (readme, korean, folder):
         assert "`eval_data/MARKS_PLAN.md`" in text
     # The files that will come, by the names that the commands give them.
